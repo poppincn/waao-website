@@ -3,14 +3,29 @@ import { useEffect, useState } from "react";
 import { useFinePointer } from "../lib/hooks";
 import styles from "./Cursor.module.css";
 
-// 「随速度」模式（data-cursor-motion="speed"，首屏短片）：静止时圆缩没，移动时出现，移得越快圆越大。
-// 速度单位 px/s；低于门槛视为静止，再往上按平方根映射到 0.55–1.8 倍，慢速时变化明显、快速时不至于过大
-const restSpeed = 15;
-const fastSpeed = 3000;
-const scaleForSpeed = (speed: number) =>
-    speed < restSpeed ? 0 : 0.55 + 1.25 * Math.sqrt(Math.min(speed, fastSpeed) / fastSpeed);
-// 这么久没有新的指针移动就认为停下了
-const restDelay = 90;
+// 「随速度」模式（data-cursor-motion="speed"，首屏短片）：移动时出现，移得越快圆越大；
+// 停下后回到最小尺寸，保留一会儿再缩没。尺寸是相对 96px 提示圆的倍数
+const speedMotion = {
+    minScale: 0.6,
+    maxScale: 1.8,
+    // 速度（px/s）按平方根映射到 min–max：慢速时变化明显，快速时不至于过大
+    fastSpeed: 3000,
+    // 速度的平滑时间常数（ms）：猛地甩一下只留下很小的尖峰
+    speedTau: 220,
+    // 这么久没有新的指针移动就算停下，速度开始回落
+    settleDelay: 120,
+    // 停下后保留这么久再隐藏
+    restDelay: 1000,
+    // 每秒最多变化多少倍：出现与隐藏（0 ↔ 最小尺寸）快一些，随速度放大缩小慢一些
+    appearRate: 2.4,
+    growRate: 0.9,
+    shrinkRate: 1.1
+};
+
+const scaleForSpeed = (speed: number) => {
+    const { minScale, maxScale, fastSpeed } = speedMotion;
+    return minScale + (maxScale - minScale) * Math.sqrt(Math.min(speed, fastSpeed) / fastSpeed);
+};
 
 // 鼠标跟随：小点紧跟指针，圆环带弹性追随；悬停在带 data-cursor 的元素上时，圆环放大并显示提示字，
 // 这些区域的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）
@@ -21,8 +36,9 @@ export default function Cursor() {
     const y = useMotionValue(-100);
     const ringX = useSpring(x, { stiffness: 380, damping: 32, mass: 0.6 });
     const ringY = useSpring(y, { stiffness: 380, damping: 32, mass: 0.6 });
+    // 限速后的目标尺寸再经过一层弹簧，起止都更柔和
     const scaleTarget = useMotionValue(1);
-    const scale = useSpring(scaleTarget, { stiffness: 420, damping: 34 });
+    const scale = useSpring(scaleTarget, { stiffness: 160, damping: 28 });
     const [label, setLabel] = useState<string | null>(null);
     const [hover, setHover] = useState(false);
     const [visible, setVisible] = useState(false);
@@ -32,9 +48,33 @@ export default function Cursor() {
         const root = document.documentElement;
         root.dataset.customCursor = "";
 
+        const { minScale, speedTau, settleDelay, restDelay, appearRate, growRate, shrinkRate } = speedMotion;
+        let bySpeed = false;
         let last: { x: number; y: number; t: number } | null = null;
         let speed = 0;
-        let rest: number | undefined;
+        let current = 1;
+        let frame = 0;
+        let lastFrame = 0;
+
+        // 每帧把尺寸往目标推一小步，每秒的变化量有上限
+        const tick = (now: number) => {
+            if (!bySpeed) {
+                frame = 0;
+                return;
+            }
+            const seconds = Math.min((now - lastFrame) / 1000, 0.05);
+            lastFrame = now;
+            const idle = last ? now - last.t : Infinity;
+            if (idle > settleDelay) speed *= Math.exp(-(seconds * 1000) / speedTau);
+            const desired = idle > restDelay ? 0 : scaleForSpeed(speed);
+            const below = Math.min(current, desired) < minScale;
+            const rate = below ? appearRate : desired > current ? growRate : shrinkRate;
+            const step = rate * seconds;
+            current += Math.max(-step, Math.min(step, desired - current));
+            scaleTarget.set(current);
+            // 已经缩没、且没有新的移动时停下，不空转
+            frame = desired === 0 && current === 0 ? 0 : requestAnimationFrame(tick);
+        };
 
         // 提示字在移动时也重新判断：3D 画布内部换了悬停对象时只会改它的 data-cursor，不会触发 pointerover
         const move = (event: PointerEvent) => {
@@ -46,34 +86,45 @@ export default function Cursor() {
             setLabel(labelled?.dataset.cursor || null);
             setHover(!labelled && !!target?.closest("a, button, [role='button']"));
 
-            // 瞬时速度做指数平滑，去掉单个事件的抖动
+            // 速度按时间做指数平滑（与事件频率无关），单次事件的尖峰被压平
+            const now = performance.now();
             if (last) {
-                const elapsed = Math.max(event.timeStamp - last.t, 1);
+                const elapsed = Math.max(now - last.t, 1);
                 const instant = (Math.hypot(event.clientX - last.x, event.clientY - last.y) / elapsed) * 1000;
-                speed = speed * 0.7 + instant * 0.3;
+                speed += (instant - speed) * (1 - Math.exp(-elapsed / speedTau));
             }
-            last = { x: event.clientX, y: event.clientY, t: event.timeStamp };
+            last = { x: event.clientX, y: event.clientY, t: now };
 
-            window.clearTimeout(rest);
-            const bySpeed = !reduce && labelled?.dataset.cursorMotion === "speed";
-            scaleTarget.set(bySpeed ? scaleForSpeed(speed) : 1);
+            const wasBySpeed = bySpeed;
+            bySpeed = !reduce && labelled?.dataset.cursorMotion === "speed";
             if (bySpeed) {
-                rest = window.setTimeout(() => {
-                    speed = 0;
-                    scaleTarget.set(0);
-                }, restDelay);
+                // 刚移进首屏短片时从 0 开始出现（直接跳到 0，不从原尺寸缩下来）
+                if (!wasBySpeed) {
+                    current = 0;
+                    scaleTarget.jump(0);
+                    scale.jump(0);
+                }
+                if (!frame) {
+                    lastFrame = now;
+                    frame = requestAnimationFrame(tick);
+                }
+            } else {
+                cancelAnimationFrame(frame);
+                frame = 0;
+                current = 1;
+                scaleTarget.set(1);
             }
         };
         const leave = () => setVisible(false);
         window.addEventListener("pointermove", move, { passive: true });
         root.addEventListener("pointerleave", leave);
         return () => {
-            window.clearTimeout(rest);
+            cancelAnimationFrame(frame);
             window.removeEventListener("pointermove", move);
             root.removeEventListener("pointerleave", leave);
             delete root.dataset.customCursor;
         };
-    }, [fine, reduce, x, y, scaleTarget]);
+    }, [fine, reduce, x, y, scaleTarget, scale]);
 
     if (!fine) return null;
     const size = label ? 96 : hover ? 56 : 34;
