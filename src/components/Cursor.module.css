@@ -30,7 +30,7 @@
     transition: none;
 }
 
-/* 播放图标：只描边、内部镂空。首屏既有浅色大字标也有深色视频，用强调色描边，两种底色上都看得清 */
+/* 播放图标：圆角三角形，只描边、内部镂空。首屏既有浅色大字标也有深色视频，用强调色描边，两种底色上都看得清 */
 .play {
     color: var(--accent);
     filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.3));
@@ -43,6 +43,8 @@
 
 .play svg {
     display: block;
+    width: 64px;
+    height: 64px;
     overflow: visible;
     translate: -50% -50%;
 }
