@@ -84,7 +84,7 @@
 @property --accent-text {
     syntax: "<color>";
     inherits: true;
-    initial-value: #ff4d1f;
+    initial-value: #d64b27;
 }
 
 :root {
@@ -93,7 +93,10 @@
     --ink-raised: #17131f;
     --paper: #f2eee8;
     --paper-sunk: #e7e1d8;
-    --accent: #ff4d1f;
+    --accent: #cc4422;
+    /* 强调色用作小字时，深底、浅底各微调一点，对比度都过 4.5:1（#cc4422 本身约 4.1:1，大字与色块直接用它） */
+    --accent-on-ink: #d64b27;
+    --accent-on-paper: #bd3e1f;
 
     --cjk: "WAAO SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --font-display: "Anton", var(--cjk);
@@ -193,7 +196,7 @@ ol {
     --fg: var(--paper);
     --muted: #9a95a3;
     --line: #f2eee824;
-    --accent-text: var(--accent);
+    --accent-text: var(--accent-on-ink);
     position: relative;
     min-height: 100vh;
     background: var(--bg);
@@ -212,8 +215,7 @@ ol {
     --fg: var(--ink);
     --muted: #5e5866;
     --line: #0d0b1424;
-    /* 浅底上的朱红压暗一点，保证小字对比度 */
-    --accent-text: #c8360f;
+    --accent-text: var(--accent-on-paper);
 }
 
 /* 胶片颗粒，只做极淡的质感 */
