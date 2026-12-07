@@ -1,0 +1,235 @@
+.hero {
+    position: relative;
+    height: 260vh;
+    color: var(--paper);
+}
+
+.stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+}
+
+.films {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.column {
+    position: relative;
+}
+
+.film {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--ink-raised);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+/* 现有短片画面下部烧录了字幕：拉高后只露上部。换成无字幕版后可去掉 height 与 object-position */
+.film video {
+    width: 100%;
+    height: 152%;
+    object-fit: cover;
+    object-position: center top;
+    transition: scale 1.2s var(--ease-out);
+}
+
+.film:hover video,
+.film:focus-visible video {
+    scale: 1.04;
+}
+
+.shade {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    pointer-events: none;
+}
+
+.meta {
+    position: absolute;
+    left: 3%;
+    right: 3%;
+    bottom: 4%;
+    display: grid;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.meta span {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+}
+
+.meta strong {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(18px, 2vw, 30px);
+    line-height: 1.2;
+}
+
+.copy {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 2.4vh, 26px);
+    width: min(86vw, 1080px);
+    text-align: center;
+    pointer-events: none;
+}
+
+.copy::before {
+    content: "";
+    position: absolute;
+    inset: -30% -20%;
+    z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 55%, transparent), transparent);
+}
+
+.kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+.title {
+    width: 100%;
+    margin: 0;
+}
+
+.title :global(.wordmark) {
+    width: 100%;
+    overflow: visible;
+}
+
+.name {
+    padding-left: 0.62em;
+    font-family: var(--cjk);
+    font-weight: 700;
+    font-size: clamp(16px, 1.7vw, 24px);
+    letter-spacing: 0.62em;
+}
+
+.pillars {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: clamp(13px, 1.1vw, 16px);
+    letter-spacing: 0.12em;
+    color: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+
+.pillars i {
+    margin: 0 0.9em;
+    font-style: normal;
+    color: var(--accent);
+}
+
+.intro {
+    position: absolute;
+    top: clamp(72px, 9vh, 104px);
+    left: 3%;
+    right: 3%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: end;
+    gap: 4vw;
+    pointer-events: none;
+}
+
+.description {
+    justify-self: end;
+    max-width: 30em;
+    font-size: clamp(15px, 1.35vw, 20px);
+    line-height: 1.6;
+    text-align: right;
+    text-wrap: balance;
+}
+
+.hint {
+    position: absolute;
+    bottom: 28px;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    color: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+.hint span {
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(to bottom, transparent, var(--paper));
+    animation: drip 2.2s var(--ease-out) infinite;
+    transform-origin: top;
+}
+
+@keyframes drip {
+    0% {
+        transform: scaleY(0);
+    }
+    50% {
+        transform: scaleY(1);
+        transform-origin: top;
+    }
+    51% {
+        transform-origin: bottom;
+    }
+    100% {
+        transform: scaleY(0);
+        transform-origin: bottom;
+    }
+}
+
+@media (width < 820px) {
+    .hero {
+        height: 230vh;
+    }
+
+    .intro {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        top: 76px;
+    }
+
+    .description {
+        justify-self: start;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .meta {
+        bottom: 5%;
+    }
+
+    .meta span {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+    }
+
+    .meta strong {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hint span {
+        animation: none;
+    }
+}

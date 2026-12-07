@@ -1,0 +1,350 @@
+/* 字体：全部自托管、按文案裁剪（scripts/fonts.ts）。
+   Anton 只有一个字重，声明成覆盖全部字重，免得浏览器给它加假粗。 */
+@font-face {
+    font-family: "Anton";
+    src: url("../assets/fonts/anton.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../assets/fonts/inter.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "WAAO SC";
+    src: url("../assets/fonts/sc-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "WAAO SC";
+    src: url("../assets/fonts/sc-700.woff2") format("woff2");
+    font-weight: 600 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "WAAO TC";
+    src: url("../assets/fonts/tc-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "WAAO TC";
+    src: url("../assets/fonts/tc-700.woff2") format("woff2");
+    font-weight: 600 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "WAAO JP";
+    src: url("../assets/fonts/jp-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "WAAO JP";
+    src: url("../assets/fonts/jp-700.woff2") format("woff2");
+    font-weight: 600 900;
+    font-display: swap;
+}
+
+/* 明暗两种基调之间平滑过渡：注册成颜色属性，变量本身就能做过渡 */
+@property --bg {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0d0b10;
+}
+
+@property --fg {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #f2eee8;
+}
+
+@property --muted {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #9a95a3;
+}
+
+@property --line {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #f2eee824;
+}
+
+@property --accent-text {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ff4d1f;
+}
+
+:root {
+    /* 色板 A · 银幕朱红 */
+    --ink: #0d0b10;
+    --ink-raised: #17131f;
+    --paper: #f2eee8;
+    --paper-sunk: #e7e1d8;
+    --accent: #ff4d1f;
+
+    --cjk: "WAAO SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-display: "Anton", var(--cjk);
+    --font-body: "Inter", var(--cjk);
+
+    --gutter: max(20px, 5vw);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --tone-speed: 0.8s;
+
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+:root:lang(zh-TW) {
+    --cjk: "WAAO TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+:root:lang(ja) {
+    --cjk: "WAAO JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--ink);
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+img,
+video,
+svg,
+canvas {
+    display: block;
+    max-width: 100%;
+}
+
+img,
+video {
+    height: auto;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol,
+dl,
+dd {
+    margin: 0;
+}
+
+ul,
+ol {
+    padding: 0;
+    list-style: none;
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* 整站跟着当前区块切换明暗 */
+.site {
+    --bg: var(--ink);
+    --fg: var(--paper);
+    --muted: #9a95a3;
+    --line: #f2eee824;
+    --accent-text: var(--accent);
+    position: relative;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: clip;
+    transition:
+        --bg var(--tone-speed) var(--ease-out),
+        --fg var(--tone-speed) var(--ease-out),
+        --muted var(--tone-speed) var(--ease-out),
+        --line var(--tone-speed) var(--ease-out),
+        --accent-text var(--tone-speed) var(--ease-out);
+}
+
+.site[data-tone="light"] {
+    --bg: var(--paper);
+    --fg: var(--ink);
+    --muted: #5e5866;
+    --line: #0d0b1424;
+    /* 浅底上的朱红压暗一点，保证小字对比度 */
+    --accent-text: #c8360f;
+}
+
+/* 胶片颗粒，只做极淡的质感 */
+.site::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.skip {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+    translate: 0 -200%;
+    transition: translate 0.3s var(--ease-out);
+}
+
+.skip:focus-visible {
+    translate: 0 0;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 区块通用排版 */
+.section {
+    position: relative;
+    padding: clamp(96px, 16vh, 180px) var(--gutter);
+}
+
+.kicker {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9em;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+}
+
+.kicker b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+}
+
+.kicker span {
+    color: var(--muted);
+    letter-spacing: 0.12em;
+}
+
+.display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(40px, 6.2vw, 104px);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+:root:lang(en) .display {
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.lead {
+    max-width: 40em;
+    color: var(--muted);
+    font-size: clamp(16px, 1.25vw, 19px);
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 标题逐字入场：每个字放在一个裁切框里，从下方升起 */
+.reveal-mask {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.06em;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+    vertical-align: top;
+}
+
+.reveal-piece {
+    display: inline-block;
+    white-space: pre;
+    transform-origin: 0 100%;
+}
+
+/* 脚本没有运行时，入场动画的初始状态不能把内容藏起来 */
+.no-js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site {
+        --tone-speed: 0s;
+    }
+}

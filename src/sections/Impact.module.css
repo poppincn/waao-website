@@ -1,0 +1,143 @@
+.impact {
+    padding-bottom: clamp(64px, 10vh, 120px);
+}
+
+.head {
+    display: grid;
+    gap: 24px;
+    margin-bottom: clamp(48px, 10vh, 120px);
+}
+
+.cases {
+    display: grid;
+    gap: 8vh;
+}
+
+.card {
+    position: sticky;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 72px);
+    min-height: 72vh;
+    padding: clamp(28px, 4vw, 64px);
+    border: 1px solid #f2eee81a;
+    border-radius: 28px;
+    background: var(--ink-raised);
+    color: var(--paper);
+    box-shadow: 0 -30px 60px -30px #000;
+    overflow: hidden;
+}
+
+.figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+.index {
+    margin-bottom: auto;
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+}
+
+.value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(96px, 15vw, 248px);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.value small {
+    margin-left: 0.08em;
+    font-size: 0.3em;
+    color: var(--accent);
+}
+
+.label {
+    font-size: clamp(18px, 1.6vw, 24px);
+    font-weight: 600;
+}
+
+.note {
+    color: #9a95a3;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 8px 0 0;
+    border-top: 1px solid #f2eee81f;
+}
+
+.stats div {
+    padding-top: 14px;
+}
+
+.stats dt {
+    font-size: 13px;
+    color: #9a95a3;
+}
+
+.stats dd {
+    margin: 4px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 30px);
+    white-space: nowrap;
+}
+
+.shots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.shot {
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: #000;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 30px 60px -30px #000;
+}
+
+.shot img {
+    width: auto;
+    max-height: 60vh;
+}
+
+.shots[data-count="1"] .shot img {
+    max-height: 52vh;
+    min-width: min(100%, 320px);
+    object-fit: cover;
+}
+
+@media (width < 820px) {
+    .card {
+        position: relative;
+        top: auto !important;
+        grid-template-columns: 1fr;
+        min-height: 0;
+        border-radius: 20px;
+    }
+
+    .index {
+        margin-bottom: 12px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shot img {
+        max-height: 48vh;
+    }
+}

@@ -1,0 +1,55 @@
+.layer {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.layer[data-visible="true"] {
+    opacity: 1;
+}
+
+.ring,
+.dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.ringShape {
+    display: grid;
+    place-items: center;
+    translate: -50% -50%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    transition:
+        background-color 0.3s,
+        border-color 0.3s,
+        color 0.3s;
+}
+
+.ring[data-label="true"] .ringShape {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--ink);
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: opacity 0.2s;
+}
+
+.dot[data-hidden="true"] {
+    opacity: 0;
+}

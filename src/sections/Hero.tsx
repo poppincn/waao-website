@@ -1,0 +1,151 @@
+import { motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useContext, useEffect, useRef } from "react";
+import Wordmark from "../components/Wordmark";
+import { useViewer } from "../components/viewer-context";
+import { brandName } from "../content/brand";
+import { films } from "../content/media";
+import { format, useI18n } from "../i18n";
+import { useNarrow } from "../lib/hooks";
+import { media } from "../lib/media";
+import { ToneContext } from "../lib/tone-context";
+import styles from "./Hero.module.css";
+
+interface FilmProps {
+    index: number;
+    progress: MotionValue<number>;
+    narrow: boolean;
+}
+
+// 三部短片先铺满整屏做背景，随滚动收拢成三张可播放的竖版卡片
+function Film({ index, progress, narrow }: FilmProps) {
+    const { t } = useI18n();
+    const open = useViewer();
+    const reduce = useReducedMotion();
+    const film = films[index];
+    const copy = t.hero.films[index];
+    const [top, bottom, side] = narrow ? [34, 16, 2.5] : [24, 13, 3];
+    const clipPath = useTransform(
+        progress,
+        [0.04, 0.55],
+        ["inset(0% 0% 0% 0% round 0px)", `inset(${top}% ${side}% ${bottom}% ${side}% round ${narrow ? 12 : 20}px)`]
+    );
+    const shade = useTransform(progress, [0.04, 0.55], [0.5, 0.08]);
+    const metaOpacity = useTransform(progress, [0.42, 0.62], [0, 1]);
+    const metaY = useTransform(progress, [0.42, 0.62], [24, 0]);
+
+    return (
+        <div className={styles.column}>
+            <motion.button
+                type="button"
+                className={styles.film}
+                style={{ clipPath }}
+                data-cursor={t.cursor.play}
+                aria-label={format(t.a11y.playFilm, { title: copy.title })}
+                onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }])}
+            >
+                <video
+                    src={media(film.video)}
+                    poster={media(film.poster.src)}
+                    muted
+                    loop
+                    playsInline
+                    autoPlay={!reduce}
+                    preload="metadata"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                />
+                <motion.span className={styles.shade} style={{ opacity: shade }} />
+            </motion.button>
+            <motion.p className={styles.meta} style={{ opacity: metaOpacity, y: metaY }} aria-hidden="true">
+                <span>{copy.code}</span>
+                <strong>{copy.title}</strong>
+            </motion.p>
+        </div>
+    );
+}
+
+export default function Hero() {
+    const { t } = useI18n();
+    const ref = useRef<HTMLElement>(null);
+    const narrow = useNarrow();
+    const setTone = useContext(ToneContext);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+    const copyOpacity = useTransform(scrollYProgress, [0, 0.28], [1, 0]);
+    const copyScale = useTransform(scrollYProgress, [0, 0.34], [1, 0.88]);
+    const copyY = useTransform(scrollYProgress, [0, 0.34], [0, -72]);
+    const introOpacity = useTransform(scrollYProgress, [0.4, 0.6], [0, 1]);
+    const introY = useTransform(scrollYProgress, [0.4, 0.6], [24, 0]);
+    const hintOpacity = useTransform(scrollYProgress, [0, 0.06], [1, 0]);
+    const visible = useInView(ref);
+    const active = useInView(ref, { margin: "-50% 0px -50% 0px" });
+
+    useEffect(() => {
+        if (active) setTone("dark");
+    }, [active, setTone]);
+
+    // 首屏离开视口后暂停短片，省电省流量
+    useEffect(() => {
+        const videos = ref.current?.querySelectorAll("video") ?? [];
+        for (const video of videos) {
+            if (visible && video.autoplay) void video.play().catch(() => {});
+            else video.pause();
+        }
+    }, [visible]);
+
+    return (
+        <section ref={ref} id="top" className={styles.hero} aria-labelledby="hero-title">
+            <div className={styles.stage}>
+                <div className={styles.films}>
+                    {films.map((film, index) => (
+                        <Film key={film.slug} index={index} progress={scrollYProgress} narrow={narrow} />
+                    ))}
+                </div>
+                <motion.div className={styles.copy} style={{ opacity: copyOpacity, scale: copyScale, y: copyY }}>
+                    <motion.p
+                        className={styles.kicker}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2, duration: 0.8 }}
+                    >
+                        {t.hero.kicker}
+                    </motion.p>
+                    <h1 id="hero-title" className={styles.title}>
+                        <Wordmark title={`${brandName} WAAO`} animate />
+                    </h1>
+                    <motion.p
+                        className={styles.name}
+                        lang="zh-CN"
+                        initial={{ opacity: 0, letterSpacing: "1.4em" }}
+                        animate={{ opacity: 1, letterSpacing: "0.62em" }}
+                        transition={{ delay: 0.85, duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                        {brandName}
+                    </motion.p>
+                    <motion.p
+                        className={styles.pillars}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 1.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                        {t.hero.pillars.map((pillar, index) => (
+                            <span key={pillar}>
+                                {index > 0 && <i aria-hidden="true">·</i>}
+                                {pillar}
+                            </span>
+                        ))}
+                    </motion.p>
+                </motion.div>
+                <motion.div className={styles.intro} style={{ opacity: introOpacity, y: introY }}>
+                    <p className="kicker">
+                        <b>00</b>SHOWREEL<span>/ {t.nav.works}</span>
+                    </p>
+                    <p className={styles.description}>{t.hero.description}</p>
+                </motion.div>
+                <motion.p className={styles.hint} style={{ opacity: hintOpacity }} aria-hidden="true">
+                    <span />
+                    {t.hero.scroll}
+                </motion.p>
+            </div>
+        </section>
+    );
+}

@@ -1,0 +1,123 @@
+.global {
+    padding: 0;
+}
+
+.track[data-mode="3d"] {
+    height: 320vh;
+}
+
+.stage {
+    position: relative;
+    display: grid;
+    gap: 48px;
+    padding: clamp(96px, 16vh, 180px) var(--gutter);
+}
+
+.track[data-mode="3d"] .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding-block: clamp(80px, 12vh, 120px) 32px;
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+    overflow: hidden;
+}
+
+.head {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 18px;
+    pointer-events: none;
+}
+
+.title {
+    font-size: clamp(36px, 5vw, 88px);
+}
+
+.canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.grid button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ink-raised);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.grid img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    transition: scale 0.8s var(--ease-out);
+}
+
+.grid button:hover img {
+    scale: 1.05;
+}
+
+/* 3D 模式下 DOM 海报只留给读屏与键盘：视觉隐藏，键盘聚焦时浮出 */
+.track[data-mode="3d"] .grid {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 72px;
+    z-index: 3;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.track[data-mode="3d"] .grid:focus-within {
+    width: auto;
+    height: auto;
+    right: var(--gutter);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    clip-path: none;
+    padding: 12px;
+    border-radius: 16px;
+    background: #0d0b10e6;
+}
+
+.foot {
+    grid-row: 3;
+    align-self: end;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.foot span:first-child {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--fg);
+}
+
+@media (width < 820px) {
+    .track[data-mode="3d"] {
+        height: 240vh;
+    }
+
+    .hint {
+        display: none;
+    }
+}

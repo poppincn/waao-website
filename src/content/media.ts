@@ -1,0 +1,92 @@
+// 各区块用到的图片与视频。路径相对媒体根（开发时是本地 media/，构建后是 TOS 桶），
+// 尺寸写在这里，页面先占好位置，图片加载时版面不跳动。
+// 文案（替代文本、标题）在 src/i18n 里按同样的顺序给出。
+
+export interface Picture {
+    src: string;
+    width: number;
+    height: number;
+}
+
+const picture = (src: string, width: number, height: number): Picture => ({ src, width, height });
+
+export const films = [
+    {
+        slug: "chinese-stories",
+        video: "films/chinese-stories.mp4",
+        poster: picture("films/chinese-stories.webp", 1080, 1920)
+    },
+    { slug: "global-drama", video: "films/global-drama.mp4", poster: picture("films/global-drama.webp", 720, 1280) },
+    { slug: "fantasy", video: "films/fantasy.mp4", poster: picture("films/fantasy.webp", 720, 1280) }
+] as const;
+
+export const platformWorkflow = [
+    picture("platform/workflow-1.png", 500, 335),
+    picture("platform/workflow-2.png", 596, 367)
+];
+
+export const impactCases = [
+    [picture("cases/01-ranking.webp", 830, 1800), picture("cases/01-dashboard.webp", 822, 1550)],
+    [picture("cases/02-engagement.png", 294, 393)],
+    [picture("cases/03-engagement.png", 297, 397)]
+];
+
+export const journeySteps = [
+    [picture("journey/office-team.webp", 1200, 900), picture("journey/office-sign.webp", 1200, 900)],
+    [picture("journey/content.webp", 475, 205)],
+    [picture("journey/distribution.webp", 1200, 750)],
+    [picture("journey/accounts.webp", 660, 435)]
+];
+
+export const world = {
+    portal: picture("rosa/portal.webp", 1672, 941),
+    kingdom: picture("rosa/kingdom.webp", 1672, 941),
+    characters: [picture("rosa/caroline.webp", 1672, 941), picture("rosa/arthur.webp", 1672, 941)]
+};
+
+// 海报上的片名就是作品的正式名称，各语言一致
+export const posters = [
+    { title: "My Roommate Is a Time Traveler", image: picture("posters/01.webp", 581, 1034) },
+    { title: "The Frozen Conqueror: Relics of War", image: picture("posters/02.webp", 1005, 1800) },
+    { title: "The Wife He Destroyed", image: picture("posters/03.webp", 648, 1153) },
+    { title: "Moonbound: The Rejected Alpha's Mate", image: picture("posters/04.webp", 720, 960) },
+    { title: "Her Bodyguard, His Secret", image: picture("posters/05.webp", 553, 983) },
+    { title: "Bride for Rent, Queen for Real", image: picture("posters/06.webp", 581, 1034) },
+    { title: "The Conqueror's New World", image: picture("posters/07.webp", 1080, 1440) },
+    { title: "She's the One They Begged For", image: picture("posters/08.webp", 720, 960) },
+    { title: "Ashes of the Crown", image: picture("posters/09.webp", 720, 960) },
+    { title: "Burn for You", image: picture("posters/10.webp", 1350, 1800) },
+    { title: "Her Face, His Obsession", image: picture("posters/11.webp", 633, 1125) },
+    { title: "The Crown's Debt: Reckoning", image: picture("posters/12.webp", 1005, 1800) }
+];
+
+export const mcnAccounts = [
+    picture("mcn/01.webp", 474, 790),
+    picture("mcn/02.webp", 471, 796),
+    picture("mcn/03.webp", 474, 675),
+    picture("mcn/04.webp", 460, 779)
+];
+
+// 「公司与团队」不放团队合影（负责人 12-07 要求删除）
+export const cultureMoments = [
+    [picture("culture/sharing-1.webp", 1500, 1125), picture("culture/sharing-2.webp", 1600, 1200)],
+    [picture("culture/creation-1.webp", 1600, 1200), picture("culture/creation-2.webp", 1600, 738)],
+    [picture("culture/exchange-1.webp", 1500, 1125), picture("culture/exchange-2.webp", 1500, 1125)]
+];
+
+export const schools = [
+    picture("schools/gdaib.webp", 640, 640),
+    picture("schools/baiyun-fashion.webp", 162, 162),
+    picture("schools/gafa-visual.webp", 800, 800)
+];
+
+export const partners = [
+    picture("partners/chongpangpang.webp", 1800, 710),
+    picture("partners/tanwan.webp", 874, 545),
+    picture("partners/fantawild.webp", 1800, 717),
+    picture("partners/zhangyue.webp", 1267, 588),
+    picture("partners/iqiyi.webp", 630, 630),
+    picture("partners/tiktok.webp", 1800, 1012),
+    picture("partners/stardust.webp", 368, 96),
+    picture("partners/jimeng.webp", 356, 342)
+];

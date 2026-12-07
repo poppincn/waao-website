@@ -1,0 +1,137 @@
+.mcn {
+    display: grid;
+    gap: clamp(56px, 10vh, 112px);
+}
+
+.head {
+    display: grid;
+    gap: 24px;
+}
+
+.title {
+    max-width: 14em;
+    font-size: clamp(36px, 5vw, 88px);
+}
+
+.hand {
+    display: flex;
+    justify-content: center;
+    padding: 24px 0 48px;
+}
+
+.hand li {
+    position: relative;
+    width: clamp(150px, 19vw, 280px);
+    margin: 0 -1.2vw;
+}
+
+.hand button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 6px solid var(--ink);
+    border-radius: 28px;
+    background: var(--ink);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 40px 60px -36px #0d0b1099;
+}
+
+.hand img {
+    width: 100%;
+    aspect-ratio: 9 / 15;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 22px;
+}
+
+.services {
+    display: grid;
+    gap: 18px;
+}
+
+.servicesTitle,
+.goalLabel {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.chips li {
+    padding: 12px 24px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: clamp(16px, 1.5vw, 22px);
+    transition:
+        background-color 0.3s,
+        color 0.3s,
+        border-color 0.3s;
+}
+
+.chips li:not(.chipIndex):hover {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+}
+
+.chips .chipIndex {
+    padding: 0 8px 0 0;
+    border: 0;
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.goal {
+    display: grid;
+    gap: 20px;
+    padding-top: clamp(40px, 6vh, 72px);
+    border-top: 1px solid var(--line);
+}
+
+.goalText {
+    max-width: 22em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(30px, 4.2vw, 72px);
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.goalText mark {
+    position: relative;
+    background: none;
+    color: var(--accent-text);
+}
+
+.goalText mark span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.04em;
+    height: 0.08em;
+    background: currentColor;
+    transform-origin: left;
+}
+
+@media (width < 820px) {
+    .hand {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .hand li {
+        width: auto;
+        margin: 0;
+    }
+}

@@ -1,0 +1,166 @@
+.journey {
+    padding: 0;
+}
+
+.track {
+    position: relative;
+}
+
+.sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(32px, 6vh, 64px);
+    overflow: hidden;
+}
+
+.head {
+    display: grid;
+    gap: 20px;
+    padding: 0 var(--gutter);
+}
+
+.title {
+    max-width: 16em;
+    font-size: clamp(32px, 4.4vw, 72px);
+}
+
+.progress {
+    height: 2px;
+    background: var(--line);
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+}
+
+.row {
+    display: flex;
+    gap: clamp(24px, 3vw, 48px);
+    width: max-content;
+    padding: 0 var(--gutter);
+}
+
+.step {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    width: clamp(300px, 34vw, 520px);
+}
+
+.pictures {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 12px;
+}
+
+.pictures button {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--paper-sunk);
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+        rotate 0.6s var(--ease-out),
+        translate 0.6s var(--ease-out);
+}
+
+.pictures img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1s var(--ease-out);
+}
+
+.pictures button:hover img {
+    scale: 1.05;
+}
+
+/* 第一阶段两张办公室照片叠放，悬停时散开 */
+.pictures[data-count="2"] button:first-child {
+    inset: 0 18% 14% 0;
+    rotate: -2deg;
+}
+
+.pictures[data-count="2"] button:last-child {
+    inset: 18% 0 0 22%;
+    rotate: 3deg;
+    box-shadow: 0 30px 50px -30px #0d0b1099;
+}
+
+.pictures[data-count="2"]:hover button:first-child {
+    translate: -4% -2%;
+    rotate: -5deg;
+}
+
+.pictures[data-count="2"]:hover button:last-child {
+    translate: 4% 2%;
+    rotate: 5deg;
+}
+
+/* 截图较小，完整展示不裁切 */
+.pictures[data-count="1"] img {
+    object-fit: contain;
+    padding: 6%;
+}
+
+.code {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+}
+
+.code b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--accent-text);
+}
+
+.stepTitle {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 2.6vw, 42px);
+    line-height: 1.15;
+}
+
+.text {
+    max-width: 24em;
+    color: var(--muted);
+}
+
+@media (width < 820px) {
+    .journey {
+        padding: clamp(96px, 16vh, 180px) 0;
+    }
+
+    .sticky {
+        position: relative;
+        height: auto;
+        overflow: visible;
+    }
+
+    .progress {
+        display: none;
+    }
+
+    .row {
+        flex-direction: column;
+        width: auto;
+        gap: 56px;
+    }
+
+    .step {
+        width: auto;
+    }
+}

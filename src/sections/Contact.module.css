@@ -1,0 +1,155 @@
+.contact {
+    display: grid;
+    gap: clamp(32px, 6vh, 64px);
+    min-height: 100vh;
+    align-content: center;
+}
+
+.title {
+    max-width: 13em;
+    font-size: clamp(44px, 7.4vw, 136px);
+    line-height: 1.04;
+}
+
+.services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.services li {
+    padding: 10px 20px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: clamp(14px, 1.2vw, 17px);
+}
+
+.card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    margin-top: clamp(16px, 4vh, 48px);
+    padding-top: clamp(32px, 5vh, 56px);
+    border-top: 1px solid var(--line);
+}
+
+.details {
+    display: grid;
+    align-content: start;
+    gap: 28px;
+    margin: 0;
+}
+
+.details dt {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+}
+
+.details dd {
+    margin: 0;
+    font-size: clamp(18px, 1.6vw, 24px);
+}
+
+.details dd small {
+    margin-left: 12px;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+}
+
+.company dd {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(22px, 2.2vw, 34px);
+}
+
+.email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.email a {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s var(--ease-out);
+}
+
+.email a:hover {
+    background-size: 100% 1px;
+}
+
+.copy {
+    padding: 4px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+        color 0.3s,
+        border-color 0.3s;
+}
+
+.copy:hover {
+    color: var(--fg);
+    border-color: var(--fg);
+}
+
+.wecom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px;
+}
+
+.qr {
+    display: grid;
+    gap: 12px;
+    width: 168px;
+}
+
+.qr > div {
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--paper);
+}
+
+.qr figcaption {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.magnetic {
+    display: inline-block;
+    padding: 24px;
+    margin: -24px;
+}
+
+.cta {
+    padding: 20px 36px;
+    font-size: 17px;
+}
+
+.cta span {
+    transition: translate 0.4s var(--ease-out);
+}
+
+.cta:hover span {
+    translate: 3px -3px;
+}
+
+@media (width < 820px) {
+    .card {
+        grid-template-columns: 1fr;
+    }
+
+    .qr {
+        display: none;
+    }
+}
