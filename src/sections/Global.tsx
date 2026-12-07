@@ -64,6 +64,7 @@ export default function Global() {
                                     onReady={() => setReady(true)}
                                     onOpen={index => open(gallery, index)}
                                     cursorLabel={t.cursor.view}
+                                    dragLabel={t.cursor.drag}
                                 />
                             </Suspense>
                         </motion.div>

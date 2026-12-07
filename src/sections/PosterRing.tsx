@@ -10,6 +10,7 @@ interface RingProps {
     onReady: () => void;
     onOpen: (index: number) => void;
     cursorLabel: string;
+    dragLabel: string;
 }
 
 interface RingInternals {
@@ -48,7 +49,7 @@ function Ring({
     host,
     onHover,
     consumeDrag
-}: Omit<RingProps, "cursorLabel"> & RingInternals) {
+}: Omit<RingProps, "cursorLabel" | "dragLabel"> & RingInternals) {
     const urls = useMemo(() => posters.map(poster => media(poster.image.src)), []);
     const loaded = useLoader(TextureLoader, urls, prepare);
     const textures = useMemo(() => loaded.map(tune), [loaded]);
@@ -140,19 +141,17 @@ function Ring({
     );
 }
 
-export default function PosterRing({ cursorLabel, ...props }: RingProps) {
+export default function PosterRing({ cursorLabel, dragLabel, ...props }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
     const onHover = useCallback(
         (index: number | null) => {
             const element = host.current;
             if (!element) return;
-            if (index === null) delete element.dataset.cursor;
-            else element.dataset.cursor = cursorLabel;
-            // 悬停在海报上时交给自定义光标（global.css 会隐藏系统光标），其余位置显示抓手
-            element.style.cursor = index === null ? "grab" : "";
+            // 悬停在海报上提示「查看」，其余位置提示「拖动」（系统光标由自定义光标接管）
+            element.dataset.cursor = index === null ? dragLabel : cursorLabel;
         },
-        [cursorLabel]
+        [cursorLabel, dragLabel]
     );
     const consumeDrag = useCallback(() => {
         const element = host.current;
@@ -164,7 +163,8 @@ export default function PosterRing({ cursorLabel, ...props }: RingProps) {
     return (
         <div
             ref={host}
-            style={{ width: "100%", height: "100%", cursor: "grab", touchAction: "pan-y" }}
+            data-cursor={dragLabel}
+            style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
             onPointerDown={() => {
                 if (host.current) delete host.current.dataset.dragged;
             }}

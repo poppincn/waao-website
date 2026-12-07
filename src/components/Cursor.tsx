@@ -4,7 +4,7 @@ import { useFinePointer } from "../lib/hooks";
 import styles from "./Cursor.module.css";
 
 // 鼠标跟随：小点紧跟指针，圆环带弹性追随；悬停在带 data-cursor 的元素上时，圆环放大并显示提示字，
-// 这些区域的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）。
+// 鼠标设备上整站的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）。
 // 首屏短片（data-cursor-kind="play"）不显示圆环和提示字，换成白色圆形、中间镂空三角形的播放图标
 export default function Cursor() {
     const fine = useFinePointer();
@@ -28,6 +28,11 @@ export default function Cursor() {
             y.set(event.clientY);
             setVisible(true);
             const target = event.target instanceof Element ? event.target : null;
+            // 弹窗在浏览器顶层、盖住了自定义光标，指针在弹窗里时收起自定义光标，用系统光标
+            if (target?.closest("dialog")) {
+                setVisible(false);
+                return;
+            }
             const labelled = target?.closest<HTMLElement>("[data-cursor]");
             const isPlay = labelled?.dataset.cursorKind === "play";
             setPlay(isPlay);

@@ -190,11 +190,18 @@ ol {
     outline-offset: 3px;
 }
 
-/* 带提示字的自定义光标（data-cursor）接管的区域不再显示系统光标；
-   只在鼠标等细指针设备上、光标组件已运行时生效，脚本没跑起来时系统光标照常 */
-html[data-custom-cursor] [data-cursor],
-html[data-custom-cursor] [data-cursor] * {
-    cursor: none;
+/* 鼠标设备上整站由自定义光标（小点与圆环、提示圆、播放图标）接管，不显示系统光标；
+   光标组件运行后才生效（html[data-custom-cursor]），脚本没跑起来时系统光标照常。
+   看大图的弹窗在浏览器顶层、会盖住自定义光标，弹窗里仍用系统光标。
+   用 !important 是为了压过各组件里的 cursor: pointer 与 3D 画布的行内样式 */
+html[data-custom-cursor],
+html[data-custom-cursor] :not(dialog, dialog *) {
+    cursor: none !important;
+}
+
+/* 弹窗本身不继承外层的 none */
+html[data-custom-cursor] dialog {
+    cursor: auto;
 }
 
 /* 整站跟着当前区块切换明暗 */
