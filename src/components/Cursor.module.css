@@ -30,10 +30,10 @@
     transition: none;
 }
 
-/* 播放图标：圆角三角形，只描边、内部镂空。首屏既有浅色大字标也有深色视频，用强调色描边，两种底色上都看得清 */
+/* 播放图标：白色圆，中间镂空三角形。首屏顶部有浅色大字标，靠阴影在浅色底上也能分出轮廓 */
 .play {
-    color: var(--accent);
-    filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.3));
+    color: #fff;
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
     opacity: 0;
 }
 

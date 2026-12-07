@@ -5,7 +5,7 @@ import styles from "./Cursor.module.css";
 
 // 鼠标跟随：小点紧跟指针，圆环带弹性追随；悬停在带 data-cursor 的元素上时，圆环放大并显示提示字，
 // 这些区域的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）。
-// 首屏短片（data-cursor-kind="play"）不显示圆和提示字，换成圆角、内部镂空的播放图标
+// 首屏短片（data-cursor-kind="play"）不显示圆环和提示字，换成白色圆形、中间镂空三角形的播放图标
 export default function Cursor() {
     const fine = useFinePointer();
     const x = useMotionValue(-100);
@@ -72,14 +72,11 @@ export default function Cursor() {
             </motion.div>
             <motion.div className={styles.play} style={{ x: ringX, y: ringY }} data-active={play}>
                 <svg viewBox="0 0 24 24">
-                    {/* 等边三角形，三个角做圆角，重心在正中，图标看起来正对指针 */}
+                    {/* 白色实心圆，中间挖掉一个圆角三角形（evenodd），透出底下的视频；三角形重心对准圆心 */}
                     <path
-                        d="M10.21 6.30 L17.83 10.70 Q20.08 12.00 17.83 13.30 L10.21 17.70 Q7.96 19.00 7.96 16.40 L7.96 7.60 Q7.96 5.00 10.21 6.30 Z"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={4}
-                        strokeLinejoin="round"
-                        vectorEffect="non-scaling-stroke"
+                        fillRule="evenodd"
+                        fill="currentColor"
+                        d="M12 0 A12 12 0 1 1 12 24 A12 12 0 1 1 12 0 Z M10.56 7.81 L16.35 11.15 Q17.82 12.00 16.35 12.85 L10.56 16.19 Q9.09 17.04 9.09 15.34 L9.09 8.66 Q9.09 6.96 10.56 7.81 Z"
                     />
                 </svg>
             </motion.div>
