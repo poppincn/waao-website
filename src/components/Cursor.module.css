@@ -43,8 +43,8 @@
 
 .play svg {
     display: block;
-    width: 48px;
-    height: 48px;
+    width: 36px;
+    height: 36px;
     overflow: visible;
     translate: -50% -50%;
 }
