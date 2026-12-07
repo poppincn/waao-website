@@ -33,6 +33,7 @@ function Portal() {
                         height={world.portal.height}
                         alt={t.world.portal}
                         style={{ scale: imageScale }}
+                        loading="lazy"
                         decoding="async"
                     />
                 </motion.div>

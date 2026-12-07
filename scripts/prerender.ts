@@ -1,7 +1,7 @@
 // 预渲染：pnpm build 的最后一步。
 // 用服务端构建产物把四种语言各渲染成一份静态 HTML（/、/zh-Hant/、/en/、/ja/），
 // 写好各自的 <title>、描述、canonical 与 hreflang，再生成 sitemap.xml 与 robots.txt。
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -29,6 +29,14 @@ const serverEntry = join(root, "dist", "server", "entry-server.js");
 const siteUrl = (process.env.VITE_SITE_URL ?? "https://www.waao.com.cn").replace(/\/$/, "");
 const production = process.env.VITE_SITE_ENV === "production";
 
+// 首屏就会用到的字体提前加载：拉丁标题与正文，加上本语言的中日文常规字重（英文页不需要）
+const preloadFonts: Record<string, string[]> = {
+    "zh-Hans": ["anton", "inter", "sc-400"],
+    "zh-Hant": ["anton", "inter", "tc-400"],
+    en: ["anton", "inter"],
+    ja: ["anton", "inter", "jp-400"]
+};
+
 const escape = (text: string) =>
     text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -36,6 +44,13 @@ async function main() {
     const template = await readFile(join(client, "index.html"), "utf8");
     const server = (await import(pathToFileURL(serverEntry).href)) as ServerEntry;
     const { locales, localePath, localeInfo, defaultLocale } = server;
+    const assets = await readdir(join(client, "assets"));
+    const fontLinks = (locale: string) =>
+        (preloadFonts[locale] ?? []).map(name => {
+            const file = assets.find(asset => asset.startsWith(`${name}-`) && asset.endsWith(".woff2"));
+            if (!file) throw new Error(`没有找到字体 ${name}`);
+            return `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`;
+        });
 
     const alternates = [
         ...locales.map(
@@ -53,13 +68,20 @@ async function main() {
             `<meta name="description" content="${escape(page.description)}" />`,
             production ? "" : `<meta name="robots" content="noindex, nofollow" />`,
             `<link rel="canonical" href="${url}" />`,
+            ...fontLinks(locale),
             ...alternates,
             `<meta property="og:type" content="website" />`,
             `<meta property="og:site_name" content="${escape(page.siteName)}" />`,
             `<meta property="og:title" content="${escape(page.title)}" />`,
             `<meta property="og:description" content="${escape(page.description)}" />`,
             `<meta property="og:url" content="${url}" />`,
-            `<meta property="og:locale" content="${localeInfo[locale].ogLocale}" />`
+            `<meta property="og:locale" content="${localeInfo[locale].ogLocale}" />`,
+            // 分享卡片图：四种语言共用一张（public/og.jpg，首屏截图，1200×630）
+            `<meta property="og:image" content="${siteUrl}/og.jpg" />`,
+            `<meta property="og:image:width" content="1200" />`,
+            `<meta property="og:image:height" content="630" />`,
+            `<meta property="og:image:alt" content="${escape(page.siteName)}" />`,
+            `<meta name="twitter:card" content="summary_large_image" />`
         ]
             .filter(Boolean)
             .join("\n        ");
