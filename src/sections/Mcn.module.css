@@ -14,15 +14,18 @@
 }
 
 .hand {
+    --card: clamp(150px, 19vw, 280px);
+    position: relative;
     display: flex;
     justify-content: center;
     padding: 24px 0 48px;
 }
 
+/* 相邻卡片按宽度的比例叠住，Mcn.tsx 里计算悬停时两侧让开多少用的就是这个比例 */
 .hand li {
     position: relative;
-    width: clamp(150px, 19vw, 280px);
-    margin: 0 -1.2vw;
+    width: var(--card);
+    margin: 0 calc(var(--card) * -0.063);
 }
 
 .hand button {
