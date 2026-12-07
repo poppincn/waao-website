@@ -21,8 +21,6 @@ const en: Messages = {
         viewPhoto: "View photo: {title}"
     },
     cursor: {
-        play: "Play",
-        view: "View",
         drag: "Drag"
     },
     nav: {

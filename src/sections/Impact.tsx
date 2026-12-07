@@ -66,7 +66,7 @@ export default function Impact() {
                                         key={picture.src}
                                         type="button"
                                         className={styles.shot}
-                                        data-cursor={t.cursor.view}
+                                        data-cursor="play"
                                         onClick={() => open(gallery, pictureIndex)}
                                         whileHover={{ y: -8 }}
                                         transition={{ type: "spring", stiffness: 300, damping: 24 }}

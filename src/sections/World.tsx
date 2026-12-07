@@ -87,7 +87,7 @@ function Character({ index }: { index: number }) {
                 style={{ rotateX, rotateY }}
                 onPointerMove={tilt}
                 onPointerLeave={reset}
-                data-cursor={t.cursor.view}
+                data-cursor="play"
                 onClick={() => open([{ kind: "image", picture, alt: character.image, caption: character.name }])}
             >
                 <img

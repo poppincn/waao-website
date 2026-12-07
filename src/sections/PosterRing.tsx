@@ -9,7 +9,6 @@ interface RingProps {
     progress: MotionValue<number>;
     onReady: () => void;
     onOpen: (index: number) => void;
-    cursorLabel: string;
     dragLabel: string;
 }
 
@@ -42,14 +41,7 @@ function tune(texture: Texture) {
     return texture;
 }
 
-function Ring({
-    progress,
-    onReady,
-    onOpen,
-    host,
-    onHover,
-    consumeDrag
-}: Omit<RingProps, "cursorLabel" | "dragLabel"> & RingInternals) {
+function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: Omit<RingProps, "dragLabel"> & RingInternals) {
     const urls = useMemo(() => posters.map(poster => media(poster.image.src)), []);
     const loaded = useLoader(TextureLoader, urls, prepare);
     const textures = useMemo(() => loaded.map(tune), [loaded]);
@@ -141,17 +133,17 @@ function Ring({
     );
 }
 
-export default function PosterRing({ cursorLabel, dragLabel, ...props }: RingProps) {
+export default function PosterRing({ dragLabel, ...props }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
     const onHover = useCallback(
         (index: number | null) => {
             const element = host.current;
             if (!element) return;
-            // 悬停在海报上提示「查看」，其余位置提示「拖动」（系统光标由自定义光标接管）
-            element.dataset.cursor = index === null ? dragLabel : cursorLabel;
+            // 悬停在海报上显示播放图标（点开看大图），其余位置提示「拖动」（系统光标由自定义光标接管）
+            element.dataset.cursor = index === null ? dragLabel : "play";
         },
-        [cursorLabel, dragLabel]
+        [dragLabel]
     );
     const consumeDrag = useCallback(() => {
         const element = host.current;

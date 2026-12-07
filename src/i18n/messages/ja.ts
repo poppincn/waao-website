@@ -21,8 +21,6 @@ const ja: Messages = {
         viewPhoto: "写真を表示：{title}"
     },
     cursor: {
-        play: "再生",
-        view: "表示",
         drag: "ドラッグ"
     },
     nav: {

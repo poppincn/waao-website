@@ -39,8 +39,7 @@ function Film({ index, progress, narrow }: FilmProps) {
                 type="button"
                 className={styles.film}
                 style={{ clipPath }}
-                data-cursor={t.cursor.play}
-                data-cursor-kind="play"
+                data-cursor="play"
                 aria-label={format(t.a11y.playFilm, { title: copy.title })}
                 onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }])}
             >

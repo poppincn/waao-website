@@ -63,7 +63,6 @@ export default function Global() {
                                     progress={scrollYProgress}
                                     onReady={() => setReady(true)}
                                     onOpen={index => open(gallery, index)}
-                                    cursorLabel={t.cursor.view}
                                     dragLabel={t.cursor.drag}
                                 />
                             </Suspense>
@@ -76,7 +75,7 @@ export default function Global() {
                             <li key={poster.title}>
                                 <button
                                     type="button"
-                                    data-cursor={t.cursor.view}
+                                    data-cursor="play"
                                     aria-label={format(t.a11y.viewPoster, { title: poster.title })}
                                     onClick={() => open(gallery, index)}
                                 >

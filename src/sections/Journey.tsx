@@ -71,7 +71,7 @@ export default function Journey() {
                                             <button
                                                 key={picture.src}
                                                 type="button"
-                                                data-cursor={t.cursor.view}
+                                                data-cursor="play"
                                                 onClick={() => open(gallery, pictureIndex)}
                                             >
                                                 <img

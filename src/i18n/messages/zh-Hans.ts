@@ -19,8 +19,6 @@ const zhHans = {
         viewPhoto: "查看照片：{title}"
     },
     cursor: {
-        play: "播放",
-        view: "查看",
         drag: "拖动"
     },
     nav: {

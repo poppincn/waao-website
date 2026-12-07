@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { useFinePointer } from "../lib/hooks";
 import styles from "./Cursor.module.css";
 
-// 鼠标跟随：小点紧跟指针，圆环带弹性追随；悬停在带 data-cursor 的元素上时，圆环放大并显示提示字，
-// 鼠标设备上整站的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）。
-// 首屏短片（data-cursor-kind="play"）不显示圆环和提示字，换成白色圆形、中间镂空三角形的播放图标
+// 自定义光标，鼠标设备上整站的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）：
+// - 平时：红色小点紧跟指针，圆环带弹性追随；圆环与背景反色（黑底白、白底黑），链接与按钮上放大
+// - data-cursor="play"（首屏短片、可看大图的图片）：白色圆、中间镂空三角形的播放图标
+// - data-cursor="其他文字"（3D 海报环空白处的「拖动」）：圆环放大成实心提示圆，显示这段文字
 export default function Cursor() {
     const fine = useFinePointer();
     const x = useMotionValue(-100);
@@ -22,22 +23,21 @@ export default function Cursor() {
         const root = document.documentElement;
         root.dataset.customCursor = "";
 
-        // 提示字在移动时也重新判断：3D 画布内部换了悬停对象时只会改它的 data-cursor，不会触发 pointerover
+        // 提示在移动时也重新判断：3D 画布内部换了悬停对象时只会改它的 data-cursor，不会触发 pointerover
         const move = (event: PointerEvent) => {
             x.set(event.clientX);
             y.set(event.clientY);
-            setVisible(true);
             const target = event.target instanceof Element ? event.target : null;
             // 弹窗在浏览器顶层、盖住了自定义光标，指针在弹窗里时收起自定义光标，用系统光标
             if (target?.closest("dialog")) {
                 setVisible(false);
                 return;
             }
-            const labelled = target?.closest<HTMLElement>("[data-cursor]");
-            const isPlay = labelled?.dataset.cursorKind === "play";
-            setPlay(isPlay);
-            setLabel(isPlay ? null : labelled?.dataset.cursor || null);
-            setHover(!labelled && !!target?.closest("a, button, [role='button']"));
+            setVisible(true);
+            const cursor = target?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor || null;
+            setPlay(cursor === "play");
+            setLabel(cursor === "play" ? null : cursor);
+            setHover(!cursor && !!target?.closest("a, button, [role='button']"));
         };
         const leave = () => setVisible(false);
         window.addEventListener("pointermove", move, { passive: true });
@@ -52,9 +52,17 @@ export default function Cursor() {
     if (!fine) return null;
     const size = label ? 96 : hover ? 56 : 34;
 
+    // 三个部件各自固定定位，不包在同一个容器里：圆环的反色（mix-blend-mode）要直接和页面混合
     return (
-        <div className={styles.layer} aria-hidden="true" data-visible={visible}>
-            <motion.div className={styles.ring} style={{ x: ringX, y: ringY }} data-label={!!label} data-play={play}>
+        <>
+            <motion.div
+                className={styles.ring}
+                style={{ x: ringX, y: ringY }}
+                data-visible={visible && !play}
+                data-label={!!label}
+                data-play={play}
+                aria-hidden="true"
+            >
                 <motion.div
                     className={styles.ringShape}
                     animate={{ width: size, height: size }}
@@ -75,9 +83,14 @@ export default function Cursor() {
                     </AnimatePresence>
                 </motion.div>
             </motion.div>
-            <motion.div className={styles.play} style={{ x: ringX, y: ringY }} data-active={play}>
+            <motion.div
+                className={styles.play}
+                style={{ x: ringX, y: ringY }}
+                data-visible={visible && play}
+                aria-hidden="true"
+            >
                 <svg viewBox="0 0 24 24">
-                    {/* 白色实心圆（32px），中间挖掉一个高 16px 的圆角三角形（evenodd），透出底下的视频；三角形重心对准圆心 */}
+                    {/* 白色实心圆（32px），中间挖掉一个高 16px 的圆角三角形（evenodd），透出底下的内容；三角形重心对准圆心 */}
                     <path
                         fillRule="evenodd"
                         fill="currentColor"
@@ -85,7 +98,12 @@ export default function Cursor() {
                     />
                 </svg>
             </motion.div>
-            <motion.div className={styles.dot} style={{ x, y }} data-hidden={!!label || play} />
-        </div>
+            <motion.div
+                className={styles.dot}
+                style={{ x, y }}
+                data-visible={visible && !label && !play}
+                aria-hidden="true"
+            />
+        </>
     );
 }

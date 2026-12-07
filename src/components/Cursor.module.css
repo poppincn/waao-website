@@ -1,61 +1,39 @@
-.layer {
-    position: fixed;
-    inset: 0;
-    z-index: 95;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.layer[data-visible="true"] {
-    opacity: 1;
-}
-
+/* 三个部件各自固定定位在最上层；不包在同一个固定容器里，否则容器会隔离圆环的反色混合 */
 .ring,
 .play,
 .dot {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
-}
-
-.ring,
-.play {
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
     transition: opacity 0.2s;
 }
 
-/* 首屏短片上只显示播放图标：进入时圆立即隐藏，离开时再淡入 */
-.ring[data-play="true"] {
-    opacity: 0;
-    transition: none;
-}
-
-/* 播放图标：白色圆，中间镂空三角形。首屏顶部有浅色大字标，靠阴影在浅色底上也能分出轮廓 */
-.play {
-    color: #fff;
-    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
-    opacity: 0;
-}
-
-.play[data-active="true"] {
+.ring[data-visible="true"],
+.play[data-visible="true"],
+.dot[data-visible="true"] {
     opacity: 1;
 }
 
-.play svg {
-    display: block;
-    width: 32px;
-    height: 32px;
-    overflow: visible;
-    translate: -50% -50%;
+/* 圆环与背景反色：白色描边按「差值」与页面混合，黑底上是白色、白底上是黑色，图片上按像素取反 */
+.ring {
+    mix-blend-mode: difference;
+}
+
+/* 播放图标出现时圆环立即隐藏，离开时再淡入，两者不叠在一起 */
+.ring[data-play="true"] {
+    transition: none;
 }
 
 .ringShape {
     display: grid;
     place-items: center;
     translate: -50% -50%;
-    border: 1px solid currentColor;
+    border: 1px solid #fff;
     border-radius: 50%;
-    color: var(--fg);
+    color: #fff;
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -66,10 +44,29 @@
         color 0.3s;
 }
 
+/* 文字提示圆（「拖动」）：实心强调色，不参与反色 */
+.ring[data-label="true"] {
+    mix-blend-mode: normal;
+}
+
 .ring[data-label="true"] .ringShape {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--ink);
+}
+
+/* 播放图标：白色圆，中间镂空三角形。浅色底上靠阴影分出轮廓 */
+.play {
+    color: #fff;
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
+}
+
+.play svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+    translate: -50% -50%;
 }
 
 .dot {
@@ -78,9 +75,4 @@
     margin: -3px 0 0 -3px;
     border-radius: 50%;
     background: var(--accent);
-    transition: opacity 0.2s;
-}
-
-.dot[data-hidden="true"] {
-    opacity: 0;
 }

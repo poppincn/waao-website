@@ -20,8 +20,6 @@ const zhHant: Messages = {
         viewPhoto: "檢視照片：{title}"
     },
     cursor: {
-        play: "播放",
-        view: "檢視",
         drag: "拖曳"
     },
     nav: {

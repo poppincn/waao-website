@@ -89,7 +89,7 @@ export default function Culture() {
                             <button
                                 type="button"
                                 className={styles.moment}
-                                data-cursor={t.cursor.view}
+                                data-cursor="play"
                                 aria-label={format(t.a11y.viewPhoto, { title })}
                                 onClick={() => open(gallery)}
                             >

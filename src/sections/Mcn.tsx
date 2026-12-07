@@ -59,7 +59,7 @@ export default function Mcn() {
                             transition: { type: "spring", stiffness: 260, damping: 22 }
                         }}
                     >
-                        <button type="button" data-cursor={t.cursor.view} onClick={() => open(gallery, index)}>
+                        <button type="button" data-cursor="play" onClick={() => open(gallery, index)}>
                             <img
                                 src={media(picture.src)}
                                 width={picture.width}
