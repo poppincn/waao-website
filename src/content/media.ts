@@ -77,7 +77,7 @@ export const cultureMoments = [
 
 export const schools = [
     picture("schools/gdaib.webp", 640, 640),
-    picture("schools/baiyun-fashion.webp", 162, 162),
+    picture("schools/baiyun-fashion.webp", 320, 320),
     picture("schools/gafa-visual.webp", 800, 800)
 ];
 
