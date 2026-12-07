@@ -109,8 +109,8 @@
 }
 
 .track li {
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex: none;
     width: clamp(160px, 16vw, 240px);
     height: clamp(88px, 8vw, 120px);
     padding: 18px 26px;
@@ -119,9 +119,10 @@
     box-shadow: 0 1px 0 var(--line);
 }
 
+/* 图标已裁到图形边缘，按比例放进卡片内边距以内的区域并居中，不会被裁切 */
 .track img {
-    max-height: 100%;
-    width: auto;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
 }
 

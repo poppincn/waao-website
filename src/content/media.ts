@@ -81,13 +81,15 @@ export const schools = [
     picture("schools/gafa-visual.webp", 800, 800)
 ];
 
-export const partners = [
-    picture("partners/chongpangpang.webp", 1800, 710),
-    picture("partners/tanwan.webp", 874, 545),
-    picture("partners/fantawild.webp", 1800, 717),
-    picture("partners/zhangyue.webp", 1267, 588),
-    picture("partners/iqiyi.webp", 630, 630),
-    picture("partners/tiktok.webp", 1800, 1012),
-    picture("partners/stardust.webp", 368, 96),
-    picture("partners/jimeng.webp", 356, 342)
+// 合作伙伴与平台：已去背景、裁到图形边缘（白底与黑底转透明，去掉水印、重复字样与附加徽章），
+// 在卡片里按比例居中放下；实心方块类图标视觉上偏重，用 scale 略微缩小
+export const partners: (Picture & { scale?: number })[] = [
+    picture("partners/chongpangpang.webp", 520, 171),
+    picture("partners/tanwan.webp", 262, 137),
+    picture("partners/fantawild.webp", 520, 178),
+    picture("partners/zhangyue.webp", 520, 153),
+    { ...picture("partners/iqiyi.webp", 220, 220), scale: 0.92 },
+    picture("partners/tiktok.webp", 159, 220),
+    picture("partners/stardust.webp", 353, 86),
+    picture("partners/jimeng.webp", 184, 220)
 ];

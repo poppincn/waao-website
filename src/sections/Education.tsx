@@ -22,6 +22,7 @@ function Marquee() {
                             width={picture.width}
                             height={picture.height}
                             alt={index < partners.length ? t.partners.names[index] : ""}
+                            style={picture.scale ? { scale: String(picture.scale) } : undefined}
                             loading="lazy"
                             decoding="async"
                         />
