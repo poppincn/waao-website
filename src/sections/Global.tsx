@@ -1,5 +1,5 @@
 import { motion, useInView, useReducedMotion, useScroll } from "motion/react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { RevealText } from "../components/Text";
 import { useViewer, type ViewerItem } from "../components/viewer-context";
 import { posters } from "../content/media";
@@ -9,8 +9,27 @@ import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Global.module.css";
 
-// three.js 与 R3F 体积较大，单独分包，区块快进入视口时才加载
-const PosterRing = lazy(() => import("./PosterRing"));
+// three.js 与 R3F 体积较大，单独分包：首屏加载完、浏览器空闲时在后台预载（连同海报贴图），
+// 离这一屏还有两屏时挂载并先画好一帧，滚到这里不会是一片空白
+const loadRing = () => import("./PosterRing");
+const PosterRing = lazy(loadRing);
+
+function whenIdle(task: () => void): () => void {
+    let cancelled = false;
+    const run = () => {
+        if (!cancelled) task();
+    };
+    const schedule = () => {
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 3000 });
+        else window.setTimeout(run, 1000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+        cancelled = true;
+        window.removeEventListener("load", schedule);
+    };
+}
 
 function supportsWebGL(): boolean {
     try {
@@ -27,11 +46,20 @@ export default function Global() {
     const reduce = useReducedMotion();
     const hydrated = useHydrated();
     const track = useRef<HTMLDivElement>(null);
-    const near = useInView(track, { once: true, margin: "100% 0px" });
+    const near = useInView(track, { once: true, margin: "200% 0px" });
     const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
     const [ready, setReady] = useState(false);
     const [webgl] = useState(() => (typeof window === "undefined" ? false : supportsWebGL()));
     const use3d = hydrated && webgl && !reduce;
+
+    useEffect(() => {
+        if (!use3d) return;
+        return whenIdle(() => {
+            // 预载失败不要紧，挂载时会照常再加载
+            void loadRing().catch(() => {});
+            void import("./poster-textures").then(textures => textures.preloadPosters()).catch(() => {});
+        });
+    }, [use3d]);
 
     const gallery: ViewerItem[] = posters.map(poster => ({
         kind: "image",

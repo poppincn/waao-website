@@ -3,7 +3,7 @@ import { useInView, type MotionValue } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
 import { DoubleSide, MathUtils, SRGBColorSpace, TextureLoader, type Group, type Mesh, type Texture } from "three";
 import { posters } from "../content/media";
-import { media } from "../lib/media";
+import { posterUrls, prepare } from "./poster-textures";
 
 interface RingProps {
     progress: MotionValue<number>;
@@ -29,11 +29,6 @@ interface Drag {
 }
 
 // 十二张海报围成一圈：滚动带着转，也可以按住拖动；靠后的海报沉进雾里
-// TOS 上的图片跨域，贴图需要 CORS；桶里要放行站点域名
-function prepare(loader: TextureLoader) {
-    loader.setCrossOrigin("anonymous");
-}
-
 function tune(texture: Texture) {
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 4;
@@ -41,8 +36,7 @@ function tune(texture: Texture) {
 }
 
 function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: RingProps & RingInternals) {
-    const urls = useMemo(() => posters.map(poster => media(poster.image.src)), []);
-    const loaded = useLoader(TextureLoader, urls, prepare);
+    const loaded = useLoader(TextureLoader, posterUrls, prepare);
     const textures = useMemo(() => loaded.map(tune), [loaded]);
     const group = useRef<Group>(null);
     const meshes = useRef<(Mesh | null)[]>([]);
@@ -157,8 +151,9 @@ export default function PosterRing(props: RingProps) {
                 if (host.current) delete host.current.dataset.dragged;
             }}
         >
+            {/* 不在视口里时按需渲染：挂载时先画一帧（编译着色器、上传贴图），滚进视口直接就是画好的 */}
             <Canvas
-                frameloop={visible ? "always" : "never"}
+                frameloop={visible ? "always" : "demand"}
                 dpr={[1, 2]}
                 camera={{ position: [0, 0.9, 12], fov: 32 }}
                 gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

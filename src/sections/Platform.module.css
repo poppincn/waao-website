@@ -60,17 +60,23 @@
 }
 
 .pillars li {
+    border-bottom: 1px solid var(--line);
+}
+
+.pillar {
     display: grid;
     grid-template-columns: 4em minmax(0, 1fr) auto;
     align-items: baseline;
     padding: clamp(14px, 2.2vh, 26px) 0;
-    border-bottom: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
     transition:
         color 0.4s,
         padding 0.6s var(--ease-out);
 }
 
-.pillars li:hover {
+.pillar:hover,
+.pillar:focus-visible {
     color: var(--accent-text);
     padding-left: 1.5vw;
 }
@@ -98,9 +104,27 @@
         translate 0.6s var(--ease-out);
 }
 
-.pillars li:hover i {
+.pillar:hover i,
+.pillar:focus-visible i,
+a.pillar i {
     opacity: 1;
     translate: 0 0;
+}
+
+/* 产品名：跟在「AI 工具平台」后面的小胶囊 */
+.product {
+    display: inline-block;
+    margin-left: 0.6em;
+    padding: 0.35em 0.9em;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: clamp(13px, 1.3vw, 20px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
 }
 
 .screens {

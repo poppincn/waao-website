@@ -22,12 +22,16 @@ const film = (slug: string) => ({
 export const films = [film("chinese-stories"), film("wasteland"), film("fantasy")];
 
 export const platformWorkflow = [
-    picture("platform/workflow-1.png", 500, 335),
-    picture("platform/workflow-2.png", 596, 367)
+    picture("platform/studio-1.webp", 1344, 831),
+    picture("platform/studio-2.webp", 1528, 902)
 ];
 
 export const impactCases = [
-    [picture("cases/01-ranking.webp", 830, 1800), picture("cases/01-dashboard.webp", 822, 1550)],
+    [
+        picture("cases/01-featured.webp", 960, 1707),
+        picture("cases/01-ranking.webp", 830, 1800),
+        picture("cases/01-dashboard.webp", 822, 1550)
+    ],
     [picture("cases/02-engagement.png", 294, 393)],
     [picture("cases/03-engagement.png", 297, 397)]
 ];

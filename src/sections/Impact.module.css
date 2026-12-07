@@ -120,8 +120,29 @@
     object-fit: cover;
 }
 
+/* 三张截图的那张卡片，图片一侧给宽一些 */
+.card[data-shots="3"] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.shots[data-count="3"] {
+    gap: 14px;
+}
+
+.shots[data-count="3"] .shot {
+    flex-basis: 0;
+    min-width: 0;
+    border-radius: 16px;
+}
+
+.shots[data-count="3"] .shot img {
+    width: 100%;
+    max-height: none;
+}
+
 @media (width < 820px) {
-    .card {
+    .card,
+    .card[data-shots="3"] {
         position: relative;
         top: auto !important;
         grid-template-columns: 1fr;

@@ -39,7 +39,7 @@ const zhHans = {
     },
     platform: {
         code: "PLATFORM",
-        label: "自创 AI 视频平台",
+        label: "Waao Studio",
         title: "用成熟影视工业化与 AIGC 技术，抢占全球微短剧增量市场。",
         body: "当前我们正处在 AI 内容产业爆发的奇点，哇奥文化以「AI 工具平台 + 精品短剧创作 + 全球化发行」为核心，用成熟影视工业化 + AIGC 技术降本增效。",
         facts: [
@@ -52,7 +52,7 @@ const zhHans = {
             { title: "头部企业合作方", text: "字节跳动、腾讯、华为等头部企业的合作方，参与全球影视项目开发。" }
         ],
         pillars: ["AI 工具平台", "精品短剧创作", "全球化发行"],
-        workflow: ["自创 AI 视频平台：分镜与角色工作流", "自创 AI 视频平台：节点式制作流程"]
+        workflow: ["Waao Studio：从剧本、分镜到成片的节点式工作流", "Waao Studio：用参考图与提示词生成分镜视频"]
     },
     impact: {
         code: "IMPACT",
@@ -66,7 +66,7 @@ const zhHans = {
                 unit: "亿",
                 note: "AI 仿真人剧海外排名榜 Top 1",
                 stats: [],
-                images: ["海外短剧榜单界面", "播放数据后台列表"]
+                images: ["海外短剧平台首页推荐位", "海外短剧榜单界面", "播放数据后台列表"]
             },
             {
                 label: "平台累计播放",

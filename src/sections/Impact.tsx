@@ -33,6 +33,7 @@ export default function Impact() {
                         <article
                             key={item.label}
                             className={styles.card}
+                            data-shots={pictures.length}
                             style={{ top: `calc(12vh + ${index * 28}px)` }}
                         >
                             <div className={styles.figure}>
@@ -68,6 +69,12 @@ export default function Impact() {
                                         className={styles.shot}
                                         data-cursor="play"
                                         onClick={() => open(gallery, pictureIndex)}
+                                        // 三张截图时按宽高比分宽度，排成一样高
+                                        style={
+                                            pictures.length > 2
+                                                ? { flexGrow: picture.width / picture.height }
+                                                : undefined
+                                        }
                                         whileHover={{ y: -8 }}
                                         transition={{ type: "spring", stiffness: 300, damping: 24 }}
                                     >

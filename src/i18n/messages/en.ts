@@ -42,7 +42,7 @@ const en: Messages = {
     },
     platform: {
         code: "PLATFORM",
-        label: "In-house AI video platform",
+        label: "Waao Studio",
         title: "Industrialized filmmaking meets AIGC to capture the global micro-drama growth market.",
         body: "We stand at the tipping point of the AI content boom. WAAO is built on an AI tools platform, premium short drama production and global distribution, using mature industrialized film production and AIGC technology to cut costs and raise efficiency.",
         facts: [
@@ -62,8 +62,8 @@ const en: Messages = {
         ],
         pillars: ["AI tools platform", "Premium short drama production", "Global distribution"],
         workflow: [
-            "In-house AI video platform: storyboard and character workflow",
-            "In-house AI video platform: node-based production pipeline"
+            "Waao Studio: a node-based workflow from script and storyboard to finished film",
+            "Waao Studio: generating shot videos from reference images and prompts"
         ]
     },
     impact: {
@@ -78,7 +78,11 @@ const en: Messages = {
                 unit: "M",
                 note: "No. 1 on the overseas chart for AI live-action dramas",
                 stats: [],
-                images: ["Overseas short drama chart interface", "Views dashboard list"]
+                images: [
+                    "Featured on the home page of an overseas short drama app",
+                    "Overseas short drama chart interface",
+                    "Views dashboard list"
+                ]
             },
             {
                 label: "Total platform views",

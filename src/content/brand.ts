@@ -6,4 +6,7 @@ export const contact = {
     wecom: "https://work.weixin.qq.com/kfid/kfc060f2149ae0c0447"
 };
 
+// 自研的 AI 视频创作平台，「AI 工具平台」一栏链到这里
+export const studio = { name: "Waao Studio", url: "https://www.waao.studio" };
+
 export const icp = { number: "粤ICP备2026161305号", href: "https://beian.miit.gov.cn/" };

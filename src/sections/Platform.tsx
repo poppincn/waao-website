@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { ScrubText } from "../components/Text";
+import { studio } from "../content/brand";
 import { platformWorkflow } from "../content/media";
 import { useI18n } from "../i18n";
 import { media } from "../lib/media";
@@ -51,20 +52,42 @@ export default function Platform() {
             </div>
 
             <ol className={styles.pillars}>
-                {t.platform.pillars.map((pillar, index) => (
-                    <motion.li
-                        key={pillar}
-                        data-reveal
-                        initial={{ opacity: 0, x: -48 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-8% 0px" }}
-                        transition={{ delay: index * 0.1, duration: 1, ease }}
-                    >
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        <strong>{pillar}</strong>
-                        <i aria-hidden="true">↗</i>
-                    </motion.li>
-                ))}
+                {t.platform.pillars.map((pillar, index) => {
+                    const row = (
+                        <>
+                            <span>{String(index + 1).padStart(2, "0")}</span>
+                            <strong>
+                                {pillar}
+                                {index === 0 && <small className={styles.product}>{studio.name}</small>}
+                            </strong>
+                            <i aria-hidden="true">↗</i>
+                        </>
+                    );
+                    return (
+                        <motion.li
+                            key={pillar}
+                            data-reveal
+                            initial={{ opacity: 0, x: -48 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, margin: "-8% 0px" }}
+                            transition={{ delay: index * 0.1, duration: 1, ease }}
+                        >
+                            {/* 第一栏「AI 工具平台」就是 Waao Studio，链到它的官网 */}
+                            {index === 0 ? (
+                                <a
+                                    className={styles.pillar}
+                                    href={studio.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {row}
+                                </a>
+                            ) : (
+                                <div className={styles.pillar}>{row}</div>
+                            )}
+                        </motion.li>
+                    );
+                })}
             </ol>
 
             <div ref={screens} className={styles.screens}>
