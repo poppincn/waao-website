@@ -1,0 +1,34 @@
+# 哇奥文化官网在 poppin-volcengine-gz-app-1 上的运行栈，由 Dokploy 从 GitHub 构建并发布：develop → 开发环境（dev.waao.com.cn），
+# main → 正式环境（www.waao.com.cn）。两个环境共用这一份，差异全在 Dokploy 写的 deploy/.env 里；站点没有机密。
+# 公网入口是 poppin-infra 的共享 Caddy：web 加入本环境的入口网络，用「环境名-web」别名暴露。
+name: ${APP_NAME:?}
+
+services:
+    web:
+        image: ${WEB_IMAGE:?}
+        build:
+            context: ..
+            dockerfile: Dockerfile
+            args:
+                VITE_MEDIA_BASE: ${VITE_MEDIA_BASE:?}
+                VITE_SITE_URL: ${VITE_SITE_URL:?}
+                VITE_SITE_ENV: ${VITE_SITE_ENV:?}
+        restart: unless-stopped
+        mem_limit: 256m
+        cpus: 0.5
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+            interval: 10s
+            timeout: 5s
+            retries: 6
+            start_period: 5s
+        networks:
+            default: {}
+            edge:
+                aliases: ["${WEBSITE_ENV:?}-web"]
+
+networks:
+    # 由 poppin-infra 的 edge/networks.sh 创建；本栈 down 时不会连带删掉入口网络。
+    edge:
+        name: ${WEBSITE_ENV:?}-edge
+        external: true

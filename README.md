@@ -54,6 +54,23 @@ scripts/         预渲染、字体裁剪、媒体同步
 | `VITE_SITE_URL`   | 站点地址，用于 canonical、hreflang 与站点地图         |
 | `VITE_SITE_ENV`   | `production` 时允许搜索引擎收录，其余环境一律 noindex |
 
+## 部署
+
+站点由 Dokploy 从本仓库构建发布：推送 `main` 发布正式环境 https://www.waao.com.cn ，推送 `develop` 发布开发环境 https://dev.waao.com.cn （仅限开发人员）。
+
+- `Dockerfile`：构建并预渲染，再由 Caddy 在 8080 端口提供静态文件（`deploy/Caddyfile`）；TLS 与域名在外层的共享入口
+- `deploy/docker-compose.yml`：运行栈，两个环境共用，差异全在 Dokploy 写入的 `deploy/.env`：
+
+| 变量              | 正式环境                                                      | 开发环境                                                       |
+| ----------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| `WEBSITE_ENV`     | `waao-website-production`                                     | `waao-website-development`                                     |
+| `WEB_IMAGE`       | `waao-website:production`                                     | `waao-website:development`                                     |
+| `VITE_MEDIA_BASE` | `https://waao-website-production.tos-cn-guangzhou.volces.com` | `https://waao-website-development.tos-cn-guangzhou.volces.com` |
+| `VITE_SITE_URL`   | `https://www.waao.com.cn`                                     | `https://dev.waao.com.cn`                                      |
+| `VITE_SITE_ENV`   | `production`                                                  | `development`                                                  |
+
+换了图片或视频要先 `pnpm media:push` 到对应环境的桶，再发布代码。
+
 ## 授权
 
 - 代码以 [MIT](./LICENSE) 授权。

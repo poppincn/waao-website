@@ -1,0 +1,37 @@
+# 容器里的静态文件服务。TLS、域名跳转与访问日志由 poppin-infra 的共享入口负责，这里只听 8080。
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# 带哈希的构建产物（脚本、样式、字体）内容一变文件名就变，可以长期缓存；
+	# 页面、站点地图与 public/ 里的固定文件名每次都向服务器确认，发布后马上生效。
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@fixed not path /assets/*
+	header @fixed Cache-Control "no-cache"
+
+	file_server
+
+	# 没有的地址（多是旧链接）显示所在语言的首页，状态码仍是 404。
+	handle_errors 404 {
+		rewrite /zh-Hant/* /zh-Hant/index.html
+		rewrite /en/* /en/index.html
+		rewrite /ja/* /ja/index.html
+		rewrite * /index.html
+		file_server {
+			status 404
+		}
+	}
+}
