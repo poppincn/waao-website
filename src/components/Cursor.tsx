@@ -1,12 +1,11 @@
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
 import { useFinePointer } from "../lib/hooks";
 import styles from "./Cursor.module.css";
 
 // 自定义光标，鼠标设备上整站的系统光标隐藏（见 global.css 的 html[data-custom-cursor]）：
 // - 平时：红色小点紧跟指针，圆环带弹性追随；圆环与背景反色（黑底白、白底黑），链接与按钮上放大
-// - data-cursor="play"（首屏短片、可看大图的图片）：白色圆、中间镂空三角形的播放图标
-// - data-cursor="其他文字"（3D 海报环空白处的「拖动」）：圆环放大成实心提示圆，显示这段文字
+// - data-cursor="play"（首屏短片、可看大图或播放的地方）：白色圆、中间镂空三角形的播放图标
 export default function Cursor() {
     const fine = useFinePointer();
     const x = useMotionValue(-100);
@@ -14,7 +13,6 @@ export default function Cursor() {
     const ringX = useSpring(x, { stiffness: 380, damping: 32, mass: 0.6 });
     const ringY = useSpring(y, { stiffness: 380, damping: 32, mass: 0.6 });
     const [play, setPlay] = useState(false);
-    const [label, setLabel] = useState<string | null>(null);
     const [hover, setHover] = useState(false);
     const [visible, setVisible] = useState(false);
 
@@ -34,10 +32,9 @@ export default function Cursor() {
                 return;
             }
             setVisible(true);
-            const cursor = target?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor || null;
-            setPlay(cursor === "play");
-            setLabel(cursor === "play" ? null : cursor);
-            setHover(!cursor && !!target?.closest("a, button, [role='button']"));
+            const isPlay = target?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor === "play";
+            setPlay(isPlay);
+            setHover(!isPlay && !!target?.closest("a, button, [role='button']"));
         };
         const leave = () => setVisible(false);
         window.addEventListener("pointermove", move, { passive: true });
@@ -50,7 +47,7 @@ export default function Cursor() {
     }, [fine, x, y]);
 
     if (!fine) return null;
-    const size = label ? 96 : hover ? 56 : 34;
+    const size = hover ? 56 : 34;
 
     // 三个部件各自固定定位，不包在同一个容器里：圆环的反色（mix-blend-mode）要直接和页面混合
     return (
@@ -59,7 +56,6 @@ export default function Cursor() {
                 className={styles.ring}
                 style={{ x: ringX, y: ringY }}
                 data-visible={visible && !play}
-                data-label={!!label}
                 data-play={play}
                 aria-hidden="true"
             >
@@ -67,21 +63,7 @@ export default function Cursor() {
                     className={styles.ringShape}
                     animate={{ width: size, height: size }}
                     transition={{ type: "spring", stiffness: 300, damping: 26 }}
-                >
-                    <AnimatePresence>
-                        {label && (
-                            <motion.span
-                                key={label}
-                                initial={{ opacity: 0, scale: 0.6 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.6 }}
-                                transition={{ duration: 0.2 }}
-                            >
-                                {label}
-                            </motion.span>
-                        )}
-                    </AnimatePresence>
-                </motion.div>
+                />
             </motion.div>
             <motion.div
                 className={styles.play}
@@ -98,12 +80,7 @@ export default function Cursor() {
                     />
                 </svg>
             </motion.div>
-            <motion.div
-                className={styles.dot}
-                style={{ x, y }}
-                data-visible={visible && !label && !play}
-                aria-hidden="true"
-            />
+            <motion.div className={styles.dot} style={{ x, y }} data-visible={visible && !play} aria-hidden="true" />
         </>
     );
 }

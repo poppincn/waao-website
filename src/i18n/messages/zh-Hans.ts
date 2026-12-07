@@ -18,9 +18,6 @@ const zhHans = {
         viewPoster: "查看海报《{title}》",
         viewPhoto: "查看照片：{title}"
     },
-    cursor: {
-        drag: "拖动"
-    },
     nav: {
         works: "作品",
         platform: "平台",

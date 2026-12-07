@@ -9,7 +9,6 @@ interface RingProps {
     progress: MotionValue<number>;
     onReady: () => void;
     onOpen: (index: number) => void;
-    dragLabel: string;
 }
 
 interface RingInternals {
@@ -41,7 +40,7 @@ function tune(texture: Texture) {
     return texture;
 }
 
-function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: Omit<RingProps, "dragLabel"> & RingInternals) {
+function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: RingProps & RingInternals) {
     const urls = useMemo(() => posters.map(poster => media(poster.image.src)), []);
     const loaded = useLoader(TextureLoader, urls, prepare);
     const textures = useMemo(() => loaded.map(tune), [loaded]);
@@ -133,18 +132,16 @@ function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: Omit<Ri
     );
 }
 
-export default function PosterRing({ dragLabel, ...props }: RingProps) {
+export default function PosterRing(props: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
-    const onHover = useCallback(
-        (index: number | null) => {
-            const element = host.current;
-            if (!element) return;
-            // 悬停在海报上显示播放图标（点开看大图），其余位置提示「拖动」（系统光标由自定义光标接管）
-            element.dataset.cursor = index === null ? dragLabel : "play";
-        },
-        [dragLabel]
-    );
+    const onHover = useCallback((index: number | null) => {
+        const element = host.current;
+        if (!element) return;
+        // 悬停在海报上显示播放图标（点开看大图），其余位置是普通光标
+        if (index === null) delete element.dataset.cursor;
+        else element.dataset.cursor = "play";
+    }, []);
     const consumeDrag = useCallback(() => {
         const element = host.current;
         if (!element?.dataset.dragged) return false;
@@ -155,7 +152,6 @@ export default function PosterRing({ dragLabel, ...props }: RingProps) {
     return (
         <div
             ref={host}
-            data-cursor={dragLabel}
             style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
             onPointerDown={() => {
                 if (host.current) delete host.current.dataset.dragged;

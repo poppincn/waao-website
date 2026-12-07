@@ -28,31 +28,9 @@
 }
 
 .ringShape {
-    display: grid;
-    place-items: center;
     translate: -50% -50%;
     border: 1px solid #fff;
     border-radius: 50%;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    transition:
-        background-color 0.3s,
-        border-color 0.3s,
-        color 0.3s;
-}
-
-/* 文字提示圆（「拖动」）：实心强调色，不参与反色 */
-.ring[data-label="true"] {
-    mix-blend-mode: normal;
-}
-
-.ring[data-label="true"] .ringShape {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--ink);
 }
 
 /* 播放图标：白色圆，中间镂空三角形。浅色底上靠阴影分出轮廓 */

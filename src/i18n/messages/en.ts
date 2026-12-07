@@ -20,9 +20,6 @@ const en: Messages = {
         viewPoster: "View the poster for “{title}”",
         viewPhoto: "View photo: {title}"
     },
-    cursor: {
-        drag: "Drag"
-    },
     nav: {
         works: "Works",
         platform: "Platform",

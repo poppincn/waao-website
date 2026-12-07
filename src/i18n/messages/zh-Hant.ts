@@ -19,9 +19,6 @@ const zhHant: Messages = {
         viewPoster: "檢視海報《{title}》",
         viewPhoto: "檢視照片：{title}"
     },
-    cursor: {
-        drag: "拖曳"
-    },
     nav: {
         works: "作品",
         platform: "平台",

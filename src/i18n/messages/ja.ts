@@ -20,9 +20,6 @@ const ja: Messages = {
         viewPoster: "ポスター「{title}」を表示",
         viewPhoto: "写真を表示：{title}"
     },
-    cursor: {
-        drag: "ドラッグ"
-    },
     nav: {
         works: "作品",
         platform: "プラットフォーム",

@@ -63,7 +63,6 @@ export default function Global() {
                                     progress={scrollYProgress}
                                     onReady={() => setReady(true)}
                                     onOpen={index => open(gallery, index)}
-                                    dragLabel={t.cursor.drag}
                                 />
                             </Suspense>
                         </motion.div>
