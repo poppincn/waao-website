@@ -2,7 +2,7 @@
 const zhHans = {
     meta: {
         title: "哇奥文化 WAAO · AI 短剧创作与全球化发行",
-        description: "广州哇奥文化有限公司，精品内容生态创领者，以 AI 工具平台、精品短剧创作和全球化发行为核心。",
+        description: "广州哇奥文化有限公司以 AI 工具平台、精品短剧创作和全球化发行为核心。",
         siteName: "哇奥文化"
     },
     a11y: {
@@ -263,7 +263,6 @@ const zhHans = {
         wecomQr: "企业微信咨询二维码"
     },
     footer: {
-        tagline: "精品内容生态创领者",
         copyright: "© {year} 广州哇奥文化有限公司",
         backToTop: "回到顶部"
     }

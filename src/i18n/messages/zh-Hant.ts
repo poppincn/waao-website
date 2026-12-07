@@ -3,7 +3,7 @@ import type { Messages } from "./types.ts";
 const zhHant: Messages = {
     meta: {
         title: "哇奥文化 WAAO · AI 短劇創作與全球化發行",
-        description: "广州哇奥文化有限公司，精品內容生態領航者，以 AI 工具平台、精品短劇創作與全球化發行為核心。",
+        description: "广州哇奥文化有限公司以 AI 工具平台、精品短劇創作與全球化發行為核心。",
         siteName: "哇奥文化"
     },
     a11y: {
@@ -264,7 +264,6 @@ const zhHant: Messages = {
         wecomQr: "企業微信諮詢 QR Code"
     },
     footer: {
-        tagline: "精品內容生態領航者",
         copyright: "© {year} 广州哇奥文化有限公司",
         backToTop: "回到頂端"
     }

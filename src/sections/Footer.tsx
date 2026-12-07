@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import Wordmark from "../components/Wordmark";
-import { brandName, icp } from "../content/brand";
+import { icp } from "../content/brand";
 import { format, useI18n } from "../i18n";
 import { localeInfo, localePath, locales } from "../i18n/locales";
 import styles from "./Footer.module.css";
@@ -15,9 +15,6 @@ export default function Footer() {
     return (
         <footer ref={ref} className={styles.footer}>
             <div className={styles.row}>
-                <p className={styles.tagline}>
-                    {brandName} · {t.footer.tagline}
-                </p>
                 <ul className={styles.locales}>
                     {locales.map(item => (
                         <li key={item}>

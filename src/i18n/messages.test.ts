@@ -42,10 +42,12 @@ describe("四种语言的文案结构一致", () => {
     }
 });
 
-describe("文案里不出现已弃用的口号", () => {
+describe("文案里不出现已弃用的口号与标语", () => {
     for (const locale of locales) {
         it(locale, () => {
-            expect(JSON.stringify(messages[locale])).not.toMatch(/审美为魂|審美為魂|AI\s*驱动|AI\s*驅動/);
+            expect(JSON.stringify(messages[locale])).not.toMatch(
+                /审美为魂|審美為魂|AI\s*驱动|AI\s*驅動|生态创领者|生態領航者|pioneer of premium|先導者/i
+            );
         });
     }
 });

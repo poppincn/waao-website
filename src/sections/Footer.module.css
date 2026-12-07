@@ -16,10 +16,6 @@
     font-size: 14px;
 }
 
-.tagline {
-    color: var(--muted);
-}
-
 .locales {
     display: flex;
     flex-wrap: wrap;

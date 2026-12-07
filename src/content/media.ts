@@ -10,15 +10,16 @@ export interface Picture {
 
 const picture = (src: string, width: number, height: number): Picture => ({ src, width, height });
 
-export const films = [
-    {
-        slug: "chinese-stories",
-        video: "films/chinese-stories.mp4",
-        poster: picture("films/chinese-stories.webp", 1080, 1920)
-    },
-    { slug: "global-drama", video: "films/global-drama.mp4", poster: picture("films/global-drama.webp", 720, 1280) },
-    { slug: "fantasy", video: "films/fantasy.mp4", poster: picture("films/fantasy.webp", 720, 1280) }
-] as const;
+// 首屏放 8 秒的无声循环片段（scripts/films.ts 生成），点开卡片播放完整版
+const film = (slug: string, width: number, height: number) => ({
+    slug,
+    video: `films/${slug}.mp4`,
+    poster: picture(`films/${slug}.webp`, width, height),
+    loop: `films/${slug}-loop.mp4`,
+    loopPoster: picture(`films/${slug}-loop.jpg`, 720, 1280)
+});
+
+export const films = [film("chinese-stories", 1080, 1920), film("global-drama", 720, 1280), film("fantasy", 720, 1280)];
 
 export const platformWorkflow = [
     picture("platform/workflow-1.png", 500, 335),

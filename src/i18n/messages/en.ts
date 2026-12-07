@@ -4,7 +4,7 @@ const en: Messages = {
     meta: {
         title: "WAAO · AI Short Drama Studio & Global Distribution",
         description:
-            "Guangzhou Waao Culture Co., Ltd. is a pioneer of premium content ecosystems, built on an AI tools platform, premium short drama production and global distribution.",
+            "Guangzhou Waao Culture Co., Ltd. builds its business on an AI tools platform, premium short drama production and global distribution.",
         siteName: "WAAO"
     },
     a11y: {
@@ -293,7 +293,6 @@ const en: Messages = {
         wecomQr: "WeCom consultation QR code"
     },
     footer: {
-        tagline: "Pioneer of premium content ecosystems",
         copyright: "© {year} Guangzhou Waao Culture Co., Ltd.",
         backToTop: "Back to top"
     }

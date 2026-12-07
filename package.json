@@ -24,6 +24,7 @@
         "e2e": "playwright test",
         "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
         "fonts": "node scripts/fonts.ts",
+        "films": "node scripts/films.ts",
         "media:pull": "node scripts/tos.ts pull",
         "media:push": "node scripts/tos.ts push"
     },

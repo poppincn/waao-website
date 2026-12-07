@@ -44,8 +44,8 @@ function Film({ index, progress, narrow }: FilmProps) {
                 onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }])}
             >
                 <video
-                    src={media(film.video)}
-                    poster={media(film.poster.src)}
+                    src={media(film.loop)}
+                    poster={media(film.loopPoster.src)}
                     muted
                     loop
                     playsInline
