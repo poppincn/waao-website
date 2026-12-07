@@ -149,7 +149,8 @@ export default function PosterRing({ cursorLabel, ...props }: RingProps) {
             if (!element) return;
             if (index === null) delete element.dataset.cursor;
             else element.dataset.cursor = cursorLabel;
-            element.style.cursor = index === null ? "grab" : "pointer";
+            // 悬停在海报上时交给自定义光标（global.css 会隐藏系统光标），其余位置显示抓手
+            element.style.cursor = index === null ? "grab" : "";
         },
         [cursorLabel]
     );

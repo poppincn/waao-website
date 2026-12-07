@@ -190,6 +190,13 @@ ol {
     outline-offset: 3px;
 }
 
+/* 带提示字的自定义光标（data-cursor）接管的区域不再显示系统光标；
+   只在鼠标等细指针设备上、光标组件已运行时生效，脚本没跑起来时系统光标照常 */
+html[data-custom-cursor] [data-cursor],
+html[data-custom-cursor] [data-cursor] * {
+    cursor: none;
+}
+
 /* 整站跟着当前区块切换明暗 */
 .site {
     --bg: var(--ink);
