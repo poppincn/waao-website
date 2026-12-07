@@ -62,15 +62,17 @@ const zhHant: Messages = {
         lead: "從海外榜單到平台互動資料，三組成績呈現成長軌跡。",
         cases: [
             {
-                label: "上線播放量",
-                value: "1.1",
-                unit: "億",
-                note: "AI 仿真人劇海外排行榜 Top 1",
+                label: "平台搜尋量",
+                prefix: "常居",
+                value: "Top 1",
+                unit: "",
+                note: "",
                 stats: [],
-                images: ["海外短劇平台首頁推薦位", "海外短劇榜單介面", "播放資料後台清單"]
+                images: ["海外短劇平台首頁推薦位"]
             },
             {
                 label: "平台累計播放",
+                prefix: "",
                 value: "3.6",
                 unit: "億",
                 note: "",
@@ -84,6 +86,7 @@ const zhHant: Messages = {
             },
             {
                 label: "全網播放量",
+                prefix: "",
                 value: "1.2",
                 unit: "億",
                 note: "",

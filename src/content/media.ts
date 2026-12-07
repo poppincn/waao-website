@@ -27,11 +27,7 @@ export const platformWorkflow = [
 ];
 
 export const impactCases = [
-    [
-        picture("cases/01-featured.webp", 960, 1707),
-        picture("cases/01-ranking.webp", 830, 1800),
-        picture("cases/01-dashboard.webp", 822, 1550)
-    ],
+    [picture("cases/01-featured.webp", 960, 1707)],
     [picture("cases/02-engagement.png", 294, 393)],
     [picture("cases/03-engagement.png", 297, 397)]
 ];

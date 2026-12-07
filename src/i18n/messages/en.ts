@@ -73,19 +73,17 @@ const en: Messages = {
         lead: "From overseas charts to platform engagement data, three sets of results show the path of growth.",
         cases: [
             {
-                label: "Views since launch",
-                value: "110",
-                unit: "M",
-                note: "No. 1 on the overseas chart for AI live-action dramas",
+                label: "Platform search volume",
+                prefix: "Consistently",
+                value: "Top 1",
+                unit: "",
+                note: "",
                 stats: [],
-                images: [
-                    "Featured on the home page of an overseas short drama app",
-                    "Overseas short drama chart interface",
-                    "Views dashboard list"
-                ]
+                images: ["Featured on the home page of an overseas short drama app"]
             },
             {
                 label: "Total platform views",
+                prefix: "",
                 value: "360",
                 unit: "M",
                 note: "",
@@ -99,6 +97,7 @@ const en: Messages = {
             },
             {
                 label: "Total views across the web",
+                prefix: "",
                 value: "120",
                 unit: "M",
                 note: "",

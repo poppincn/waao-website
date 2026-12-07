@@ -61,15 +61,17 @@ const zhHans = {
         lead: "从海外榜单到平台互动数据，案例以三组结果呈现增长路径。",
         cases: [
             {
-                label: "上线播放量",
-                value: "1.1",
-                unit: "亿",
-                note: "AI 仿真人剧海外排名榜 Top 1",
+                label: "平台搜索量",
+                prefix: "常居",
+                value: "Top 1",
+                unit: "",
+                note: "",
                 stats: [],
-                images: ["海外短剧平台首页推荐位", "海外短剧榜单界面", "播放数据后台列表"]
+                images: ["海外短剧平台首页推荐位"]
             },
             {
                 label: "平台累计播放",
+                prefix: "",
                 value: "3.6",
                 unit: "亿",
                 note: "",
@@ -83,6 +85,7 @@ const zhHans = {
             },
             {
                 label: "全网播放量",
+                prefix: "",
                 value: "1.2",
                 unit: "亿",
                 note: "",

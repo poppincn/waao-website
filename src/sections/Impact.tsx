@@ -33,19 +33,19 @@ export default function Impact() {
                         <article
                             key={item.label}
                             className={styles.card}
-                            data-shots={pictures.length}
                             style={{ top: `calc(12vh + ${index * 28}px)` }}
                         >
                             <div className={styles.figure}>
                                 <p className={styles.index}>{String(index + 1).padStart(2, "0")} / 03</p>
                                 <h3 className={styles.value}>
                                     <span className="sr-only">
-                                        {item.label} {item.value}
+                                        {item.label} {item.prefix} {item.value}
                                         {item.unit}
                                     </span>
                                     <span aria-hidden="true">
+                                        {item.prefix && <small className={styles.prefix}>{item.prefix}</small>}
                                         <Counter value={item.value} />
-                                        <small>{item.unit}</small>
+                                        {item.unit && <small>{item.unit}</small>}
                                     </span>
                                 </h3>
                                 <p className={styles.label}>{item.label}</p>
@@ -69,12 +69,6 @@ export default function Impact() {
                                         className={styles.shot}
                                         data-cursor="play"
                                         onClick={() => open(gallery, pictureIndex)}
-                                        // 三张截图时按宽高比分宽度，排成一样高
-                                        style={
-                                            pictures.length > 2
-                                                ? { flexGrow: picture.width / picture.height }
-                                                : undefined
-                                        }
                                         whileHover={{ y: -8 }}
                                         transition={{ type: "spring", stiffness: 300, damping: 24 }}
                                     >

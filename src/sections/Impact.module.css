@@ -59,6 +59,14 @@
     color: var(--accent);
 }
 
+/* 数值前的修饰词（「常居」），单独一行放在大字上面 */
+.value .prefix {
+    display: block;
+    margin: 0 0 0.2em;
+    font-size: 0.22em;
+    letter-spacing: 0.04em;
+}
+
 .label {
     font-size: clamp(18px, 1.6vw, 24px);
     font-weight: 600;
@@ -114,35 +122,13 @@
     max-height: 60vh;
 }
 
+/* 只有一张图时放大一些：小图放到至少 420px 高，竖长截图不超过 60vh，都按原比例 */
 .shots[data-count="1"] .shot img {
-    max-height: 52vh;
-    min-width: min(100%, 320px);
-    object-fit: cover;
-}
-
-/* 三张截图的那张卡片，图片一侧给宽一些 */
-.card[data-shots="3"] {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-}
-
-.shots[data-count="3"] {
-    gap: 14px;
-}
-
-.shots[data-count="3"] .shot {
-    flex-basis: 0;
-    min-width: 0;
-    border-radius: 16px;
-}
-
-.shots[data-count="3"] .shot img {
-    width: 100%;
-    max-height: none;
+    min-height: min(52vh, 420px);
 }
 
 @media (width < 820px) {
-    .card,
-    .card[data-shots="3"] {
+    .card {
         position: relative;
         top: auto !important;
         grid-template-columns: 1fr;
@@ -160,5 +146,10 @@
 
     .shot img {
         max-height: 48vh;
+    }
+
+    /* 手机上栏宽有限，单张图按栏宽与原比例显示，不再强行放大 */
+    .shots[data-count="1"] .shot img {
+        min-height: 0;
     }
 }
