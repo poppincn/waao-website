@@ -34,7 +34,7 @@ const zhHant: Messages = {
         scroll: "向下捲動",
         films: [
             { code: "01 / CHINESE STORIES", title: "中式故事" },
-            { code: "02 / GLOBAL DRAMA", title: "海外短劇" },
+            { code: "02 / WASTELAND", title: "末日廢土" },
             { code: "03 / FANTASY", title: "奇幻世界" }
         ]
     },

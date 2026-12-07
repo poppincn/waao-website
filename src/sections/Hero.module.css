@@ -36,12 +36,10 @@
     cursor: pointer;
 }
 
-/* 现有短片画面下部烧录了字幕：拉高后只露上部。换成无字幕版后可去掉 height 与 object-position */
 .film video {
     width: 100%;
-    height: 152%;
+    height: 100%;
     object-fit: cover;
-    object-position: center top;
     transition: scale 1.2s var(--ease-out);
 }
 

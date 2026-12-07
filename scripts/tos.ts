@@ -2,7 +2,7 @@
 //
 //   pnpm media:pull                     从开发桶下载全部媒体到 media/（公开读取，不需要密钥）
 //   node scripts/tos.ts setup <bucket>  建桶（default 项目、广州）、开放对象读取、配置跨域；可重复执行
-//   node scripts/tos.ts push <bucket>   把 media/ 同步到桶里（大小与 MD5 都一致的文件跳过）
+//   node scripts/tos.ts push <bucket>   把 media/ 同步到桶里（MD5 一致的文件跳过；上次清单里有、本地已删的文件从桶里删掉）
 //
 // 需要密钥的命令从标准输入读取 VOLC_ACCESS_KEY_ID / VOLC_SECRET_ACCESS_KEY 两行（KEY=VALUE），
 // 密钥不出现在命令行参数、环境变量与输出里。
@@ -210,6 +210,8 @@ interface ManifestEntry {
 async function push(bucket: string) {
     if (!buckets.includes(bucket)) throw new Error(`只管理这两个桶：${buckets.join("、")}`);
     const credentials = await readCredentials();
+    const previous = await tos(credentials, { bucket, method: "GET", key: "manifest.json" });
+    const previousKeys = previous.ok ? ((await previous.json()) as ManifestEntry[]).map(entry => entry.key) : [];
     const manifest: ManifestEntry[] = [];
     for (const file of await listFiles(mediaDir)) {
         const key = relative(mediaDir, file).split(sep).join("/");
@@ -236,6 +238,11 @@ async function push(bucket: string) {
             `上传 ${key}`
         );
         console.log(`上传 ${key}（${(data.length / 1024 / 1024).toFixed(2)} MB）`);
+    }
+    for (const key of previousKeys) {
+        if (manifest.some(entry => entry.key === key)) continue;
+        await expectOk(await tos(credentials, { bucket, method: "DELETE", key }), `删除 ${key}`);
+        console.log(`删除 ${key}（本地已没有）`);
     }
     const body = JSON.stringify(manifest, null, 2);
     await expectOk(

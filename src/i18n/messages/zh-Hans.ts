@@ -33,7 +33,7 @@ const zhHans = {
         scroll: "向下滚动",
         films: [
             { code: "01 / CHINESE STORIES", title: "中式故事" },
-            { code: "02 / GLOBAL DRAMA", title: "海外短剧" },
+            { code: "02 / WASTELAND", title: "末日废土" },
             { code: "03 / FANTASY", title: "奇幻世界" }
         ]
     },

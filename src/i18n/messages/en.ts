@@ -36,7 +36,7 @@ const en: Messages = {
         scroll: "Scroll down",
         films: [
             { code: "01 / CHINESE STORIES", title: "Chinese stories" },
-            { code: "02 / GLOBAL DRAMA", title: "Overseas short dramas" },
+            { code: "02 / WASTELAND", title: "Post-apocalyptic wastelands" },
             { code: "03 / FANTASY", title: "Fantasy worlds" }
         ]
     },

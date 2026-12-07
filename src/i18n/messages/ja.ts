@@ -36,7 +36,7 @@ const ja: Messages = {
         scroll: "下へスクロール",
         films: [
             { code: "01 / CHINESE STORIES", title: "中国の物語" },
-            { code: "02 / GLOBAL DRAMA", title: "海外ショートドラマ" },
+            { code: "02 / WASTELAND", title: "終末の荒野" },
             { code: "03 / FANTASY", title: "ファンタジーの世界" }
         ]
     },

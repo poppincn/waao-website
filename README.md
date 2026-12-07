@@ -31,6 +31,7 @@ pnpm dev          # http://127.0.0.1:5180/
 | `pnpm check`           | 格式、lint、类型检查、单元测试与构建，提交前跑一遍                |
 | `pnpm build`           | 构建并预渲染到 `dist/client`                                      |
 | `pnpm fonts`           | 文案出现新字时重新裁剪字体（`pnpm test` 缺字会提示）              |
+| `pnpm films`           | 换首屏短片后重新截循环片段与封面（需要 ffmpeg，用法见脚本开头）   |
 | `pnpm media:push <桶>` | 把本地 `media/` 同步到 TOS 桶（密钥从标准输入读取，仅维护者使用） |
 
 ## 目录
