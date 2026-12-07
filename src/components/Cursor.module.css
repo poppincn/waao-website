@@ -12,10 +12,39 @@
 }
 
 .ring,
+.play,
 .dot {
     position: absolute;
     top: 0;
     left: 0;
+}
+
+.ring,
+.play {
+    transition: opacity 0.2s;
+}
+
+/* 首屏短片上只显示播放图标：进入时圆立即隐藏，离开时再淡入 */
+.ring[data-play="true"] {
+    opacity: 0;
+    transition: none;
+}
+
+/* 播放图标：只描边、内部镂空。首屏既有浅色大字标也有深色视频，用强调色描边，两种底色上都看得清 */
+.play {
+    color: var(--accent);
+    filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.3));
+    opacity: 0;
+}
+
+.play[data-active="true"] {
+    opacity: 1;
+}
+
+.play svg {
+    display: block;
+    overflow: visible;
+    translate: -50% -50%;
 }
 
 .ringShape {

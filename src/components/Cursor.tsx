@@ -1,10 +1,11 @@
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
 import { useFinePointer } from "../lib/hooks";
 import styles from "./Cursor.module.css";
 
-// 「随速度」模式（data-cursor-motion="speed"，首屏短片）：移动时出现，移得越快圆越大；
-// 停下后回到最小尺寸，保留一会儿再缩没。尺寸是相对 96px 提示圆的倍数
+// 播放图标（data-cursor-kind="play"，首屏短片）：只描边、内部镂空的三角形，不显示圆和提示字。
+// 移动时出现，移得越快越大；停下后回到最小尺寸，保留一会儿再缩没。尺寸是相对 playSize 的倍数
+const playSize = 72;
 const speedMotion = {
     minScale: 0.6,
     maxScale: 1.8,
@@ -39,6 +40,9 @@ export default function Cursor() {
     // 限速后的目标尺寸再经过一层弹簧，起止都更柔和
     const scaleTarget = useMotionValue(1);
     const scale = useSpring(scaleTarget, { stiffness: 160, damping: 28 });
+    // 图标按实际像素尺寸重绘（而不是整体缩放），描边始终保持 2.5px
+    const playIconSize = useTransform(scale, value => Math.max(0, value) * playSize);
+    const [play, setPlay] = useState(false);
     const [label, setLabel] = useState<string | null>(null);
     const [hover, setHover] = useState(false);
     const [visible, setVisible] = useState(false);
@@ -83,7 +87,9 @@ export default function Cursor() {
             setVisible(true);
             const target = event.target instanceof Element ? event.target : null;
             const labelled = target?.closest<HTMLElement>("[data-cursor]");
-            setLabel(labelled?.dataset.cursor || null);
+            const isPlay = labelled?.dataset.cursorKind === "play";
+            setPlay(isPlay);
+            setLabel(isPlay ? null : labelled?.dataset.cursor || null);
             setHover(!labelled && !!target?.closest("a, button, [role='button']"));
 
             // 速度按时间做指数平滑（与事件频率无关），单次事件的尖峰被压平
@@ -96,7 +102,8 @@ export default function Cursor() {
             last = { x: event.clientX, y: event.clientY, t: now };
 
             const wasBySpeed = bySpeed;
-            bySpeed = !reduce && labelled?.dataset.cursorMotion === "speed";
+            // 开启「减少动态效果」时播放图标保持固定大小
+            bySpeed = !reduce && isPlay;
             if (bySpeed) {
                 // 刚移进首屏短片时从 0 开始出现（直接跳到 0，不从原尺寸缩下来）
                 if (!wasBySpeed) {
@@ -131,10 +138,9 @@ export default function Cursor() {
 
     return (
         <div className={styles.layer} aria-hidden="true" data-visible={visible}>
-            <motion.div className={styles.ring} style={{ x: ringX, y: ringY }} data-label={!!label}>
+            <motion.div className={styles.ring} style={{ x: ringX, y: ringY }} data-label={!!label} data-play={play}>
                 <motion.div
                     className={styles.ringShape}
-                    style={{ scale }}
                     animate={{ width: size, height: size }}
                     transition={{ type: "spring", stiffness: 300, damping: 26 }}
                 >
@@ -153,7 +159,20 @@ export default function Cursor() {
                     </AnimatePresence>
                 </motion.div>
             </motion.div>
-            <motion.div className={styles.dot} style={{ x, y }} data-hidden={!!label} />
+            <motion.div className={styles.play} style={{ x: ringX, y: ringY }} data-active={play}>
+                <motion.svg viewBox="0 0 24 24" style={{ width: playIconSize, height: playIconSize }}>
+                    {/* 三角形的重心放在中心，图标看起来正对指针 */}
+                    <path
+                        d="M7.96 5 L7.96 19 L20.08 12 Z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                    />
+                </motion.svg>
+            </motion.div>
+            <motion.div className={styles.dot} style={{ x, y }} data-hidden={!!label || play} />
         </div>
     );
 }
