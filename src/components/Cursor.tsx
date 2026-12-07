@@ -72,11 +72,11 @@ export default function Cursor() {
             </motion.div>
             <motion.div className={styles.play} style={{ x: ringX, y: ringY }} data-active={play}>
                 <svg viewBox="0 0 24 24">
-                    {/* 白色实心圆（36px），中间挖掉一个高 17px 的圆角三角形（evenodd），透出底下的视频；三角形重心对准圆心 */}
+                    {/* 白色实心圆（32px），中间挖掉一个高 16px 的圆角三角形（evenodd），透出底下的视频；三角形重心对准圆心 */}
                     <path
                         fillRule="evenodd"
                         fill="currentColor"
-                        d="M12 0 A12 12 0 1 1 12 24 A12 12 0 1 1 12 0 Z M10.46 7.33 L16.81 11.00 Q18.54 12.00 16.81 13.00 L10.46 16.67 Q8.73 17.67 8.73 15.67 L8.73 8.33 Q8.73 6.33 10.46 7.33 Z"
+                        d="M12 0 A12 12 0 1 1 12 24 A12 12 0 1 1 12 0 Z M10.35 7.05 L17.11 10.95 Q18.93 12.00 17.11 13.05 L10.35 16.95 Q8.54 18.00 8.54 15.90 L8.54 8.10 Q8.54 6.00 10.35 7.05 Z"
                     />
                 </svg>
             </motion.div>
