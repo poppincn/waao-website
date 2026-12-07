@@ -2,7 +2,7 @@ import type { Messages } from "./types.ts";
 
 const zhHant: Messages = {
     meta: {
-        title: "哇奥文化 WAAO · AI 短劇創作與全球化發行",
+        title: "哇奥文化",
         description: "广州哇奥文化有限公司以 AI 工具平台、精品短劇創作與全球化發行為核心。",
         siteName: "哇奥文化"
     },

@@ -2,10 +2,10 @@ import type { Messages } from "./types.ts";
 
 const en: Messages = {
     meta: {
-        title: "WAAO · AI Short Drama Studio & Global Distribution",
+        title: "哇奥文化",
         description:
             "Guangzhou Waao Culture Co., Ltd. builds its business on an AI tools platform, premium short drama production and global distribution.",
-        siteName: "WAAO"
+        siteName: "哇奥文化"
     },
     a11y: {
         skip: "Skip to content",

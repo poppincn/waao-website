@@ -2,7 +2,7 @@ import type { Messages } from "./types.ts";
 
 const ja: Messages = {
     meta: {
-        title: "WAAO（哇奥文化）· AIショートドラマ制作とグローバル配信",
+        title: "哇奥文化",
         description:
             "広州哇奥文化有限公司は、AIツールプラットフォーム、上質なショートドラマ制作、グローバル配信を事業の核としています。",
         siteName: "哇奥文化"

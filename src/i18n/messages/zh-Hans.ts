@@ -1,7 +1,7 @@
 // 简体中文是原文，其余三种语言按它的结构逐条翻译（结构一致由 locale-parity 测试把关）
 const zhHans = {
     meta: {
-        title: "哇奥文化 WAAO · AI 短剧创作与全球化发行",
+        title: "哇奥文化",
         description: "广州哇奥文化有限公司以 AI 工具平台、精品短剧创作和全球化发行为核心。",
         siteName: "哇奥文化"
     },
