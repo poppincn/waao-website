@@ -14,14 +14,16 @@
 }
 
 .card {
+    --radius: 28px;
+    --pad: clamp(28px, 4vw, 64px);
     position: sticky;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(24px, 4vw, 72px);
     min-height: 72vh;
-    padding: clamp(28px, 4vw, 64px);
+    padding: var(--pad);
     border: 1px solid #f2eee81a;
-    border-radius: 28px;
+    border-radius: var(--radius);
     background: var(--ink-raised);
     color: var(--paper);
     box-shadow: 0 -30px 60px -30px #000;
@@ -127,13 +129,78 @@
     min-height: min(52vh, 420px);
 }
 
+/* 只有一组数据时不吸顶 */
+.card:only-child {
+    position: relative;
+}
+
+/* 横向宽截图：数据一行放在上面，截图贴着卡片三边内缩 8px 铺满，圆角与卡片同心 */
+.card[data-wide] {
+    --inset: 8px;
+    grid-template-columns: 1fr;
+    gap: clamp(28px, 4vw, 56px);
+    min-height: 0;
+    padding-bottom: var(--inset);
+}
+
+.card[data-wide] .figure {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 12px clamp(20px, 3vw, 40px);
+}
+
+.card[data-wide] .value {
+    font-size: clamp(80px, 11vw, 184px);
+}
+
+.card[data-wide] .label {
+    padding-bottom: 0.4em;
+}
+
+.card[data-wide] .note {
+    flex-basis: 100%;
+}
+
+/* 分项数据跟在标签后面，用一道竖线隔开 */
+.card[data-wide] .stats {
+    display: flex;
+    gap: clamp(20px, 3vw, 40px);
+    margin: 0 0 0.3em;
+    padding-left: clamp(20px, 3vw, 40px);
+    border-top: 0;
+    border-left: 1px solid #f2eee81f;
+}
+
+.card[data-wide] .stats div {
+    padding-top: 0;
+}
+
+.card[data-wide] .shots {
+    margin-inline: calc(var(--inset) - var(--pad));
+}
+
+.card[data-wide] .shot {
+    width: 100%;
+    border-radius: calc(var(--radius) - var(--inset));
+    box-shadow: none;
+}
+
+.card[data-wide] .shot img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+}
+
 @media (width < 820px) {
     .card {
+        --radius: 20px;
         position: relative;
         top: auto !important;
         grid-template-columns: 1fr;
         min-height: 0;
-        border-radius: 20px;
     }
 
     .index {

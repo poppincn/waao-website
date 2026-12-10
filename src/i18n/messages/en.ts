@@ -70,44 +70,16 @@ const en: Messages = {
         code: "IMPACT",
         label: "Hit cases",
         title: "Content proven at streaming scale",
-        lead: "From overseas charts to platform engagement data, three sets of results show the path of growth.",
+        lead: "Real performance on overseas short drama platforms proves our content can compete.",
         cases: [
             {
-                label: "Platform search volume",
-                prefix: "Consistently",
-                value: "Top 1",
-                unit: "",
-                note: "",
-                stats: [],
-                images: ["Featured on the home page of an overseas short drama app"]
-            },
-            {
-                label: "Total platform views",
+                label: "Saves",
                 prefix: "",
-                value: "360",
+                value: "6.33",
                 unit: "M",
                 note: "",
-                stats: [
-                    { label: "Likes", value: "4.26M" },
-                    { label: "Comments", value: "166K" },
-                    { label: "Saves", value: "506K" },
-                    { label: "Shares", value: "2.48M" }
-                ],
-                images: ["Hit case 02: short video engagement interface"]
-            },
-            {
-                label: "Total views across the web",
-                prefix: "",
-                value: "120",
-                unit: "M",
-                note: "",
-                stats: [
-                    { label: "Likes", value: "2M" },
-                    { label: "Comments", value: "80K" },
-                    { label: "Saves", value: "120K" },
-                    { label: "Shares", value: "150K" }
-                ],
-                images: ["Hit case 03: short video engagement interface"]
+                stats: [{ label: "Likes", value: "65.9K" }],
+                images: ["The Tenth Loop on an overseas short drama platform"]
             }
         ]
     },
@@ -226,9 +198,13 @@ const en: Messages = {
         valuesLabel: "Our culture",
         values: ["Grounded", "Passionate", "Creative"],
         moments: [
-            "Sharing / background research",
-            "Project retrospectives / internal co-creation",
-            "Client exchanges / signing photos"
+            { title: "Sharing / background research", note: "" },
+            { title: "Project retrospectives / internal co-creation", note: "" },
+            { title: "Business partnership exchanges", note: "" },
+            {
+                title: "Innovation competition / 6th in the preliminaries",
+                note: "15th China Innovation and Entrepreneurship Competition (Guangdong · Guangzhou) and 2026 Guangzhou Science and Technology Innovation Competition, industry track: 6th in the preliminary round, advanced to the finals"
+            }
         ],
         photo: "{title} · Photo {index}"
     },
@@ -238,9 +214,14 @@ const en: Messages = {
         title: "Building talent and technology together",
         lead: "Our founding team has long worked closely with universities, bringing industry experience and cutting-edge technology back to campus to build an integrated ecosystem of industry, education, research and innovation.",
         schools: [
-            "Guangdong AIB Polytechnic",
-            "School of International Fashion, Guangdong Baiyun University",
-            "School of Visual Arts Design, Guangzhou Academy of Fine Arts"
+            "Guangzhou College of Commerce",
+            "Zhujiang College of South China Agricultural University",
+            "Guangzhou Academy of Fine Arts"
+        ],
+        activities: [
+            { title: "Guangzhou College of Commerce / founder's open lecture", note: "" },
+            { title: "Zhujiang College of South China Agricultural University / founder's open lecture", note: "" },
+            { title: "AIGC Academy training", note: "" }
         ],
         logo: "{name} emblem",
         benefits: [

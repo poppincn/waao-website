@@ -58,44 +58,16 @@ const zhHans = {
         code: "IMPACT",
         label: "爆款案例",
         title: "流式连接的内容验证",
-        lead: "从海外榜单到平台互动数据，案例以三组结果呈现增长路径。",
+        lead: "以海外短剧平台上的真实表现，验证内容的市场竞争力。",
         cases: [
             {
-                label: "平台搜索量",
-                prefix: "常居",
-                value: "Top 1",
-                unit: "",
-                note: "",
-                stats: [],
-                images: ["海外短剧平台首页推荐位"]
-            },
-            {
-                label: "平台累计播放",
+                label: "收藏",
                 prefix: "",
-                value: "3.6",
-                unit: "亿",
+                value: "633.4",
+                unit: "万",
                 note: "",
-                stats: [
-                    { label: "点赞", value: "426 万" },
-                    { label: "评论", value: "16.6 万" },
-                    { label: "收藏", value: "50.6 万" },
-                    { label: "转发", value: "247.8 万" }
-                ],
-                images: ["爆款案例 02 短视频互动界面"]
-            },
-            {
-                label: "全网播放量",
-                prefix: "",
-                value: "1.2",
-                unit: "亿",
-                note: "",
-                stats: [
-                    { label: "点赞", value: "200 万" },
-                    { label: "评论", value: "8 万" },
-                    { label: "收藏", value: "12 万" },
-                    { label: "转发", value: "15 万" }
-                ],
-                images: ["爆款案例 03 短视频互动界面"]
+                stats: [{ label: "点赞", value: "6.59 万" }],
+                images: ["《The Tenth Loop》在海外短剧平台的作品页"]
             }
         ]
     },
@@ -212,7 +184,15 @@ const zhHans = {
         ],
         valuesLabel: "企业文化",
         values: ["本份", "热情", "创造"],
-        moments: ["分享 / 背景深研", "项目复盘 / 内部共创", "客户交流 / 签约合影"],
+        moments: [
+            { title: "分享 / 背景深研", note: "" },
+            { title: "项目复盘 / 内部共创", note: "" },
+            { title: "企业合作交流", note: "" },
+            {
+                title: "创新创业大赛 / 初赛第 6 名",
+                note: "第十五届中国创新创业大赛（广东 · 广州赛区）暨 2026 年广州科技创新大赛行业赛：初赛第 6 名，进入决赛"
+            }
+        ],
         photo: "{title} · 照片 {index}"
     },
     education: {
@@ -220,7 +200,12 @@ const zhHans = {
         label: "校企共创",
         title: "人才与技术的共建",
         lead: "创始人团队长期与高校保持深度合作，将行业经验与前沿技术带回校园，构建「产、学、研、创」一体化协作生态。",
-        schools: ["广东农工商职业技术学院", "广东白云学院国际时尚学院", "广州美术学院视觉艺术设计学院"],
+        schools: ["广州商学院", "华南农业大学珠江学院", "广州美术学院"],
+        activities: [
+            { title: "广州商学院 / 创始人公开课", note: "" },
+            { title: "华南农业大学珠江学院 / 创始人公开课", note: "" },
+            { title: "AIGC 学院培训", note: "" }
+        ],
         logo: "{name}校徽",
         benefits: [
             {

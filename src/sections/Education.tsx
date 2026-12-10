@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
+import PhotoCards from "../components/PhotoCards";
 import { RevealText } from "../components/Text";
-import { partners, schools } from "../content/media";
+import { educationActivities, partners, schools } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
@@ -66,6 +67,13 @@ export default function Education() {
                     </motion.li>
                 ))}
             </ul>
+
+            <PhotoCards
+                cards={t.education.activities.map((activity, index) => ({
+                    ...activity,
+                    pictures: educationActivities[index]
+                }))}
+            />
 
             <ol className={styles.benefits}>
                 {t.education.benefits.map((benefit, index) => (

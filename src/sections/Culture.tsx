@@ -1,10 +1,9 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
+import PhotoCards from "../components/PhotoCards";
 import { RevealText } from "../components/Text";
-import { useViewer } from "../components/viewer-context";
 import { cultureMoments } from "../content/media";
-import { format, useI18n } from "../i18n";
-import { media } from "../lib/media";
+import { useI18n } from "../i18n";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Culture.module.css";
 
@@ -36,7 +35,7 @@ function Values() {
 
 export default function Culture() {
     const { t } = useI18n();
-    const open = useViewer();
+    const cards = t.culture.moments.map((moment, index) => ({ ...moment, pictures: cultureMoments[index] }));
 
     return (
         <Section id="team" tone="dark" className={styles.culture} labelledBy="culture-title">
@@ -68,52 +67,7 @@ export default function Culture() {
 
             <Values />
 
-            <ul className={styles.moments}>
-                {t.culture.moments.map((title, index) => {
-                    const pictures = cultureMoments[index];
-                    const gallery = pictures.map((picture, pictureIndex) => ({
-                        kind: "image" as const,
-                        picture,
-                        alt: format(t.culture.photo, { title, index: pictureIndex + 1 }),
-                        caption: title
-                    }));
-                    return (
-                        <motion.li
-                            key={title}
-                            data-reveal
-                            initial={{ opacity: 0, y: 48 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-10% 0px" }}
-                            transition={{ delay: index * 0.1, duration: 1, ease }}
-                        >
-                            <button
-                                type="button"
-                                className={styles.moment}
-                                data-cursor="play"
-                                aria-label={format(t.a11y.viewPhoto, { title })}
-                                onClick={() => open(gallery)}
-                            >
-                                {pictures.map((picture, pictureIndex) => (
-                                    <img
-                                        key={picture.src}
-                                        src={media(picture.src)}
-                                        width={picture.width}
-                                        height={picture.height}
-                                        alt=""
-                                        loading="lazy"
-                                        decoding="async"
-                                        data-layer={pictureIndex}
-                                    />
-                                ))}
-                            </button>
-                            <p className={styles.momentTitle}>
-                                <span>{String(index + 1).padStart(2, "0")}</span>
-                                {title}
-                            </p>
-                        </motion.li>
-                    );
-                })}
-            </ul>
+            <PhotoCards cards={cards} />
         </Section>
     );
 }

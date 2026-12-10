@@ -1,0 +1,84 @@
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 32px);
+}
+
+/* 四组时排成两行两列，每张更大 */
+.cards[data-count="4"],
+.cards[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--ink-raised);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+:global([data-tone="light"]) .card {
+    background: var(--paper-sunk);
+}
+
+.card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+        opacity 0.8s var(--ease-out),
+        scale 1.2s var(--ease-out);
+}
+
+/* 每组两张照片：悬停时换到第二张 */
+.card img[data-layer="1"] {
+    opacity: 0;
+}
+
+.card:hover img[data-layer="1"],
+.card:focus-visible img[data-layer="1"] {
+    opacity: 1;
+}
+
+.card:hover img {
+    scale: 1.04;
+}
+
+.title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    margin-top: 14px;
+    font-size: 15px;
+}
+
+.title span {
+    font-family: var(--font-display);
+    color: var(--accent-text);
+}
+
+/* 标题下的补充说明，与标题文字对齐 */
+.note {
+    grid-column: 2;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    text-wrap: pretty;
+}
+
+@media (width < 820px) {
+    .cards,
+    .cards[data-count="4"],
+    .cards[data-count="2"] {
+        grid-template-columns: 1fr;
+    }
+}

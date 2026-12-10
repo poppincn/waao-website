@@ -26,14 +26,11 @@ export const platformWorkflow = [
     picture("platform/studio-2.webp", 1528, 902)
 ];
 
-export const impactCases = [
-    [picture("cases/01-featured.webp", 960, 1707)],
-    [picture("cases/02-engagement.png", 294, 393)],
-    [picture("cases/03-engagement.png", 297, 397)]
-];
+// 原先的 02、03 两组与 01 的平台首页截图因版权问题撤下（负责人 12-10）
+export const impactCases = [[picture("cases/01-tenth-loop.webp", 1740, 678)]];
 
 export const journeySteps = [
-    [picture("journey/office-team.webp", 1200, 900), picture("journey/office-sign.webp", 1200, 900)],
+    [picture("journey/office.webp", 1600, 1200), picture("journey/office-sign.webp", 1200, 900)],
     [picture("journey/content.webp", 475, 205)],
     [picture("journey/distribution.webp", 1200, 750)],
     [picture("journey/accounts.webp", 660, 435)]
@@ -68,16 +65,30 @@ export const mcnAccounts = [
     picture("mcn/04.webp", 460, 779)
 ];
 
-// 「公司与团队」不放团队合影（负责人 12-07 要求删除）
+// 「公司与团队」不放团队合影（负责人 12-07 要求删除），也不放客户签约合影（合影中有领导，12-10 删除）
 export const cultureMoments = [
     [picture("culture/sharing-1.webp", 1500, 1125), picture("culture/sharing-2.webp", 1600, 1200)],
     [picture("culture/creation-1.webp", 1600, 1200), picture("culture/creation-2.webp", 1600, 738)],
-    [picture("culture/exchange-1.webp", 1500, 1125), picture("culture/exchange-2.webp", 1500, 1125)]
+    [picture("culture/cooperation-1.webp", 1280, 960), picture("culture/cooperation-2.webp", 1280, 960)],
+    [
+        picture("culture/contest-prelim.webp", 1444, 815),
+        picture("culture/contest-1.webp", 1600, 1200),
+        picture("culture/contest-2.webp", 1600, 737)
+    ]
 ];
 
+// 校企共创：创始人走进高校的公开课与 AIGC 学院培训，与 i18n 的 education.activities 一一对应
+export const educationActivities = [
+    [picture("education/gcc-lecture.webp", 1600, 1200)],
+    [picture("education/scauzj-lecture.webp", 1600, 1200)],
+    [picture("education/training-1.webp", 1600, 1200), picture("education/training-2.webp", 1600, 1200)]
+];
+
+// 校徽与 i18n 的 education.schools 一一对应。广州商学院与华南农业大学珠江学院取自两校官网的白色线稿，
+// 按各自官网主色（#1e3282、#3d3bb8）上色；广州商学院官网的圆形校徽只有约 120 px，改用清晰的盾形校标
 export const schools = [
-    picture("schools/gdaib.webp", 640, 640),
-    picture("schools/baiyun-fashion.webp", 320, 320),
+    picture("schools/gcc.webp", 640, 640),
+    picture("schools/scauzj.webp", 320, 320),
     picture("schools/gafa-visual.webp", 800, 800)
 ];
 

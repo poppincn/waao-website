@@ -8,10 +8,11 @@ import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Impact.module.css";
 
-// 三组爆款数据做成层叠卡片：往下滚时后一张盖住前一张
+// 爆款数据做成层叠卡片：有多组时往下滚，后一张盖住前一张；只有一组时不再计数，也不吸顶
 export default function Impact() {
     const { t } = useI18n();
     const open = useViewer();
+    const total = t.impact.cases.length;
 
     return (
         <Section id="works" tone="dark" className={styles.impact} labelledBy="impact-title">
@@ -23,6 +24,8 @@ export default function Impact() {
             <div className={styles.cases}>
                 {t.impact.cases.map((item, index) => {
                     const pictures = impactCases[index];
+                    // 只有一张横向宽图时改为上下排布：数据在上，截图占满卡片宽度
+                    const wide = pictures.length === 1 && pictures[0].width > pictures[0].height * 1.4;
                     const gallery = pictures.map((picture, pictureIndex) => ({
                         kind: "image" as const,
                         picture,
@@ -33,10 +36,15 @@ export default function Impact() {
                         <article
                             key={item.label}
                             className={styles.card}
-                            style={{ top: `calc(12vh + ${index * 28}px)` }}
+                            data-wide={wide || undefined}
+                            style={total > 1 ? { top: `calc(12vh + ${index * 28}px)` } : undefined}
                         >
                             <div className={styles.figure}>
-                                <p className={styles.index}>{String(index + 1).padStart(2, "0")} / 03</p>
+                                {total > 1 && (
+                                    <p className={styles.index}>
+                                        {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                                    </p>
+                                )}
                                 <h3 className={styles.value}>
                                     <span className="sr-only">
                                         {item.label} {item.prefix} {item.value}
@@ -69,7 +77,7 @@ export default function Impact() {
                                         className={styles.shot}
                                         data-cursor="play"
                                         onClick={() => open(gallery, pictureIndex)}
-                                        whileHover={{ y: -8 }}
+                                        whileHover={wide ? undefined : { y: -8 }}
                                         transition={{ type: "spring", stiffness: 300, damping: 24 }}
                                     >
                                         <img

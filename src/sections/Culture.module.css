@@ -86,65 +86,8 @@
     color: var(--accent);
 }
 
-.moments {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 32px);
-}
-
-.moment {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    padding: 0;
-    border: 0;
-    border-radius: 18px;
-    background: var(--ink-raised);
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.moment img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition:
-        opacity 0.8s var(--ease-out),
-        scale 1.2s var(--ease-out);
-}
-
-/* 每组两张照片：悬停时换到第二张 */
-.moment img[data-layer="1"] {
-    opacity: 0;
-}
-
-.moment:hover img[data-layer="1"],
-.moment:focus-visible img[data-layer="1"] {
-    opacity: 1;
-}
-
-.moment:hover img {
-    scale: 1.04;
-}
-
-.momentTitle {
-    display: flex;
-    gap: 12px;
-    margin-top: 14px;
-    font-size: 15px;
-}
-
-.momentTitle span {
-    font-family: var(--font-display);
-    color: var(--accent-text);
-}
-
 @media (width < 820px) {
-    .overview,
-    .moments {
+    .overview {
         grid-template-columns: 1fr;
     }
 

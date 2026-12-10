@@ -59,44 +59,16 @@ const zhHant: Messages = {
         code: "IMPACT",
         label: "爆款案例",
         title: "在串流中印證的內容實力",
-        lead: "從海外榜單到平台互動資料，三組成績呈現成長軌跡。",
+        lead: "以海外短劇平台上的真實表現，驗證內容的市場競爭力。",
         cases: [
             {
-                label: "平台搜尋量",
-                prefix: "常居",
-                value: "Top 1",
-                unit: "",
-                note: "",
-                stats: [],
-                images: ["海外短劇平台首頁推薦位"]
-            },
-            {
-                label: "平台累計播放",
+                label: "收藏",
                 prefix: "",
-                value: "3.6",
-                unit: "億",
+                value: "633.4",
+                unit: "萬",
                 note: "",
-                stats: [
-                    { label: "按讚", value: "426 萬" },
-                    { label: "留言", value: "16.6 萬" },
-                    { label: "收藏", value: "50.6 萬" },
-                    { label: "轉發", value: "247.8 萬" }
-                ],
-                images: ["爆款案例 02 短影片互動介面"]
-            },
-            {
-                label: "全網播放量",
-                prefix: "",
-                value: "1.2",
-                unit: "億",
-                note: "",
-                stats: [
-                    { label: "按讚", value: "200 萬" },
-                    { label: "留言", value: "8 萬" },
-                    { label: "收藏", value: "12 萬" },
-                    { label: "轉發", value: "15 萬" }
-                ],
-                images: ["爆款案例 03 短影片互動介面"]
+                stats: [{ label: "按讚", value: "6.59 萬" }],
+                images: ["《The Tenth Loop》在海外短劇平台的作品頁"]
             }
         ]
     },
@@ -213,7 +185,15 @@ const zhHant: Messages = {
         ],
         valuesLabel: "企業文化",
         values: ["本分", "熱情", "創造"],
-        moments: ["分享 / 背景深研", "專案復盤 / 內部共創", "客戶交流 / 簽約合影"],
+        moments: [
+            { title: "分享 / 背景深研", note: "" },
+            { title: "專案復盤 / 內部共創", note: "" },
+            { title: "企業合作交流", note: "" },
+            {
+                title: "創新創業大賽 / 初賽第 6 名",
+                note: "第十五屆中國創新創業大賽（廣東 · 廣州賽區）暨 2026 年廣州科技創新大賽行業賽：初賽第 6 名，進入決賽"
+            }
+        ],
         photo: "{title} · 照片 {index}"
     },
     education: {
@@ -221,7 +201,12 @@ const zhHant: Messages = {
         label: "校企共創",
         title: "人才與技術的共建",
         lead: "創辦人團隊長期與高校保持深度合作，將業界經驗與前沿技術帶回校園，打造「產、學、研、創」一體化的協作生態。",
-        schools: ["廣東農工商職業技術學院", "廣東白雲學院國際時尚學院", "廣州美術學院視覺藝術設計學院"],
+        schools: ["廣州商學院", "華南農業大學珠江學院", "廣州美術學院"],
+        activities: [
+            { title: "廣州商學院 / 創辦人公開課", note: "" },
+            { title: "華南農業大學珠江學院 / 創辦人公開課", note: "" },
+            { title: "AIGC 學院培訓", note: "" }
+        ],
         logo: "{name}校徽",
         benefits: [
             {
