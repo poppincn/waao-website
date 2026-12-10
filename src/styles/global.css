@@ -291,6 +291,25 @@ html[data-custom-cursor] dialog {
     border: 0;
 }
 
+/* 手机版与电脑版结构不同的区块（见 lib/variant.tsx）：按屏宽只显示一套，断点与 useNarrow 一致 */
+.variant-narrow {
+    display: contents;
+}
+
+.variant-wide {
+    display: none;
+}
+
+@media (width >= 820px) {
+    .variant-narrow {
+        display: none;
+    }
+
+    .variant-wide {
+        display: contents;
+    }
+}
+
 /* 区块通用排版 */
 .section {
     position: relative;

@@ -1,7 +1,3 @@
-.section {
-    overflow: clip;
-}
-
 .head {
     display: grid;
     gap: 18px;

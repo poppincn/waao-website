@@ -148,7 +148,6 @@ const zhHant: Messages = {
         label: "海外案例",
         title: "讓好故事，走向世界。",
         lead: "不同的世界，同樣動人的故事。",
-        count: "{count} 部作品 · 全球視野",
         hint: "捲動或拖曳旋轉，點擊檢視海報",
         poster: "海報：{title}"
     },

@@ -1,5 +1,12 @@
+/* 手机版沿用区块通用的上下留白；电脑版由钉住的那一屏自己处理 */
 .global {
-    padding: 0;
+    overflow: clip;
+}
+
+@media (width >= 820px) {
+    .global {
+        padding: 0;
+    }
 }
 
 .track[data-mode="3d"] {
@@ -106,18 +113,7 @@
     pointer-events: none;
 }
 
-.foot span:first-child {
-    font-family: var(--font-display);
-    font-size: 15px;
-    color: var(--fg);
-}
-
-@media (width < 820px) {
-    .track[data-mode="3d"] {
-        height: 240vh;
-    }
-
-    .hint {
-        display: none;
-    }
+/* 操作提示靠右 */
+.hint {
+    margin-left: auto;
 }

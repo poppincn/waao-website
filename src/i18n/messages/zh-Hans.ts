@@ -147,7 +147,6 @@ const zhHans = {
         label: "海外案例",
         title: "让好故事，走向世界。",
         lead: "不同的世界，同样动人的故事。",
-        count: "{count} 部作品 · 全球视野",
         hint: "滚动或拖动旋转，点击查看海报",
         poster: "海报：{title}"
     },

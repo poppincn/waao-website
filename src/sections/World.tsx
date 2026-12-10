@@ -5,9 +5,12 @@ import { useViewer } from "../components/viewer-context";
 import { world } from "../content/media";
 import { useI18n } from "../i18n";
 import { useFinePointer } from "../lib/hooks";
+import { tiltX, tiltY } from "../lib/sense";
 import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
+import { Variant } from "../lib/variant";
 import styles from "./World.module.css";
+import WorldPanorama from "./WorldPanorama";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -58,18 +61,23 @@ function Character({ index }: { index: number }) {
     const fine = useFinePointer();
     const character = t.world.characters[index];
     const picture = world.characters[index];
-    const rotateX = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
-    const rotateY = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
+    const pointerX = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
+    const pointerY = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
+    // 触屏上没有悬停，改由手机倾斜带动人物图
+    const gyroX = useSpring(tiltY, { stiffness: 120, damping: 18 });
+    const gyroY = useSpring(tiltX, { stiffness: 120, damping: 18 });
+    const rotateX = useTransform(() => (fine ? pointerX.get() : gyroX.get() * -6));
+    const rotateY = useTransform(() => (fine ? pointerY.get() : gyroY.get() * 8));
 
     const tilt = (event: PointerEvent<HTMLElement>) => {
         if (!fine) return;
         const box = event.currentTarget.getBoundingClientRect();
-        rotateY.set(((event.clientX - box.left) / box.width - 0.5) * 8);
-        rotateX.set(-((event.clientY - box.top) / box.height - 0.5) * 6);
+        pointerY.set(((event.clientX - box.left) / box.width - 0.5) * 8);
+        pointerX.set(-((event.clientY - box.top) / box.height - 0.5) * 6);
     };
     const reset = () => {
-        rotateX.set(0);
-        rotateY.set(0);
+        pointerX.set(0);
+        pointerY.set(0);
     };
 
     return (
@@ -110,11 +118,29 @@ function Character({ index }: { index: number }) {
     );
 }
 
+// 电脑版的王城：宽幅图随滚动做视差
+function KingdomParallax() {
+    const { t } = useI18n();
+    const ref = useRef<HTMLElement>(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+    const y = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
+    return (
+        <figure ref={ref} className={styles.kingdom}>
+            <motion.img
+                src={media(world.kingdom.src)}
+                width={world.kingdom.width}
+                height={world.kingdom.height}
+                alt={t.world.kingdom}
+                style={{ y }}
+                loading="lazy"
+                decoding="async"
+            />
+        </figure>
+    );
+}
+
 export default function World() {
     const { t } = useI18n();
-    const kingdomRef = useRef<HTMLElement>(null);
-    const { scrollYProgress } = useScroll({ target: kingdomRef, offset: ["start end", "end start"] });
-    const kingdomY = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
 
     return (
         <Section id="world" tone="dark" className={styles.world} labelledBy="world-title">
@@ -135,17 +161,8 @@ export default function World() {
                 </motion.p>
             </div>
 
-            <figure ref={kingdomRef} className={styles.kingdom}>
-                <motion.img
-                    src={media(world.kingdom.src)}
-                    width={world.kingdom.width}
-                    height={world.kingdom.height}
-                    alt={t.world.kingdom}
-                    style={{ y: kingdomY }}
-                    loading="lazy"
-                    decoding="async"
-                />
-            </figure>
+            {/* 手机上换成可以倾斜、拖动环顾的全景 */}
+            <Variant narrow={<WorldPanorama />} wide={<KingdomParallax />} />
 
             <div className={styles.build}>
                 <p className={styles.buildCode}>{t.world.buildCode}</p>

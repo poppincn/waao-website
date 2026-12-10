@@ -3,10 +3,11 @@ import { MotionConfig, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
 import Cursor from "./components/Cursor";
 import Topbar from "./components/Topbar";
+import TouchGlow from "./components/TouchGlow";
 import { ViewerProvider } from "./components/Viewer";
 import { I18nContext, messages } from "./i18n";
 import type { Locale } from "./i18n/locales";
-import { useHydrated } from "./lib/hooks";
+import { useFinePointer, useHydrated } from "./lib/hooks";
 import { useMediaGuard } from "./lib/protect";
 import { ToneContext, type Tone } from "./lib/tone-context";
 import Contact from "./sections/Contact";
@@ -27,6 +28,13 @@ function SmoothScroll() {
     if (!hydrated || reduce) return null;
     // anchors：站内锚点也走平滑滚动，并给固定顶栏留出位置
     return <ReactLenis root options={{ lerp: 0.1, anchors: { offset: -72 } }} />;
+}
+
+// 触屏上手指按住时的光晕与涟漪；有鼠标的电脑上用自定义光标，不显示它
+function Touch() {
+    const hydrated = useHydrated();
+    const fine = useFinePointer();
+    return hydrated && !fine ? <TouchGlow /> : null;
 }
 
 export default function App({ locale }: { locale: Locale }) {
@@ -59,6 +67,7 @@ export default function App({ locale }: { locale: Locale }) {
                                 <Contact />
                             </main>
                             <Footer />
+                            <Touch />
                         </div>
                         <Cursor />
                     </ViewerProvider>

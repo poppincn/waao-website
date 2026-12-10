@@ -4,6 +4,7 @@ import { ScrubText } from "../components/Text";
 import { studio } from "../content/brand";
 import { platformWorkflow } from "../content/media";
 import { useI18n } from "../i18n";
+import { useNarrow } from "../lib/hooks";
 import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Platform.module.css";
@@ -13,9 +14,11 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export default function Platform() {
     const { t } = useI18n();
     const screens = useRef<HTMLDivElement>(null);
+    const narrow = useNarrow();
     const { scrollYProgress } = useScroll({ target: screens, offset: ["start end", "end start"] });
-    const backY = useTransform(scrollYProgress, [0, 1], [80, -80]);
-    const frontY = useTransform(scrollYProgress, [0, 1], [160, -120]);
+    // 手机上两张截图上下排开，不做错位视差，免得互相压住
+    const backY = useTransform(scrollYProgress, [0, 1], narrow ? [0, 0] : [80, -80]);
+    const frontY = useTransform(scrollYProgress, [0, 1], narrow ? [0, 0] : [160, -120]);
 
     return (
         <Section id="platform" tone="light" className={styles.platform} labelledBy="platform-title">

@@ -14,8 +14,10 @@
     will-change: transform;
 }
 
+/* 宽度交给 CSS（预渲染时就对），脚本只管左右位移 */
 .track {
     display: flex;
+    width: calc(var(--count) * 100%);
     height: 100%;
     touch-action: pan-y;
     cursor: grab;
@@ -24,6 +26,7 @@
 .slide {
     position: relative;
     flex: none;
+    width: calc(100% / var(--count));
     height: 100%;
     overflow: hidden;
 }
@@ -232,4 +235,20 @@
     border-top: 1.5px solid currentColor;
     border-left: 1.5px solid currentColor;
     rotate: 45deg;
+}
+
+/* 片花下方的作品说明（电脑版在片花收拢后浮现的那段） */
+.reel {
+    display: grid;
+    gap: 18px;
+    padding: 56px var(--gutter) 8px;
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.description {
+    max-width: 30em;
+    font-size: 16px;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--paper) 82%, transparent);
 }

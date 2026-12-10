@@ -7,17 +7,29 @@ import {
     useTransform,
     type PanInfo
 } from "motion/react";
-import { useState } from "react";
-import { useViewer } from "../components/viewer-context";
-import { journeySteps } from "../content/media";
-import { format, useI18n } from "../i18n";
+import { useState, type ReactNode } from "react";
+import type { Picture } from "../content/media";
+import { useI18n } from "../i18n";
 import { media } from "../lib/media";
-import { Kicker, Section } from "../lib/tone";
-import styles from "./CardDeck.module.css";
-import { buzz, tiltX, tiltY, useTap } from "./sense";
+import { buzz, tiltX, tiltY, useTap } from "../lib/sense";
+import styles from "./Deck.module.css";
+import { useViewer, type ViewerItem } from "./viewer-context";
+
+export interface DeckCard {
+    key: string;
+    picture: Picture;
+    // 图片按钮的读屏说明
+    label: string;
+    // 点按图片时打开的图组
+    gallery: ViewerItem[];
+    // 图片下方的文字，没有就只显示图片
+    body?: ReactNode;
+    // 小截图完整显示、四周留白，不裁切
+    contain?: boolean;
+}
 
 interface CardProps {
-    step: number;
+    card: DeckCard;
     depth: number;
     total: number;
     onFling: () => void;
@@ -25,11 +37,8 @@ interface CardProps {
 
 const spring = { type: "spring", stiffness: 300, damping: 30 } as const;
 
-function Card({ step, depth, total, onFling }: CardProps) {
-    const { t } = useI18n();
+function Card({ card, depth, total, onFling }: CardProps) {
     const open = useViewer();
-    const copy = t.journey.steps[step];
-    const picture = journeySteps[step][0];
     const x = useMotionValue(0);
     const top = depth === 0;
     const dragRotate = useTransform(x, [-240, 240], [-14, 14]);
@@ -41,16 +50,7 @@ function Card({ step, depth, total, onFling }: CardProps) {
     const glareX = useTransform(tx, [-1, 1], [10, 90]);
     const glareY = useTransform(ty, [-1, 1], [10, 90]);
     const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, #ffffff55, transparent 55%)`;
-
-    const tap = useTap(() =>
-        open(
-            journeySteps[step].map((item, index) => ({
-                kind: "image" as const,
-                picture: item,
-                alt: copy.images[index] ?? copy.title
-            }))
-        )
-    );
+    const tap = useTap(() => open(card.gallery));
 
     const onDragEnd = (_event: unknown, info: PanInfo) => {
         const far = Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 520;
@@ -71,6 +71,7 @@ function Card({ step, depth, total, onFling }: CardProps) {
         <motion.article
             className={styles.card}
             style={{ x, rotate: top ? dragRotate : undefined, rotateX, rotateY, zIndex: total - depth }}
+            initial={false}
             animate={{
                 scale: 1 - depth * 0.05,
                 y: depth * -16,
@@ -87,27 +88,22 @@ function Card({ step, depth, total, onFling }: CardProps) {
             <button
                 type="button"
                 className={styles.shot}
+                data-contain={card.contain || undefined}
                 tabIndex={top ? 0 : -1}
-                aria-label={format(t.a11y.viewPhoto, { title: copy.title })}
+                aria-label={card.label}
                 {...tap}
             >
                 <img
-                    src={media(picture.src)}
-                    width={picture.width}
-                    height={picture.height}
+                    src={media(card.picture.src)}
+                    width={card.picture.width}
+                    height={card.picture.height}
                     alt=""
                     loading="lazy"
                     decoding="async"
                     draggable={false}
                 />
             </button>
-            <div className={styles.body}>
-                <p className={styles.code}>
-                    <b>{String(step + 1).padStart(2, "0")}</b> / {copy.code}
-                </p>
-                <h3>{copy.title}</h3>
-                <p className={styles.text}>{copy.text}</p>
-            </div>
+            {card.body && <div className={styles.body}>{card.body}</div>}
             {top && <motion.span className={styles.glare} style={{ background: glare }} />}
         </motion.article>
     );
@@ -123,11 +119,21 @@ function Dots({ count, active }: { count: number; active: number }) {
     );
 }
 
-// 业务路径：四张卡片叠成一摞，左右甩开最上面一张，它会排到最底下；最上面一张随手机倾斜
-export default function CardDeck() {
+/**
+ * 翻牌卡片：一组卡片叠成一摞，左右甩开最上面一张，它会排到最底下；最上面一张随手机倾斜，点按看大图。
+ * aspect 是图片框的宽高比（如 "4 / 3"），图片按 cover 裁切，focus 决定裁切时对齐哪里
+ */
+export default function Deck({
+    cards,
+    aspect = "4 / 3",
+    focus = "50% 50%"
+}: {
+    cards: DeckCard[];
+    aspect?: string;
+    focus?: string;
+}) {
     const { t } = useI18n();
-    const steps = t.journey.steps;
-    const [order, setOrder] = useState(() => steps.map((_, index) => index));
+    const [order, setOrder] = useState(() => cards.map((_, index) => index));
     const rotate = (by: 1 | -1) =>
         setOrder(current =>
             by === 1 ? [...current.slice(1), current[0]] : [current.at(-1)!, ...current.slice(0, -1)]
@@ -135,23 +141,23 @@ export default function CardDeck() {
     const top = order[0];
 
     return (
-        <Section tone="light" className={styles.section} labelledBy="deck-title">
-            <header className={styles.head}>
-                <Kicker index={3} code={t.journey.code} label={t.journey.label} />
-                <h2 id="deck-title" className={`display ${styles.title}`}>
-                    {t.journey.title}
-                </h2>
-            </header>
+        <div className={styles.wrap} style={{ ["--aspect" as string]: aspect, ["--focus" as string]: focus }}>
             <div className={styles.deck}>
-                {order.map((step, depth) => (
-                    <Card key={step} step={step} depth={depth} total={order.length} onFling={() => rotate(1)} />
+                {order.map((index, depth) => (
+                    <Card
+                        key={cards[index].key}
+                        card={cards[index]}
+                        depth={depth}
+                        total={order.length}
+                        onFling={() => rotate(1)}
+                    />
                 ))}
             </div>
-            <footer className={styles.foot}>
+            <div className={styles.foot}>
                 <span className={styles.count}>
-                    <b>{String(top + 1).padStart(2, "0")}</b> / {String(steps.length).padStart(2, "0")}
+                    <b>{String(top + 1).padStart(2, "0")}</b> / {String(cards.length).padStart(2, "0")}
                 </span>
-                <Dots count={steps.length} active={top} />
+                <Dots count={cards.length} active={top} />
                 <span className={styles.hint}>{t.mobile.deckHint}</span>
                 <span className={styles.arrows}>
                     <button type="button" aria-label={t.a11y.previous} onClick={() => rotate(-1)}>
@@ -161,7 +167,7 @@ export default function CardDeck() {
                         →
                     </button>
                 </span>
-            </footer>
-        </Section>
+            </div>
+        </div>
     );
 }

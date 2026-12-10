@@ -1,28 +1,24 @@
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import ErrorBoundary from "../components/ErrorBoundary";
+import { RevealText } from "../components/Text";
 import { useViewer, type ViewerItem } from "../components/viewer-context";
 import { posters } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { useHydrated } from "../lib/hooks";
 import { media } from "../lib/media";
-import { Kicker, Section } from "../lib/tone";
-import ErrorBoundary from "./ErrorBoundary";
-import styles from "./RingSection.module.css";
+import { Kicker } from "../lib/tone";
+import { useVariantId } from "../lib/variant-context";
+import { supportsWebGL, whenIdle } from "../lib/webgl";
+import styles from "./GlobalMobile.module.css";
 
-const MobileRing = lazy(() => import("./MobileRing"));
+const loadRing = () => import("./MobileRing");
+const MobileRing = lazy(loadRing);
 
-function supportsWebGL(): boolean {
-    try {
-        const canvas = document.createElement("canvas");
-        return !!(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-    } catch {
-        return false;
-    }
-}
-
-// 海外案例：十二张海报的三维环，手指拨动旋转、停下吸附到正对的一张，下方显示这张的片名
-export default function RingSection() {
+// 手机版海外案例：全部海报排成三维环，手指拨动旋转、停下吸附到正对的一张，下方显示这张的片名
+export default function GlobalMobile() {
     const { t } = useI18n();
+    const titleId = useVariantId("global-title");
     const open = useViewer();
     const reduce = useReducedMotion();
     const hydrated = useHydrated();
@@ -35,6 +31,12 @@ export default function RingSection() {
     const [failed, setFailed] = useState(false);
     const use3d = hydrated && webgl && !reduce && !failed;
 
+    // 三维环的脚本（three.js）在浏览器空闲时先下载好，滚到这里不用再等；贴图仍是快到这一屏才加载
+    useEffect(() => {
+        if (!use3d) return;
+        return whenIdle(() => void loadRing().catch(() => {}));
+    }, [use3d]);
+
     const onReady = useCallback(() => setReady(true), []);
     const onLost = useCallback(() => setFailed(true), []);
 
@@ -46,12 +48,10 @@ export default function RingSection() {
     }));
 
     return (
-        <Section tone="dark" className={styles.section} labelledBy="ring-title">
+        <>
             <header className={styles.head}>
                 <Kicker index={5} code={t.global.code} label={t.global.label} />
-                <h2 id="ring-title" className={`display ${styles.title}`}>
-                    {t.global.title}
-                </h2>
+                <RevealText id={titleId} className={`display ${styles.title}`} text={t.global.title} />
                 <p className="lead">{t.global.lead}</p>
             </header>
 
@@ -97,7 +97,7 @@ export default function RingSection() {
 
             <div className={styles.now} aria-live="polite">
                 <span className={styles.index}>
-                    <b>{String(front + 1).padStart(2, "0")}</b> / {posters.length}
+                    <b>{String(front + 1).padStart(2, "0")}</b>
                 </span>
                 <AnimatePresence mode="wait">
                     <motion.strong
@@ -111,9 +111,7 @@ export default function RingSection() {
                     </motion.strong>
                 </AnimatePresence>
             </div>
-            <p className={styles.hint}>
-                {use3d ? t.mobile.ringHint : format(t.global.count, { count: posters.length })}
-            </p>
-        </Section>
+            <p className={styles.hint}>{use3d ? t.mobile.ringHint : t.mobile.deckHint}</p>
+        </>
     );
 }

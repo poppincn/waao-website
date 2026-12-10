@@ -160,7 +160,6 @@ const en: Messages = {
         label: "Overseas cases",
         title: "Taking great stories to the world.",
         lead: "Different worlds, equally moving stories.",
-        count: "{count} titles · A global view",
         hint: "Scroll or drag to rotate, click to view the poster",
         poster: "Poster: {title}"
     },

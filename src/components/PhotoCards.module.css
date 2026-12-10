@@ -75,10 +75,91 @@
     text-wrap: pretty;
 }
 
+/* 一组里有几张照片：手机上没有悬停换图，用角标提示点开还有 */
+.more {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #0d0b10a6;
+    backdrop-filter: blur(8px);
+    color: var(--paper);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.hint {
+    display: none;
+}
+
+/* 手机上改成左右滑的卡片行，一屏露出下一张的边，提示还能往后滑 */
 @media (width < 820px) {
     .cards,
     .cards[data-count="4"],
     .cards[data-count="2"] {
-        grid-template-columns: 1fr;
+        display: flex;
+        gap: 14px;
+        margin-inline: calc(var(--gutter) * -1);
+        padding-inline: var(--gutter);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--gutter);
+        scrollbar-width: none;
+    }
+
+    .cards::-webkit-scrollbar {
+        display: none;
+    }
+
+    .cards > li {
+        flex: none;
+        width: 80%;
+        scroll-snap-align: start;
+    }
+
+    .card {
+        aspect-ratio: 4 / 5;
+        border-radius: 22px;
+    }
+
+    .more {
+        display: block;
+    }
+
+    .hint {
+        display: block;
+        margin-top: 18px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+    }
+}
+
+/* 支持滚动驱动动画的浏览器：滑到两侧的卡片略微缩小变暗，像转盘一样 */
+@supports (animation-timeline: view()) {
+    @media (width < 820px) and (prefers-reduced-motion: no-preference) {
+        .card {
+            animation: turn linear both;
+            animation-timeline: view(inline);
+        }
+    }
+}
+
+@keyframes turn {
+    0% {
+        scale: 0.88;
+        filter: brightness(0.6);
+    }
+    30%,
+    55% {
+        scale: 1;
+        filter: none;
+    }
+    100% {
+        scale: 0.88;
+        filter: brightness(0.6);
     }
 }

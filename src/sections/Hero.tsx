@@ -5,11 +5,14 @@ import { useViewer } from "../components/viewer-context";
 import { brandName } from "../content/brand";
 import { films } from "../content/media";
 import { format, useI18n } from "../i18n";
-import { useNarrow } from "../lib/hooks";
+import { useHydrated, useNarrow } from "../lib/hooks";
 import { media } from "../lib/media";
 import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
+import { Variant } from "../lib/variant";
+import { useVariantId } from "../lib/variant-context";
 import styles from "./Hero.module.css";
+import HeroClips from "./HeroClips";
 
 interface FilmProps {
     index: number;
@@ -24,6 +27,8 @@ function Film({ index, progress, narrow }: FilmProps) {
     const reduce = useReducedMotion();
     const film = films[index];
     const copy = t.hero.films[index];
+    // 预渲染的 HTML 里不带视频地址：手机上这一套是隐藏的，不能让它在水合前先下载视频
+    const hydrated = useHydrated();
     const [top, bottom, side] = narrow ? [34, 16, 2.5] : [24, 13, 3];
     const clipPath = useTransform(
         progress,
@@ -45,7 +50,7 @@ function Film({ index, progress, narrow }: FilmProps) {
                 onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }])}
             >
                 <video
-                    src={media(film.loop)}
+                    src={hydrated ? media(film.loop) : undefined}
                     poster={media(film.loopPoster.src)}
                     {...videoGuard}
                     muted
@@ -66,9 +71,11 @@ function Film({ index, progress, narrow }: FilmProps) {
     );
 }
 
-export default function Hero() {
+// 电脑版开场：三部短片并排铺满，随滚动收拢成三张卡片
+function HeroReel() {
     const { t } = useI18n();
-    const ref = useRef<HTMLElement>(null);
+    const ref = useRef<HTMLDivElement>(null);
+    const titleId = useVariantId("hero-title");
     const narrow = useNarrow();
     const setTone = useContext(ToneContext);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
@@ -95,7 +102,7 @@ export default function Hero() {
     }, [visible]);
 
     return (
-        <section ref={ref} id="top" className={styles.hero} aria-labelledby="hero-title">
+        <div ref={ref} className={styles.hero}>
             <div className={styles.stage}>
                 <div className={styles.films}>
                     {films.map((film, index) => (
@@ -111,7 +118,7 @@ export default function Hero() {
                     >
                         {t.hero.kicker}
                     </motion.p>
-                    <h1 id="hero-title" className={styles.title}>
+                    <h1 id={titleId} className={styles.title}>
                         <Wordmark title={`${brandName} WAAO`} animate />
                     </h1>
                     <motion.p
@@ -148,6 +155,15 @@ export default function Hero() {
                     {t.hero.scroll}
                 </motion.p>
             </div>
+        </div>
+    );
+}
+
+// 首屏：手机上是竖屏片花轮播，电脑上是三部短片并排收拢
+export default function Hero() {
+    return (
+        <section id="top" aria-labelledby="hero-title">
+            <Variant narrow={<HeroClips />} wide={<HeroReel />} />
         </section>
     );
 }

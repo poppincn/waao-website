@@ -67,21 +67,9 @@ function wecomQr(): Plugin {
     };
 }
 
-// 手机版原型页（/preview/mobile/）只进开发环境的构建，正式环境不带
-const production = process.env.VITE_SITE_ENV === "production";
-const root = import.meta.dirname;
-
 export default defineConfig({
     plugins: [react(), localMedia(), wecomQr()],
     server: { host: "127.0.0.1", port: 5180, strictPort: true },
-    build: {
-        // 主包是 react-dom + motion（约 510 KB，gzip 后约 165 KB）；3D 海报环（three.js，约 920 KB）按需加载，不在首屏
-        chunkSizeWarningLimit: 1000,
-        rolldownOptions: {
-            input: {
-                main: join(root, "index.html"),
-                ...(production ? {} : { preview: join(root, "preview", "mobile", "index.html") })
-            }
-        }
-    }
+    // 主包是 react-dom + motion（约 510 KB，gzip 后约 165 KB）；3D 海报环（three.js，约 920 KB）按需加载，不在首屏
+    build: { chunkSizeWarningLimit: 1000 }
 });

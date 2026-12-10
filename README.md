@@ -44,18 +44,16 @@ src/
   i18n/          四种语言的文案；简体中文是原文，其余按同一结构翻译
   content/       图片清单与公司信息
   assets/fonts/  裁剪后的字体与授权文件
-  preview/       手机版原型（竖屏片花开场、翻牌卡片、倾斜全景、拖转海报环、触摸光效）
-preview/mobile/  原型页入口 /preview/mobile/，只进非正式环境的构建，正式环境不带
 scripts/         预渲染、字体裁剪、媒体同步
 ```
 
 ## 构建参数
 
-| 变量              | 说明                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `VITE_MEDIA_BASE` | 媒体根地址（TOS 桶或 CDN），开发时默认是本地 `/media`                                                         |
-| `VITE_SITE_URL`   | 站点地址，用于 canonical、hreflang 与站点地图                                                                 |
-| `VITE_SITE_ENV`   | `production` 时允许搜索引擎收录，其余环境一律 noindex；非 `production` 的构建还带上 `/preview/mobile/` 原型页 |
+| 变量              | 说明                                                  |
+| ----------------- | ----------------------------------------------------- |
+| `VITE_MEDIA_BASE` | 媒体根地址（TOS 桶或 CDN），开发时默认是本地 `/media` |
+| `VITE_SITE_URL`   | 站点地址，用于 canonical、hreflang 与站点地图         |
+| `VITE_SITE_ENV`   | `production` 时允许搜索引擎收录，其余环境一律 noindex |
 
 ## 部署
 

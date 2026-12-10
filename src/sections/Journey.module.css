@@ -1,5 +1,13 @@
-.journey {
-    padding: 0;
+/* 手机版（翻牌卡片）沿用区块通用的上下留白；电脑版整块钉在屏幕上，留白由钉住的那一屏自己处理 */
+@media (width >= 820px) {
+    .journey {
+        padding: 0;
+    }
+}
+
+.deckHead {
+    display: grid;
+    gap: 20px;
 }
 
 .track {
@@ -137,30 +145,4 @@
 .text {
     max-width: 24em;
     color: var(--muted);
-}
-
-@media (width < 820px) {
-    .journey {
-        padding: clamp(96px, 16vh, 180px) 0;
-    }
-
-    .sticky {
-        position: relative;
-        height: auto;
-        overflow: visible;
-    }
-
-    .progress {
-        display: none;
-    }
-
-    .row {
-        flex-direction: column;
-        width: auto;
-        gap: 56px;
-    }
-
-    .step {
-        width: auto;
-    }
 }

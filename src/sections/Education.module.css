@@ -133,9 +133,28 @@
 }
 
 @media (width < 820px) {
-    .schools,
     .benefits {
         grid-template-columns: 1fr;
+    }
+
+    /* 三所高校在手机上排一行：校徽小一号，校名在下面换行 */
+    .schools {
+        gap: 10px;
+    }
+
+    .schools li {
+        gap: 12px;
+        padding: 18px 8px;
+        border-radius: 18px;
+    }
+
+    .schools img {
+        width: min(72px, 18vw);
+    }
+
+    .schools span {
+        font-size: 13px;
+        line-height: 1.4;
     }
 }
 

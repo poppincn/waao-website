@@ -1,33 +1,11 @@
-.section {
-    overflow: clip;
-}
-
-.head {
-    display: grid;
-    gap: 18px;
-}
-
-/* 片名横跨整屏的描边大字 */
-.project {
-    margin-inline: calc(var(--gutter) * -0.4);
-    font-family: var(--font-display);
-    font-size: 15.5vw;
-    line-height: 1;
-    white-space: nowrap;
-    text-transform: uppercase;
-    color: transparent;
-    -webkit-text-stroke: 1.2px var(--paper);
-}
-
-.title {
-    font-size: clamp(30px, 8.6vw, 64px);
+.panorama {
+    margin: 0;
 }
 
 .frame {
     --radius: 28px;
     position: relative;
     height: min(118vw, 68svh);
-    margin-top: 40px;
     margin-inline: calc(var(--gutter) * -1);
     overflow: hidden;
     touch-action: pan-y;
@@ -73,6 +51,18 @@
     letter-spacing: 0.06em;
     color: #f2eee8cc;
     pointer-events: none;
+}
+
+.enable {
+    margin-left: auto;
+    padding: 5px 12px;
+    border: 1px solid #f2eee866;
+    border-radius: 999px;
+    background: #0d0b1080;
+    color: var(--paper);
+    font-size: 12px;
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 /* 左右晃动的小手机图标 */

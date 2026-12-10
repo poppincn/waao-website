@@ -205,7 +205,27 @@
 
 @media (width < 820px) {
     .portalTrack {
-        height: 180vh;
+        height: 170vh;
+    }
+
+    /* 竖屏上片名拆成两行（ROSA & / TIGRIS），不被屏幕裁掉 */
+    .project {
+        max-width: 6.2em;
+        font-size: 19vw;
+        line-height: 0.92;
+        white-space: normal;
+        text-align: center;
+        -webkit-text-stroke-width: 1.2px;
+    }
+
+    .portalCaption {
+        right: var(--gutter);
+        bottom: calc(env(safe-area-inset-bottom) + 24px);
+        border-radius: 14px;
+    }
+
+    .characterImage {
+        border-radius: 18px;
     }
 
     .intro,

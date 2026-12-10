@@ -138,3 +138,10 @@
         margin: 0;
     }
 }
+
+/* 手机版翻牌卡片下的账号名 */
+.account {
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+}

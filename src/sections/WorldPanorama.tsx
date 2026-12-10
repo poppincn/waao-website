@@ -4,16 +4,16 @@ import { useViewer } from "../components/viewer-context";
 import { world } from "../content/media";
 import { useI18n } from "../i18n";
 import { media } from "../lib/media";
-import { Kicker, Section } from "../lib/tone";
-import { tiltX, useTap } from "./sense";
-import styles from "./TiltPanorama.module.css";
+import { enableTilt, tiltX, useTap, useTiltState } from "../lib/sense";
+import styles from "./WorldPanorama.module.css";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-// 世界观全景：Rosa 王城的宽幅图按画框高度铺开，左右倾斜手机（或手指拖动）环顾整幅，下方小地图标出看到的位置
-export default function TiltPanorama() {
+// 手机版的王城全景：宽幅图按画框高度铺开，左右倾斜手机（或手指拖动）环顾整幅，下方小地图标出看到的位置
+export default function WorldPanorama() {
     const { t } = useI18n();
     const open = useViewer();
+    const tilt = useTiltState();
     const frame = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState({ width: 390, height: 520 });
     const picture = world.kingdom;
@@ -48,17 +48,7 @@ export default function TiltPanorama() {
     };
 
     return (
-        <Section tone="dark" className={styles.section} labelledBy="world-title">
-            <header className={styles.head}>
-                <Kicker index={4} code={t.world.code} label={t.world.label} />
-                <p className={styles.project} aria-hidden="true">
-                    {t.world.project}
-                </p>
-                <h2 id="world-title" className={`display ${styles.title}`}>
-                    {t.world.title}
-                </h2>
-            </header>
-
+        <figure className={styles.panorama}>
             <motion.div ref={frame} className={styles.frame} onPan={onPan}>
                 <motion.button
                     type="button"
@@ -81,6 +71,12 @@ export default function TiltPanorama() {
                 <p className={styles.hint}>
                     <i aria-hidden="true" />
                     {t.mobile.panHint}
+                    {/* iOS 要点一下授权才有陀螺仪数据，没授权时在这里也给个入口 */}
+                    {tilt === "needs-permission" && (
+                        <button type="button" className={styles.enable} onClick={() => void enableTilt()}>
+                            {t.mobile.motionOn}
+                        </button>
+                    )}
                 </p>
             </motion.div>
 
@@ -88,7 +84,7 @@ export default function TiltPanorama() {
                 <img src={media(picture.src)} alt="" loading="lazy" decoding="async" draggable={false} />
                 <motion.span style={{ left: thumbLeft, width: `${thumb * 100}%` }} />
             </div>
-            <p className={styles.caption}>{t.world.kingdom}</p>
-        </Section>
+            <figcaption className={styles.caption}>{t.world.kingdom}</figcaption>
+        </figure>
     );
 }

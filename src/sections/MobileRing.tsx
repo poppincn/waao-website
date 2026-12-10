@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { CanvasTexture, DoubleSide, MathUtils, SRGBColorSpace, type Group, type Mesh, type Texture } from "three";
 import { posters } from "../content/media";
 import { media } from "../lib/media";
-import { buzz, tiltX, tiltY } from "./sense";
+import { buzz, tiltX, tiltY } from "../lib/sense";
 
 interface RingProps {
     onReady: () => void;
