@@ -1,7 +1,7 @@
 // 火山引擎 TOS 上的图片与视频：维护者工具，只用 Node 自带模块，按 TOS V4 签名直接调 API。
 //
-//   pnpm media:pull                     从开发桶下载全部媒体到 media/（公开读取，不需要密钥）
-//   node scripts/tos.ts setup <bucket>  建桶（default 项目、广州）、开放对象读取、配置跨域；可重复执行
+//   pnpm media:pull                     从开发桶下载全部媒体到 media/（不需要密钥，按开发站点的 Referer 读取）
+//   node scripts/tos.ts setup <bucket>  建桶（default 项目、广州）、按防盗链名单开放对象读取、配置跨域；可重复执行
 //   node scripts/tos.ts push <bucket>   把 media/ 同步到桶里（MD5 一致的文件跳过；上次清单里有、本地已删的文件从桶里删掉）
 //
 // 需要密钥的命令从标准输入读取 VOLC_ACCESS_KEY_ID / VOLC_SECRET_ACCESS_KEY 两行（KEY=VALUE），
@@ -17,6 +17,13 @@ const root = join(import.meta.dirname, "..");
 const mediaDir = join(root, "media");
 export const developmentBucket = "waao-website-development";
 export const buckets = [developmentBucket, "waao-website-production"];
+
+// 防盗链：桶里的对象只对从本环境站点发出的请求开放（浏览器按 strict-origin-when-cross-origin 带上站点来源）。
+// 复制地址直接打开、被别的网站引用、不带 Referer 的下载工具都会得到 403。本地开发走 Vite 提供的 media/，不经过桶
+export const referers: Record<string, string[]> = {
+    [developmentBucket]: ["https://dev.waao.com.cn/*"],
+    "waao-website-production": ["https://www.waao.com.cn/*", "https://waao.com.cn/*"]
+};
 
 // 允许跨域读取的站点：3D 海报贴图要用 CORS 读图
 const origins = [
@@ -146,7 +153,7 @@ async function setup(bucket: string) {
         throw new Error(`查询桶失败：HTTP ${head.status}`);
     }
 
-    // 只开放读取对象，不开放列目录，也不开放写入
+    // 只开放读取对象，不开放列目录，也不开放写入；读取还要求 Referer 来自本环境站点（防盗链）
     const policy = {
         Statement: [
             {
@@ -154,7 +161,8 @@ async function setup(bucket: string) {
                 Effect: "Allow",
                 Principal: "*",
                 Action: ["tos:GetObject"],
-                Resource: [`trn:tos:::${bucket}/*`]
+                Resource: [`trn:tos:::${bucket}/*`],
+                Condition: { StringLike: { "tos:Referer": referers[bucket] } }
             }
         ]
     };
@@ -162,7 +170,7 @@ async function setup(bucket: string) {
         await tos(credentials, { bucket, method: "PUT", query: { policy: "" }, body: JSON.stringify(policy) }),
         "设置桶策略"
     );
-    console.log("已开放对象公开读取");
+    console.log(`已开放对象读取，仅限 Referer：${referers[bucket].join(" ")}（生效约需半分钟）`);
 
     const cors = {
         CORSRules: [
@@ -260,14 +268,16 @@ async function push(bucket: string) {
 
 // 开发者拉取媒体：按桶里的清单下载，已有且 MD5 一致的跳过
 async function pull(bucket = developmentBucket) {
-    const response = await fetch(publicUrl(bucket, "manifest.json"));
+    // 桶开了防盗链，按该环境站点的来源读取
+    const headers = { Referer: referers[bucket][0].replace("*", "") };
+    const response = await fetch(publicUrl(bucket, "manifest.json"), { headers });
     if (!response.ok) throw new Error(`读取清单失败：HTTP ${response.status}`);
     const manifest = (await response.json()) as ManifestEntry[];
     for (const entry of manifest) {
         const target = join(mediaDir, ...entry.key.split("/"));
         const existing = await readFile(target).catch(() => undefined);
         if (existing && createHash("md5").update(existing).digest("hex") === entry.md5) continue;
-        const file = await fetch(publicUrl(bucket, encodePath(entry.key)));
+        const file = await fetch(publicUrl(bucket, encodePath(entry.key)), { headers });
         if (!file.ok) throw new Error(`下载 ${entry.key} 失败：HTTP ${file.status}`);
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, Buffer.from(await file.arrayBuffer()));

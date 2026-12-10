@@ -11,6 +11,7 @@ The official website of WAAO (Guangzhou Waao Culture Co., Ltd.), built with Reac
 - three.js + React Three Fiber 做「海外案例」的 3D 海报环（按需加载，没有 WebGL 或开启「减少动态效果」时退回普通海报墙）
 - 字体全部自托管：Anton、Inter、思源黑体（Noto Sans SC / TC / JP），按文案实际用字裁剪，见 `scripts/fonts.ts`
 - 图片与视频放在火山引擎 TOS，不进仓库
+- 图片与视频不让人轻易另存：页面里屏蔽右键、拖拽、手机长按与 Ctrl/⌘+S，视频隐藏下载与投屏，打印时不带出图片（`src/lib/protect.ts`）；TOS 桶开了防盗链，只认本环境站点发出的请求（`scripts/tos.ts` 的 `referers`）。截屏录屏与伪造 Referer 的抓取工具挡不住
 
 ## 本地开发
 

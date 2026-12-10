@@ -7,6 +7,7 @@ import { ViewerProvider } from "./components/Viewer";
 import { I18nContext, messages } from "./i18n";
 import type { Locale } from "./i18n/locales";
 import { useHydrated } from "./lib/hooks";
+import { useMediaGuard } from "./lib/protect";
 import { ToneContext, type Tone } from "./lib/tone-context";
 import Contact from "./sections/Contact";
 import Culture from "./sections/Culture";
@@ -32,6 +33,7 @@ export default function App({ locale }: { locale: Locale }) {
     const [tone, setTone] = useState<Tone>("dark");
     const i18n = useMemo(() => ({ locale, t: messages[locale] }), [locale]);
     const { t } = i18n;
+    useMediaGuard();
 
     return (
         <I18nContext.Provider value={i18n}>

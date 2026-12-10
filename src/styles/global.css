@@ -152,6 +152,24 @@ video {
     height: auto;
 }
 
+/* 图片与视频不能拖走、不能选中，iOS 长按不弹「存储图像」（脚本那一层见 src/lib/protect.ts） */
+img,
+video,
+canvas {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* 打印或「存储为 PDF」时不带出图片与视频 */
+@media print {
+    img,
+    video,
+    canvas {
+        visibility: hidden !important;
+    }
+}
+
 a {
     color: inherit;
     text-decoration: none;

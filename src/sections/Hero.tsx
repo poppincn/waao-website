@@ -7,6 +7,7 @@ import { films } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { useNarrow } from "../lib/hooks";
 import { media } from "../lib/media";
+import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
 import styles from "./Hero.module.css";
 
@@ -46,6 +47,7 @@ function Film({ index, progress, narrow }: FilmProps) {
                 <video
                     src={media(film.loop)}
                     poster={media(film.loopPoster.src)}
+                    {...videoGuard}
                     muted
                     loop
                     playsInline
