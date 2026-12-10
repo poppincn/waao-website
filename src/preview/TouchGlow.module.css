@@ -1,0 +1,39 @@
+.layer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* 光晕中心对准手指：元素左上角在 (0,0)，靠 x/y 位移过去，再用负外边距居中 */
+.glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 260px;
+    margin: -130px 0 0 -130px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #cc442266 0%, #cc442222 38%, transparent 70%);
+    mix-blend-mode: screen;
+    opacity: 0;
+}
+
+.ripple {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    margin: -60px 0 0 -60px;
+    border: 1.5px solid #f2eee8aa;
+    border-radius: 50%;
+}
+
+:global(.site[data-tone="light"]) .glow {
+    mix-blend-mode: multiply;
+    background: radial-gradient(circle, #cc442240 0%, #cc442214 38%, transparent 70%);
+}
+
+:global(.site[data-tone="light"]) .ripple {
+    border-color: #cc442299;
+}

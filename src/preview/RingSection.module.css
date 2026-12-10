@@ -1,0 +1,93 @@
+.section {
+    overflow: clip;
+}
+
+.head {
+    display: grid;
+    gap: 18px;
+}
+
+.title {
+    font-size: clamp(30px, 8.6vw, 64px);
+}
+
+.stage {
+    position: relative;
+    height: min(136vw, 64svh);
+    margin-top: 8px;
+    margin-inline: calc(var(--gutter) * -1);
+}
+
+.canvas {
+    position: absolute;
+    inset: 0;
+}
+
+/* 没有 WebGL 时退回横滑海报条 */
+.strip {
+    display: flex;
+    gap: 12px;
+    height: 100%;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+}
+
+.strip li {
+    flex: none;
+    height: 100%;
+    scroll-snap-align: center;
+}
+
+.strip button {
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--ink-raised);
+}
+
+.strip img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+}
+
+.now {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-height: 64px;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.index {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+}
+
+.index b {
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--accent-text);
+}
+
+.now strong {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.hint {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}

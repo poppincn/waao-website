@@ -248,6 +248,15 @@ const zhHans = {
     footer: {
         copyright: "© {year} 广州哇奥文化有限公司",
         backToTop: "回到顶部"
+    },
+    mobile: {
+        consult: "咨询",
+        swipeUp: "上滑进入",
+        watchFull: "点按观看完整版",
+        motionOn: "开启体感",
+        deckHint: "左右滑动翻看",
+        panHint: "倾斜手机或拖动，环顾整座王城",
+        ringHint: "拖动转动海报环，点按看大图"
     }
 };
 

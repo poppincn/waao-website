@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
+import { contact } from "../content/brand";
 import { useI18n } from "../i18n";
 import { localeInfo, localePath, locales } from "../i18n/locales";
 import type { Tone } from "../lib/tone-context";
@@ -35,7 +36,8 @@ function LocaleLinks({ className }: { className: string }) {
 }
 
 // 顶栏：往下滚时收起，往上滚时出现；离开首屏后加一层随明暗变化的毛玻璃底
-export default function Topbar({ tone }: { tone: Tone }) {
+// consult：手机版在顶栏常驻「咨询」，直接打开企业微信客服
+export default function Topbar({ tone, consult = false }: { tone: Tone; consult?: boolean }) {
     const { t, locale } = useI18n();
     const { scrollY } = useScroll();
     const [hidden, setHidden] = useState(false);
@@ -79,6 +81,16 @@ export default function Topbar({ tone }: { tone: Tone }) {
                     <a href="#contact" className={`pill ${styles.cta}`}>
                         {t.nav.contact}
                     </a>
+                    {consult && (
+                        <a
+                            href={contact.wecom}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`pill ${styles.consult}`}
+                        >
+                            {t.mobile.consult}
+                        </a>
+                    )}
                     <button
                         type="button"
                         className={styles.menuButton}

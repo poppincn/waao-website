@@ -1,0 +1,263 @@
+import {
+    animate,
+    motion,
+    useInView,
+    useMotionValue,
+    useReducedMotion,
+    useScroll,
+    useSpring,
+    useTransform,
+    type MotionValue,
+    type PanInfo
+} from "motion/react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import Wordmark from "../components/Wordmark";
+import { useViewer } from "../components/viewer-context";
+import { brandName } from "../content/brand";
+import { films } from "../content/media";
+import { format, useI18n } from "../i18n";
+import { media } from "../lib/media";
+import { videoGuard } from "../lib/protect";
+import { ToneContext } from "../lib/tone-context";
+import styles from "./ClipHero.module.css";
+import { buzz, enableTilt, tiltX, tiltY, useTap, useTiltState } from "./sense";
+
+// 微信内置浏览器（尤其 iOS）不认 autoplay，要在 WeixinJSBridgeReady 或第一次触摸时手动 play()
+function useWeChatKick(play: () => void) {
+    useEffect(() => {
+        const kick = () => play();
+        document.addEventListener("WeixinJSBridgeReady", kick);
+        window.addEventListener("touchstart", kick, { once: true, passive: true });
+        return () => {
+            document.removeEventListener("WeixinJSBridgeReady", kick);
+            window.removeEventListener("touchstart", kick);
+        };
+    }, [play]);
+}
+
+const wechatInline = { "x5-playsinline": "true", "webkit-playsinline": "true" } as Record<string, string>;
+
+function Bar({ state, progress }: { state: "done" | "now" | "next"; progress: MotionValue<number> }) {
+    return (
+        <span className={styles.bar}>
+            <motion.i
+                style={{
+                    scaleX: state === "now" ? progress : state === "done" ? 1 : 0
+                }}
+            />
+        </span>
+    );
+}
+
+// 开场：三部作品的竖屏片花铺满整屏，像短剧 App 一样自动轮播，左右滑切换，点按看完整版，上滑进入正文
+export default function ClipHero() {
+    const { t } = useI18n();
+    const open = useViewer();
+    const reduce = useReducedMotion();
+    const setTone = useContext(ToneContext);
+    const tilt = useTiltState();
+    const section = useRef<HTMLElement>(null);
+    const stage = useRef<HTMLDivElement>(null);
+    const videos = useRef<(HTMLVideoElement | null)[]>([]);
+    const [index, setIndex] = useState(0);
+    const [width, setWidth] = useState(390);
+    const dragging = useRef(false);
+    const x = useMotionValue(0);
+    const progress = useMotionValue(0);
+    const visible = useInView(section);
+    const active = useInView(section, { margin: "-50% 0px -50% 0px" });
+
+    // 倾斜视差：画面与字标朝相反方向轻移
+    const tiltSpringX = useSpring(tiltX, { stiffness: 120, damping: 20 });
+    const tiltSpringY = useSpring(tiltY, { stiffness: 120, damping: 20 });
+    const filmX = useTransform(tiltSpringX, value => value * -18);
+    const filmY = useTransform(tiltSpringY, value => value * -14);
+    const copyX = useTransform(tiltSpringX, value => value * 10);
+    const copyY = useTransform(tiltSpringY, value => value * 8);
+
+    // 上滑离开时，整屏片花收成一张圆角卡片沉下去
+    const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end start"] });
+    const stageScale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
+    const stageRadius = useTransform(scrollYProgress, [0, 0.4], [0, 32]);
+    const stageDim = useTransform(scrollYProgress, [0, 1], [0, 0.6]);
+    const copyOpacity = useTransform(scrollYProgress, [0, 0.35], [1, 0]);
+
+    useEffect(() => {
+        if (active) setTone("dark");
+    }, [active, setTone]);
+
+    useEffect(() => {
+        const element = stage.current;
+        if (!element) return;
+        const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, []);
+
+    // 切到第 index 部：位移过去，从头播放，其他暂停
+    useEffect(() => {
+        void animate(x, -index * width, { type: "spring", stiffness: 260, damping: 34 });
+    }, [index, width, x]);
+
+    const play = useCallback(() => {
+        videos.current.forEach((video, current) => {
+            if (!video) return;
+            if (current === index && visible) void video.play().catch(() => {});
+            else video.pause();
+        });
+    }, [index, visible]);
+
+    useEffect(() => {
+        const video = videos.current[index];
+        if (video) video.currentTime = 0;
+        progress.set(0);
+    }, [index, progress]);
+
+    useEffect(play, [play]);
+    useWeChatKick(play);
+
+    // 顶部进度条跟着当前片花的播放进度走
+    useEffect(() => {
+        let frame = 0;
+        const tick = () => {
+            const video = videos.current[index];
+            if (video && video.duration) progress.set(video.currentTime / video.duration);
+            frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
+    }, [index, progress]);
+
+    const go = useCallback((next: number) => {
+        setIndex(current => {
+            const target = (next + films.length) % films.length;
+            if (target !== current) buzz(10);
+            return target;
+        });
+    }, []);
+
+    const onDragEnd = (_event: unknown, info: PanInfo) => {
+        dragging.current = false;
+        const swipe = Math.abs(info.offset.x) > width * 0.18 || Math.abs(info.velocity.x) > 420;
+        if (swipe && info.offset.x < 0 && index < films.length - 1) go(index + 1);
+        else if (swipe && info.offset.x > 0 && index > 0) go(index - 1);
+        else void animate(x, -index * width, { type: "spring", stiffness: 260, damping: 34 });
+    };
+
+    const film = films[index];
+    const copy = t.hero.films[index];
+    const playFull = () => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }]);
+    const tap = useTap(playFull);
+
+    return (
+        <section ref={section} id="top" className={styles.hero} aria-labelledby="hero-title">
+            <motion.div ref={stage} className={styles.stage} style={{ scale: stageScale, borderRadius: stageRadius }}>
+                <motion.div
+                    className={styles.track}
+                    style={{ x, width: width * films.length }}
+                    drag="x"
+                    dragDirectionLock
+                    dragConstraints={{ left: -(films.length - 1) * width, right: 0 }}
+                    dragElastic={0.16}
+                    dragMomentum={false}
+                    onDragStart={() => {
+                        dragging.current = true;
+                    }}
+                    onDragEnd={onDragEnd}
+                    {...tap}
+                >
+                    {films.map((item, current) => (
+                        <div key={item.slug} className={styles.slide} style={{ width }}>
+                            <motion.video
+                                ref={(element: HTMLVideoElement | null) => {
+                                    videos.current[current] = element;
+                                }}
+                                src={media(item.loop)}
+                                poster={media(item.loopPoster.src)}
+                                {...videoGuard}
+                                {...wechatInline}
+                                muted
+                                playsInline
+                                loop={!!reduce}
+                                autoPlay={current === 0 && !reduce}
+                                preload={Math.abs(current - index) <= 1 ? "auto" : "metadata"}
+                                onEnded={() => {
+                                    if (!dragging.current) go(index + 1);
+                                }}
+                                style={{ x: filmX, y: filmY }}
+                                aria-hidden="true"
+                                tabIndex={-1}
+                            />
+                        </div>
+                    ))}
+                </motion.div>
+
+                <motion.span className={styles.dim} style={{ opacity: stageDim }} />
+                <span className={styles.shadeTop} />
+                <span className={styles.shadeBottom} />
+
+                <div className={styles.bars}>
+                    {films.map((item, current) => (
+                        <Bar
+                            key={item.slug}
+                            progress={progress}
+                            state={current < index ? "done" : current === index ? "now" : "next"}
+                        />
+                    ))}
+                </div>
+
+                {tilt === "needs-permission" && (
+                    <button type="button" className={styles.motion} onClick={() => void enableTilt()}>
+                        <span aria-hidden="true">◎</span>
+                        {t.mobile.motionOn}
+                    </button>
+                )}
+
+                <motion.div className={styles.copy} style={{ x: copyX, y: copyY, opacity: copyOpacity }}>
+                    <p className={styles.kicker}>{t.hero.kicker}</p>
+                    <h1 id="hero-title" className={styles.title}>
+                        <Wordmark title={`${brandName} WAAO`} animate />
+                    </h1>
+                    <p className={styles.name} lang="zh-CN">
+                        {brandName}
+                    </p>
+                    <p className={styles.pillars}>
+                        {t.hero.pillars.map((pillar, current) => (
+                            <span key={pillar}>
+                                {current > 0 && <i aria-hidden="true">·</i>}
+                                {pillar}
+                            </span>
+                        ))}
+                    </p>
+                </motion.div>
+
+                <motion.div className={styles.foot} style={{ opacity: copyOpacity }}>
+                    <motion.button
+                        key={film.slug}
+                        type="button"
+                        className={styles.clip}
+                        aria-label={format(t.a11y.playFilm, { title: copy.title })}
+                        onClick={playFull}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                        <span>{copy.code}</span>
+                        <strong>{copy.title}</strong>
+                        <em>
+                            <b aria-hidden="true">▶</b>
+                            {t.mobile.watchFull}
+                        </em>
+                    </motion.button>
+                    <p className={styles.swipe} aria-hidden="true">
+                        <motion.i
+                            animate={reduce ? undefined : { y: [4, -4, 4] }}
+                            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                        />
+                        {t.mobile.swipeUp}
+                    </p>
+                </motion.div>
+            </motion.div>
+        </section>
+    );
+}

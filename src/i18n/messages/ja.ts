@@ -270,6 +270,15 @@ const ja: Messages = {
     footer: {
         copyright: "© {year} 広州哇奥文化有限公司",
         backToTop: "ページの先頭へ"
+    },
+    mobile: {
+        consult: "相談",
+        swipeUp: "上にスワイプ",
+        watchFull: "タップで本編を見る",
+        motionOn: "モーションをオン",
+        deckHint: "左右にスワイプしてめくる",
+        panHint: "スマホを傾けるかドラッグして、王都を見渡す",
+        ringHint: "ドラッグで回転、タップで拡大"
     }
 };
 

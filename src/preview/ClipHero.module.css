@@ -1,0 +1,235 @@
+.hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    background: #000;
+}
+
+.stage {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ink);
+    transform-origin: 50% 100%;
+    will-change: transform;
+}
+
+.track {
+    display: flex;
+    height: 100%;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+.slide {
+    position: relative;
+    flex: none;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* 视频比画框略大，倾斜时位移不露边 */
+.slide video {
+    position: absolute;
+    inset: -4%;
+    width: 108%;
+    max-width: none;
+    height: 108%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.dim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+}
+
+.shadeTop,
+.shadeBottom {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+}
+
+.shadeTop {
+    top: 0;
+    height: 28%;
+    background: linear-gradient(#0d0b10cc, transparent);
+}
+
+.shadeBottom {
+    bottom: 0;
+    height: 62%;
+    background: linear-gradient(transparent, #0d0b1099 35%, #0d0b10f2);
+}
+
+/* 顶部三段进度条，像短视频 App 的故事条，排在顶栏下面 */
+.bars {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 68px);
+    inset-inline: var(--gutter);
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.bar {
+    flex: 1;
+    height: 2.5px;
+    border-radius: 2px;
+    background: #f2eee840;
+    overflow: hidden;
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: var(--paper);
+    transform-origin: 0 50%;
+}
+
+.motion {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 84px);
+    right: var(--gutter);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid #f2eee855;
+    border-radius: 999px;
+    background: #0d0b1066;
+    backdrop-filter: blur(10px);
+    color: var(--paper);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+
+.copy {
+    position: absolute;
+    inset-inline: var(--gutter);
+    top: 38%;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    color: var(--paper);
+    pointer-events: none;
+}
+
+.kicker {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    opacity: 0.85;
+}
+
+.title {
+    width: min(78vw, 420px);
+    margin-top: 14px;
+    filter: drop-shadow(0 6px 30px #0008);
+}
+
+.name {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.62em;
+    margin-right: -0.62em;
+}
+
+.pillars {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    opacity: 0.85;
+}
+
+.pillars i {
+    margin-right: 10px;
+    font-style: normal;
+    opacity: 0.5;
+}
+
+.foot {
+    position: absolute;
+    inset-inline: var(--gutter);
+    bottom: calc(env(safe-area-inset-bottom) + 24px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--paper);
+    pointer-events: none;
+}
+
+.clip {
+    pointer-events: auto;
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.clip span {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--accent-on-ink);
+}
+
+.clip strong {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.clip em {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+    font-style: normal;
+    opacity: 0.8;
+}
+
+.clip b {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--ink);
+    font-size: 8px;
+    padding-left: 2px;
+}
+
+.swipe {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    opacity: 0.8;
+}
+
+/* 向上的箭头：两条边框转 45° */
+.swipe i {
+    width: 12px;
+    height: 12px;
+    border-top: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
+    rotate: 45deg;
+}

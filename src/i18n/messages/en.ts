@@ -274,6 +274,15 @@ const en: Messages = {
     footer: {
         copyright: "© {year} Guangzhou Waao Culture Co., Ltd.",
         backToTop: "Back to top"
+    },
+    mobile: {
+        consult: "Contact",
+        swipeUp: "Swipe up",
+        watchFull: "Tap to watch the full film",
+        motionOn: "Enable motion",
+        deckHint: "Swipe to flip through",
+        panHint: "Tilt your phone or drag to look around the royal city",
+        ringHint: "Drag to spin the ring, tap a poster to enlarge"
     }
 };
 

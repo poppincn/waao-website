@@ -77,6 +77,12 @@
     gap: 20px;
 }
 
+@media (width < 480px) {
+    .actions {
+        gap: 12px;
+    }
+}
+
 .locales {
     display: flex;
     gap: 2px;
@@ -200,8 +206,18 @@
     }
 }
 
+.consult {
+    display: none;
+    padding: 7px 16px;
+    font-size: 13px;
+}
+
 @media (width < 480px) {
     .cta {
         display: none;
+    }
+
+    .consult {
+        display: inline-flex;
     }
 }

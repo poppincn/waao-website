@@ -249,6 +249,15 @@ const zhHant: Messages = {
     footer: {
         copyright: "© {year} 广州哇奥文化有限公司",
         backToTop: "回到頂端"
+    },
+    mobile: {
+        consult: "諮詢",
+        swipeUp: "上滑進入",
+        watchFull: "點按觀看完整版",
+        motionOn: "開啟體感",
+        deckHint: "左右滑動翻看",
+        panHint: "傾斜手機或拖動，環顧整座王城",
+        ringHint: "拖動轉動海報環，點按看大圖"
     }
 };
 
