@@ -291,6 +291,14 @@ html[data-custom-cursor] dialog {
     border: 0;
 }
 
+/* 逐字动画标题里给读屏用的整句。iPhone Safari 里行内若有绝对定位的元素，整行会算不出断行点，
+   标题的最小宽度变成整句宽，放进网格就撑出屏幕；改成不占高度的块就没这个问题 */
+.sr-line {
+    position: static;
+    display: block;
+    margin: 0 0 -1px;
+}
+
 /* 手机版与电脑版结构不同的区块（见 lib/variant.tsx）：按屏宽只显示一套，断点与 useNarrow 一致 */
 .variant-narrow {
     display: contents;

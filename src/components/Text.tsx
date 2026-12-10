@@ -16,7 +16,7 @@ export function RevealText({ text, as: Tag = "h2", className, id, delay = 0, sta
     const tokens = tokenize(text);
     return (
         <Tag className={className} id={id}>
-            <span className="sr-only">{text}</span>
+            <span className="sr-only sr-line">{text}</span>
             <motion.span
                 aria-hidden="true"
                 initial="hidden"
@@ -74,7 +74,7 @@ export function ScrubText({ text, as: Tag = "h2", className, id }: ScrubTextProp
     const tokens = tokenize(text);
     return (
         <Tag ref={ref} className={className} id={id}>
-            <span className="sr-only">{text}</span>
+            <span className="sr-only sr-line">{text}</span>
             <span aria-hidden="true">
                 {tokens.map((token, index) => (
                     <ScrubPiece
