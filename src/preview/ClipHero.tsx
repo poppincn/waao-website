@@ -64,7 +64,8 @@ export default function ClipHero() {
     const dragging = useRef(false);
     const x = useMotionValue(0);
     const progress = useMotionValue(0);
-    const visible = useInView(section);
+    // 首屏一开始就在视口里，初值取 true，视频地址不用等观察器回报才挂上
+    const visible = useInView(section, { initial: true });
     const active = useInView(section, { margin: "-50% 0px -50% 0px" });
 
     // 倾斜视差：画面与字标朝相反方向轻移
@@ -114,6 +115,13 @@ export default function ClipHero() {
     }, [index, progress]);
 
     useEffect(play, [play]);
+
+    // 摘掉地址的视频要再 load() 一次，已缓冲的画面才会真正释放
+    useEffect(() => {
+        videos.current.forEach(video => {
+            if (video && !video.getAttribute("src") && video.networkState !== video.NETWORK_EMPTY) video.load();
+        });
+    }, [index, visible]);
     useWeChatKick(play);
 
     // 顶部进度条跟着当前片花的播放进度走
@@ -172,7 +180,12 @@ export default function ClipHero() {
                                 ref={(element: HTMLVideoElement | null) => {
                                     videos.current[current] = element;
                                 }}
-                                src={media(item.loop)}
+                                // 只给当前与下一部挂上视频地址，其余只显示封面；滚出首屏后全部卸下，省内存与流量
+                                src={
+                                    visible && (current === index || current === (index + 1) % films.length)
+                                        ? media(item.loop)
+                                        : undefined
+                                }
                                 poster={media(item.loopPoster.src)}
                                 {...videoGuard}
                                 {...wechatInline}
@@ -180,7 +193,7 @@ export default function ClipHero() {
                                 playsInline
                                 loop={!!reduce}
                                 autoPlay={current === 0 && !reduce}
-                                preload={Math.abs(current - index) <= 1 ? "auto" : "metadata"}
+                                preload={current === index ? "auto" : "metadata"}
                                 onEnded={() => {
                                     if (!dragging.current) go(index + 1);
                                 }}

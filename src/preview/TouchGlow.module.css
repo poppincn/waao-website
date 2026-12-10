@@ -1,3 +1,4 @@
+/* 不用 mix-blend-mode：全屏固定层做混合会让 iOS 每帧重绘整页，耗内存 */
 .layer {
     position: fixed;
     inset: 0;
@@ -15,8 +16,7 @@
     height: 260px;
     margin: -130px 0 0 -130px;
     border-radius: 50%;
-    background: radial-gradient(circle, #cc442266 0%, #cc442222 38%, transparent 70%);
-    mix-blend-mode: screen;
+    background: radial-gradient(circle, #cc442255 0%, #cc44221c 38%, transparent 70%);
     opacity: 0;
 }
 
@@ -30,8 +30,7 @@
 }
 
 :global(.site[data-tone="light"]) .glow {
-    mix-blend-mode: multiply;
-    background: radial-gradient(circle, #cc442240 0%, #cc442214 38%, transparent 70%);
+    background: radial-gradient(circle, #cc442233 0%, #cc442210 38%, transparent 70%);
 }
 
 :global(.site[data-tone="light"]) .ripple {

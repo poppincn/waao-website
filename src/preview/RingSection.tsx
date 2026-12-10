@@ -1,11 +1,12 @@
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { useViewer, type ViewerItem } from "../components/viewer-context";
 import { posters } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { useHydrated } from "../lib/hooks";
 import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
+import ErrorBoundary from "./ErrorBoundary";
 import styles from "./RingSection.module.css";
 
 const MobileRing = lazy(() => import("./MobileRing"));
@@ -26,11 +27,16 @@ export default function RingSection() {
     const reduce = useReducedMotion();
     const hydrated = useHydrated();
     const host = useRef<HTMLDivElement>(null);
-    const near = useInView(host, { once: true, margin: "150% 0px" });
+    // 快到这一屏才挂载 3D，离开较远就卸掉，把显存还给页面（手机上与视频、大图争内存）
+    const near = useInView(host, { margin: "60% 0px" });
     const [webgl] = useState(() => (typeof window === "undefined" ? false : supportsWebGL()));
     const [ready, setReady] = useState(false);
     const [front, setFront] = useState(0);
-    const use3d = hydrated && webgl && !reduce;
+    const [failed, setFailed] = useState(false);
+    const use3d = hydrated && webgl && !reduce && !failed;
+
+    const onReady = useCallback(() => setReady(true), []);
+    const onLost = useCallback(() => setFailed(true), []);
 
     const gallery: ViewerItem[] = posters.map(poster => ({
         kind: "image",
@@ -50,22 +56,28 @@ export default function RingSection() {
             </header>
 
             <div ref={host} className={styles.stage}>
-                {use3d && near ? (
-                    <motion.div
-                        className={styles.canvas}
-                        aria-hidden="true"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: ready ? 1 : 0 }}
-                        transition={{ duration: 1 }}
-                    >
-                        <Suspense fallback={null}>
-                            <MobileRing
-                                onReady={() => setReady(true)}
-                                onOpen={index => open(gallery, index)}
-                                onFront={setFront}
-                            />
-                        </Suspense>
-                    </motion.div>
+                {/* 3D 可用但离得远时留空：不渲染海报条，免得十二张原图在后台解码占内存 */}
+                {use3d ? (
+                    near && (
+                        <motion.div
+                            className={styles.canvas}
+                            aria-hidden="true"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: ready ? 1 : 0 }}
+                            transition={{ duration: 1 }}
+                        >
+                            <ErrorBoundary fallback={null} onError={() => setFailed(true)}>
+                                <Suspense fallback={null}>
+                                    <MobileRing
+                                        onReady={onReady}
+                                        onLost={onLost}
+                                        onOpen={index => open(gallery, index)}
+                                        onFront={setFront}
+                                    />
+                                </Suspense>
+                            </ErrorBoundary>
+                        </motion.div>
+                    )
                 ) : (
                     <ul className={styles.strip}>
                         {posters.map((poster, index) => (

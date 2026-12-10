@@ -91,7 +91,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    mix-blend-mode: soft-light;
+    opacity: 0.5;
     pointer-events: none;
 }
 

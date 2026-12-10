@@ -1,15 +1,17 @@
-import { Canvas, useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useInView } from "motion/react";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { DoubleSide, MathUtils, SRGBColorSpace, TextureLoader, type Group, type Mesh, type Texture } from "three";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { CanvasTexture, DoubleSide, MathUtils, SRGBColorSpace, type Group, type Mesh, type Texture } from "three";
 import { posters } from "../content/media";
-import { posterUrls, prepare } from "../sections/poster-textures";
+import { media } from "../lib/media";
 import { buzz, tiltX, tiltY } from "./sense";
 
 interface RingProps {
     onReady: () => void;
     onOpen: (index: number) => void;
     onFront: (index: number) => void;
+    // WebGL 上下文丢失（手机显存吃紧时可能发生）：交给外层退回普通海报条
+    onLost: () => void;
 }
 
 const radius = 3.6;
@@ -17,10 +19,50 @@ const height = 2.6;
 const step = (Math.PI * 2) / posters.length;
 const ink = "#0d0b10";
 
-function tune(texture: Texture) {
+// 贴图最高 768 像素：正对的海报在手机上约 600 物理像素高，原图（最高 1800）只会白占显存
+const maxTexture = 768;
+
+/**
+ * 贴图自己加载，不走 useLoader：一张失败（网络、跨域）只让这张显示成色块，不会抛错卸掉整页。
+ * 地址加 ?gl 参数，与页面里 <img> 的非跨域请求分开缓存：TOS 的跨域响应不带 Vary: Origin，
+ * Safari 可能拿非跨域的缓存去回应跨域请求，贴图因此读不到。
+ */
+async function loadPoster(src: string): Promise<Texture | null> {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = `${media(src)}?gl=1`;
+    try {
+        await image.decode();
+    } catch {
+        return null;
+    }
+    const scale = Math.min(1, maxTexture / image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 4;
     return texture;
+}
+
+function usePosterTextures(): (Texture | null)[] | null {
+    const [textures, setTextures] = useState<(Texture | null)[] | null>(null);
+    useEffect(() => {
+        let alive = true;
+        let loaded: (Texture | null)[] = [];
+        void Promise.all(posters.map(poster => loadPoster(poster.image.src))).then(result => {
+            loaded = result;
+            if (alive) setTextures(result);
+            else result.forEach(texture => texture?.dispose());
+        });
+        return () => {
+            alive = false;
+            loaded.forEach(texture => texture?.dispose());
+        };
+    }, []);
+    return textures;
 }
 
 interface Spin {
@@ -36,9 +78,12 @@ interface Spin {
 }
 
 // 手机上的海报环：手指左右拨动，松手后带惯性，停稳时吸附到正对的那张；闲置时每隔几秒自己转一格
-function Ring({ onReady, onOpen, onFront, host }: RingProps & { host: RefObject<HTMLDivElement | null> }) {
-    const loaded = useLoader(TextureLoader, posterUrls, prepare);
-    const textures = useMemo(() => loaded.map(tune), [loaded]);
+function Ring({
+    textures,
+    onOpen,
+    onFront,
+    host
+}: Omit<RingProps, "onReady" | "onLost"> & { textures: (Texture | null)[]; host: RefObject<HTMLDivElement | null> }) {
     const group = useRef<Group>(null);
     const meshes = useRef<(Mesh | null)[]>([]);
     const spin = useRef<Spin>({
@@ -52,8 +97,6 @@ function Ring({ onReady, onOpen, onFront, host }: RingProps & { host: RefObject<
         idleSince: 0,
         front: 0
     });
-
-    useEffect(() => onReady(), [onReady]);
 
     useEffect(() => {
         const element = host.current;
@@ -146,7 +189,11 @@ function Ring({ onReady, onOpen, onFront, host }: RingProps & { host: RefObject<
                         }}
                     >
                         <planeGeometry args={[width, height]} />
-                        <meshBasicMaterial map={textures[index]} side={DoubleSide} toneMapped={false} />
+                        {textures[index] ? (
+                            <meshBasicMaterial map={textures[index]} side={DoubleSide} toneMapped={false} />
+                        ) : (
+                            <meshBasicMaterial color="#17131f" side={DoubleSide} />
+                        )}
                     </mesh>
                 );
             })}
@@ -154,20 +201,45 @@ function Ring({ onReady, onOpen, onFront, host }: RingProps & { host: RefObject<
     );
 }
 
-export default function MobileRing(props: RingProps) {
+export default function MobileRing({ onReady, onLost, onOpen, onFront }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
+    const textures = usePosterTextures();
+    // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
+    const disposed = useRef(false);
+
+    useEffect(() => {
+        if (textures) onReady();
+    }, [textures, onReady]);
+
+    // 用布局副作用：卸载时它比 Canvas 内部释放上下文更早执行，丢失事件到来前标记已经立好
+    useLayoutEffect(() => {
+        disposed.current = false;
+        return () => {
+            disposed.current = true;
+        };
+    }, []);
+
     return (
         <div ref={host} style={{ width: "100%", height: "100%", touchAction: "pan-y" }}>
-            <Canvas
-                frameloop={visible ? "always" : "demand"}
-                dpr={[1, 2]}
-                camera={{ position: [0, 0.5, 9.4], fov: 40 }}
-                gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-            >
-                <fog attach="fog" args={[ink, 7, 14]} />
-                <Ring {...props} host={host} />
-            </Canvas>
+            {textures && (
+                <Canvas
+                    frameloop={visible ? "always" : "demand"}
+                    dpr={[1, 1.75]}
+                    camera={{ position: [0, 0.5, 9.4], fov: 40 }}
+                    gl={{ antialias: true, alpha: true }}
+                    onCreated={({ gl }) =>
+                        gl.domElement.addEventListener("webglcontextlost", event => {
+                            if (disposed.current) return;
+                            event.preventDefault();
+                            onLost();
+                        })
+                    }
+                >
+                    <fog attach="fog" args={[ink, 7, 14]} />
+                    <Ring textures={textures} onOpen={onOpen} onFront={onFront} host={host} />
+                </Canvas>
+            )}
         </div>
     );
 }

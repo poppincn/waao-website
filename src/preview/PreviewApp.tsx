@@ -8,10 +8,33 @@ import { useMediaGuard } from "../lib/protect";
 import { ToneContext, type Tone } from "../lib/tone-context";
 import Contact from "../sections/Contact";
 import CardDeck from "./CardDeck";
+import ErrorBoundary from "./ErrorBoundary";
 import ClipHero from "./ClipHero";
 import RingSection from "./RingSection";
 import TiltPanorama from "./TiltPanorama";
 import TouchGlow from "./TouchGlow";
+
+const parts = [
+    ["hero", ClipHero],
+    ["deck", CardDeck],
+    ["world", TiltPanorama],
+    ["ring", RingSection],
+    ["contact", Contact]
+] as const;
+
+// 原型里某一块出错时，显示错误信息而不是整页黑屏，方便截图反馈
+function Broken({ error }: { error: Error }) {
+    return (
+        <section className="section" style={{ color: "var(--paper)", background: "#2a0f0a" }}>
+            <p className="kicker">PROTOTYPE ERROR</p>
+            <pre style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>
+                {error.name}: {error.message}
+                {"\n"}
+                {navigator.userAgent}
+            </pre>
+        </section>
+    );
+}
 
 function SmoothScroll() {
     const reduce = useReducedMotion();
@@ -34,11 +57,11 @@ export default function PreviewApp() {
                         <div className="site" data-tone={tone}>
                             <Topbar tone={tone} consult />
                             <main id="main">
-                                <ClipHero />
-                                <CardDeck />
-                                <TiltPanorama />
-                                <RingSection />
-                                <Contact />
+                                {parts.map(([name, Part]) => (
+                                    <ErrorBoundary key={name} fallback={error => <Broken error={error} />}>
+                                        <Part />
+                                    </ErrorBoundary>
+                                ))}
                             </main>
                             <TouchGlow />
                         </div>
