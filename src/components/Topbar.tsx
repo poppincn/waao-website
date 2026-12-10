@@ -99,7 +99,10 @@ export default function Topbar({ tone, consult = false }: { tone: Tone; consult?
                         aria-label={menu ? t.a11y.closeMenu : t.a11y.menu}
                         onClick={() => setMenu(open => !open)}
                     >
-                        <span data-open={menu} />
+                        <span className={styles.burger} data-open={menu} aria-hidden="true">
+                            <span />
+                            <span />
+                        </span>
                     </button>
                 </div>
             </motion.header>

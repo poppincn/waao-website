@@ -113,6 +113,7 @@
 }
 
 .menuButton {
+    position: relative;
     display: none;
     width: 44px;
     height: 44px;
@@ -122,35 +123,35 @@
     cursor: pointer;
 }
 
-.menuButton span,
-.menuButton span::before {
-    display: block;
+/*
+ * 两条线是两个独立元素，各自只动一个 transform（位移与旋转写在同一串函数里，开合两端函数顺序一致）。
+ * 不用伪元素，也不把 translate 属性和 transform 叠在一起过渡：那种写法在 iPhone Safari 上展开后 X 会变形
+ */
+.burger span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
     width: 22px;
     height: 1.5px;
-    margin: auto;
+    margin: -0.75px 0 0 -11px;
     background: currentColor;
-    transition:
-        transform 0.4s var(--ease-out),
-        translate 0.4s var(--ease-out);
+    transition: transform 0.4s var(--ease-out);
 }
 
-.menuButton span {
-    translate: 0 -4px;
+.burger span:first-child {
+    transform: translateY(-4px) rotate(0deg);
 }
 
-.menuButton span::before {
-    content: "";
-    translate: 0 8px;
+.burger span:last-child {
+    transform: translateY(4px) rotate(0deg);
 }
 
-.menuButton span[data-open="true"] {
-    translate: 0 0;
-    transform: rotate(45deg);
+.burger[data-open="true"] span:first-child {
+    transform: translateY(0) rotate(45deg);
 }
 
-.menuButton span[data-open="true"]::before {
-    translate: 0 0;
-    transform: rotate(-90deg);
+.burger[data-open="true"] span:last-child {
+    transform: translateY(0) rotate(-45deg);
 }
 
 .menu {
