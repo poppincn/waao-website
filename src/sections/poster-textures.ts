@@ -44,6 +44,11 @@ async function loadPosterTexture(src: string, maxHeight: number): Promise<Textur
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 4;
+    // 上传到显卡后清空这块画布，内存里不再多留一份位图（上下文丢失时外层直接退回普通海报，不会重新上传）
+    texture.onUpdate = () => {
+        canvas.width = 0;
+        canvas.height = 0;
+    };
     return texture;
 }
 
