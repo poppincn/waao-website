@@ -1,7 +1,7 @@
 {
     "name": "waao-website",
     "private": true,
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "哇奥文化官网（广州哇奥文化有限公司）",
     "license": "MIT",
     "type": "module",
