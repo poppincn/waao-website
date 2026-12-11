@@ -1,14 +1,17 @@
-import { Canvas, useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useInView, type MotionValue } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
-import { DoubleSide, MathUtils, SRGBColorSpace, TextureLoader, type Group, type Mesh, type Texture } from "three";
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { DoubleSide, MathUtils, type Group, type Mesh, type Texture } from "three";
 import { posters } from "../content/media";
-import { posterUrls, prepare } from "./poster-textures";
+import { usePosterTextures } from "./poster-textures";
 
 interface RingProps {
     progress: MotionValue<number>;
-    onReady: () => void;
+    // 贴图就绪（true）与卸载（false）：外层据此淡入画布
+    onReady: (ready: boolean) => void;
     onOpen: (index: number) => void;
+    // WebGL 上下文丢失（显存吃紧、GPU 进程重启时可能发生）：交给外层退回普通海报网格
+    onLost: () => void;
 }
 
 interface RingInternals {
@@ -28,22 +31,22 @@ interface Drag {
     moved: boolean;
 }
 
-// 十二张海报围成一圈：滚动带着转，也可以按住拖动；靠后的海报沉进雾里
-function tune(texture: Texture) {
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
-}
+// 贴图最高 1024 像素：正对、悬停放大的海报约占画布高度的一半，画布最高 1.5 倍像素，1080p 屏上约 840 物理像素
+const maxTexture = 1024;
 
-function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: RingProps & RingInternals) {
-    const loaded = useLoader(TextureLoader, posterUrls, prepare);
-    const textures = useMemo(() => loaded.map(tune), [loaded]);
+// 十二张海报围成一圈：滚动带着转，也可以按住拖动；靠后的海报沉进雾里
+function Ring({
+    progress,
+    onOpen,
+    host,
+    onHover,
+    consumeDrag,
+    textures
+}: Pick<RingProps, "progress" | "onOpen"> & RingInternals & { textures: (Texture | null)[] }) {
     const group = useRef<Group>(null);
     const meshes = useRef<(Mesh | null)[]>([]);
     const hovered = useRef<number | null>(null);
     const spin = useRef({ drag: 0, velocity: 0 });
-
-    useEffect(() => onReady(), [onReady]);
 
     // 拖动：在宿主元素上监听，松手后带一点惯性
     useEffect(() => {
@@ -118,7 +121,11 @@ function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: RingPro
                         }}
                     >
                         <planeGeometry args={[width, height]} />
-                        <meshBasicMaterial map={textures[index]} side={DoubleSide} toneMapped={false} />
+                        {textures[index] ? (
+                            <meshBasicMaterial map={textures[index]} side={DoubleSide} toneMapped={false} />
+                        ) : (
+                            <meshBasicMaterial color="#17131f" side={DoubleSide} />
+                        )}
                     </mesh>
                 );
             })}
@@ -126,9 +133,18 @@ function Ring({ progress, onReady, onOpen, host, onHover, consumeDrag }: RingPro
     );
 }
 
-export default function PosterRing(props: RingProps) {
+// 电脑屏常见 2 倍、1.5 倍像素：画布按满像素渲染再叠多重采样，单这一块就要几百 MB 显存。
+// 最高按 1.5 倍渲染；1.5 倍及以上的屏像素已够细，不再开多重采样
+const pixelRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio;
+const maxDpr = 1.5;
+const antialias = pixelRatio < maxDpr;
+
+export default function PosterRing({ progress, onReady, onOpen, onLost }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
+    const textures = usePosterTextures(maxTexture);
+    // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
+    const disposed = useRef(false);
     const onHover = useCallback((index: number | null) => {
         const element = host.current;
         if (!element) return;
@@ -143,6 +159,20 @@ export default function PosterRing(props: RingProps) {
         return true;
     }, []);
 
+    useEffect(() => {
+        if (!textures) return;
+        onReady(true);
+        return () => onReady(false);
+    }, [textures, onReady]);
+
+    // 用布局副作用：卸载时它比 Canvas 内部释放上下文更早执行，丢失事件到来前标记已经立好
+    useLayoutEffect(() => {
+        disposed.current = false;
+        return () => {
+            disposed.current = true;
+        };
+    }, []);
+
     return (
         <div
             ref={host}
@@ -152,16 +182,33 @@ export default function PosterRing(props: RingProps) {
             }}
         >
             {/* 不在视口里时按需渲染：挂载时先画一帧（编译着色器、上传贴图），滚进视口直接就是画好的 */}
-            <Canvas
-                frameloop={visible ? "always" : "demand"}
-                dpr={[1, 2]}
-                camera={{ position: [0, 0.9, 12], fov: 32 }}
-                gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-                onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
-            >
-                <fog attach="fog" args={[ink, 9, 17]} />
-                <Ring {...props} host={host} onHover={onHover} consumeDrag={consumeDrag} />
-            </Canvas>
+            {textures && (
+                <Canvas
+                    frameloop={visible ? "always" : "demand"}
+                    dpr={[1, maxDpr]}
+                    camera={{ position: [0, 0.9, 12], fov: 32 }}
+                    // 不要求独立显卡：双显卡的笔记本切换显卡时整屏会闪黑一下，集成显卡画这个环也足够
+                    gl={{ antialias, alpha: true }}
+                    onCreated={({ camera, gl }) => {
+                        camera.lookAt(0, 0, 0);
+                        gl.domElement.addEventListener("webglcontextlost", event => {
+                            if (disposed.current) return;
+                            event.preventDefault();
+                            onLost();
+                        });
+                    }}
+                >
+                    <fog attach="fog" args={[ink, 9, 17]} />
+                    <Ring
+                        progress={progress}
+                        onOpen={onOpen}
+                        textures={textures}
+                        host={host}
+                        onHover={onHover}
+                        consumeDrag={consumeDrag}
+                    />
+                </Canvas>
+            )}
         </div>
     );
 }

@@ -2,6 +2,7 @@ import { ReactLenis } from "lenis/react";
 import { MotionConfig, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
 import Cursor from "./components/Cursor";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Topbar from "./components/Topbar";
 import TouchGlow from "./components/TouchGlow";
 import { ViewerProvider } from "./components/Viewer";
@@ -21,6 +22,20 @@ import Journey from "./sections/Journey";
 import Mcn from "./sections/Mcn";
 import Platform from "./sections/Platform";
 import World from "./sections/World";
+
+// 各区块单独兜底：一块渲染出错只让这一块消失，不会把整页卸掉、只剩黑色底色（曾发生在 3D 海报环）
+const sections = [
+    { key: "hero", Component: Hero },
+    { key: "platform", Component: Platform },
+    { key: "impact", Component: Impact },
+    { key: "journey", Component: Journey },
+    { key: "world", Component: World },
+    { key: "global", Component: Global },
+    { key: "mcn", Component: Mcn },
+    { key: "culture", Component: Culture },
+    { key: "education", Component: Education },
+    { key: "contact", Component: Contact }
+];
 
 function SmoothScroll() {
     const reduce = useReducedMotion();
@@ -55,16 +70,11 @@ export default function App({ locale }: { locale: Locale }) {
                             </a>
                             <Topbar tone={tone} />
                             <main id="main">
-                                <Hero />
-                                <Platform />
-                                <Impact />
-                                <Journey />
-                                <World />
-                                <Global />
-                                <Mcn />
-                                <Culture />
-                                <Education />
-                                <Contact />
+                                {sections.map(({ key, Component }) => (
+                                    <ErrorBoundary key={key} fallback={null}>
+                                        <Component />
+                                    </ErrorBoundary>
+                                ))}
                             </main>
                             <Footer />
                             <Touch />

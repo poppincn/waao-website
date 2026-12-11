@@ -1,17 +1,67 @@
-import { useLoader } from "@react-three/fiber";
-import { TextureLoader } from "three";
+import { useEffect, useState } from "react";
+import { CanvasTexture, SRGBColorSpace, type Texture } from "three";
 import { posters } from "../content/media";
 import { media } from "../lib/media";
 
-// 海报环的贴图地址与加载设置，PosterRing 与预载共用，缓存才对得上
-export const posterUrls = posters.map(poster => media(poster.image.src));
+// 三维海报环（电脑版 PosterRing 与手机版 MobileRing）共用的贴图加载
 
-// TOS 上的图片跨域，贴图需要 CORS；桶里要放行站点域名
-export function prepare(loader: TextureLoader) {
-    loader.setCrossOrigin("anonymous");
+/**
+ * 贴图地址加 ?gl 参数，与页面里 <img> 的非跨域请求分开缓存。
+ * TOS 的响应不带 Vary: Origin：同一地址若先以非跨域方式进了缓存（预渲染的海报网格、看大图），
+ * 或两种请求同时发出，贴图的跨域请求会拿到不带跨域头的缓存而读不到。
+ * 电脑版曾因此在「海外案例」附近刷新或打开时整页黑屏（见 Global.tsx）。
+ */
+export const posterTextureUrl = (src: string) => `${media(src)}?gl=1`;
+
+/** 浏览器空闲时把贴图先下载进缓存（只下载、不解码），滚到海报环时不用再等网络 */
+export function warmPosterTextures() {
+    for (const poster of posters) {
+        const image = new Image();
+        image.crossOrigin = "anonymous";
+        image.src = posterTextureUrl(poster.image.src);
+    }
 }
 
-// 提前把十二张海报载入 useLoader 的缓存，滚到海报环时不用再等下载
-export function preloadPosters() {
-    useLoader.preload(TextureLoader, posterUrls, prepare);
+/**
+ * 载入一张海报贴图，按 maxHeight 缩小后上传，原图（最高 1800）只会白占显存。
+ * 失败（网络、跨域、防盗链）返回 null，只让这一张显示成色块，不抛错：
+ * 先前用的 useLoader 一张失败就抛错，把整页卸掉变成黑屏。
+ */
+async function loadPosterTexture(src: string, maxHeight: number): Promise<Texture | null> {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = posterTextureUrl(src);
+    try {
+        await image.decode();
+    } catch {
+        return null;
+    }
+    const scale = Math.min(1, maxHeight / image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+}
+
+/** 十二张海报贴图，全部有结果（成功或失败）后才返回；组件卸载时释放显存 */
+export function usePosterTextures(maxHeight: number): (Texture | null)[] | null {
+    const [textures, setTextures] = useState<(Texture | null)[] | null>(null);
+    useEffect(() => {
+        let alive = true;
+        let loaded: (Texture | null)[] = [];
+        void Promise.all(posters.map(poster => loadPosterTexture(poster.image.src, maxHeight))).then(result => {
+            loaded = result;
+            if (alive) setTextures(result);
+            else result.forEach(texture => texture?.dispose());
+        });
+        return () => {
+            alive = false;
+            loaded.forEach(texture => texture?.dispose());
+        };
+    }, [maxHeight]);
+    return textures;
 }

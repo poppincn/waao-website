@@ -1,10 +1,10 @@
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useInView } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { CanvasTexture, DoubleSide, MathUtils, SRGBColorSpace, type Group, type Mesh, type Texture } from "three";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { DoubleSide, MathUtils, type Group, type Mesh, type Texture } from "three";
 import { posters } from "../content/media";
-import { media } from "../lib/media";
 import { buzz, tiltX, tiltY } from "../lib/sense";
+import { usePosterTextures } from "./poster-textures";
 
 interface RingProps {
     onReady: () => void;
@@ -19,51 +19,8 @@ const height = 2.6;
 const step = (Math.PI * 2) / posters.length;
 const ink = "#0d0b10";
 
-// 贴图最高 768 像素：正对的海报在手机上约 600 物理像素高，原图（最高 1800）只会白占显存
+// 贴图最高 768 像素：正对的海报在手机上约 600 物理像素高
 const maxTexture = 768;
-
-/**
- * 贴图自己加载，不走 useLoader：一张失败（网络、跨域）只让这张显示成色块，不会抛错卸掉整页。
- * 地址加 ?gl 参数，与页面里 <img> 的非跨域请求分开缓存：TOS 的跨域响应不带 Vary: Origin，
- * Safari 可能拿非跨域的缓存去回应跨域请求，贴图因此读不到。
- */
-async function loadPoster(src: string): Promise<Texture | null> {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.src = `${media(src)}?gl=1`;
-    try {
-        await image.decode();
-    } catch {
-        return null;
-    }
-    const scale = Math.min(1, maxTexture / image.naturalHeight);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.naturalWidth * scale);
-    canvas.height = Math.round(image.naturalHeight * scale);
-    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
-}
-
-function usePosterTextures(): (Texture | null)[] | null {
-    const [textures, setTextures] = useState<(Texture | null)[] | null>(null);
-    useEffect(() => {
-        let alive = true;
-        let loaded: (Texture | null)[] = [];
-        void Promise.all(posters.map(poster => loadPoster(poster.image.src))).then(result => {
-            loaded = result;
-            if (alive) setTextures(result);
-            else result.forEach(texture => texture?.dispose());
-        });
-        return () => {
-            alive = false;
-            loaded.forEach(texture => texture?.dispose());
-        };
-    }, []);
-    return textures;
-}
 
 interface Spin {
     angle: number;
@@ -204,7 +161,7 @@ function Ring({
 export default function MobileRing({ onReady, onLost, onOpen, onFront }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
-    const textures = usePosterTextures();
+    const textures = usePosterTextures(maxTexture);
     // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
     const disposed = useRef(false);
 
