@@ -1,0 +1,94 @@
+---
+// 后台的登录页，代替 EmDash 自带的那一页：同事只用出圈账号登录，不提供通行密钥与邮箱链接
+import Wordmark from "../components/Wordmark";
+import { poppinConfig } from "./poppin";
+
+export const prerender = false;
+
+const message = Astro.url.searchParams.get("message");
+const local = import.meta.env.DEV && !poppinConfig();
+const href = local
+    ? "/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin"
+    : `/_emdash/api/auth/poppin/login${Astro.url.searchParams.has("invite") ? `?invite=${encodeURIComponent(Astro.url.searchParams.get("invite")!)}` : ""}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <title>登录 - 哇奥文化官网后台</title>
+    </head>
+    <body>
+        <main>
+            <Wordmark title="哇奥文化" />
+            <h1>官网后台</h1>
+            {message && <p role="alert">{message}</p>}
+            <a href={href}>{local ? "进入本机后台" : "用出圈账号登录"}</a>
+        </main>
+    </body>
+</html>
+
+<style>
+    :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f2eee8, #0d0b10);
+        --fg: light-dark(#0d0b10, #f2eee8);
+        --muted: light-dark(#5e5866, #9a95a3);
+    }
+
+    body {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.7;
+    }
+
+    main {
+        display: grid;
+        justify-items: center;
+        gap: 20px;
+        width: min(320px, 100vw - 48px);
+        text-align: center;
+    }
+
+    main :global(.wordmark) {
+        width: 132px;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    a {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 12px;
+        padding: 13px 24px;
+        border-radius: 999px;
+        background: #cc4422;
+        color: #0d0b10;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+        outline-color: var(--fg);
+    }
+</style>
