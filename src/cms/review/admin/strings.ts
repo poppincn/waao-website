@@ -61,8 +61,8 @@ const zh = {
     copy: "复制",
     copied: "已复制",
     steps: [
-        "在代理里添加自定义连接器（MCP），例如 Claude 的「设置 → 连接器 → 添加自定义连接器」。",
-        "粘贴上面的地址并保存。",
+        "在代理里添加自定义连接器（MCP），例如在 claude.ai/customize/connectors 点「Add → Add custom connector」。",
+        "粘贴上面的地址，登录方式选 OAuth，保存。",
         "在弹出的页面用出圈账号登录，确认允许它做什么。",
         "新建对话，直接说要改什么，例如「把首页的收藏数改成 700 万」。"
     ],
@@ -148,8 +148,8 @@ const en: typeof zh = {
     copy: "Copy",
     copied: "Copied",
     steps: [
-        "Add a custom connector (MCP) in your agent. In Claude: Settings → Connectors → Add custom connector.",
-        "Paste the address above and save.",
+        "Add a custom connector (MCP) in your agent. In Claude: claude.ai/customize/connectors → Add → Add custom connector.",
+        "Paste the address above, choose OAuth as the sign-in method, and save.",
         "Sign in on the page that opens and confirm what the agent may do.",
         "Start a chat and say what to change."
     ],
