@@ -8,8 +8,7 @@ import { listGrants, revoke, setLevel } from "../agents/grants";
 import { identity } from "../agents/identity";
 import { levels } from "../agents/policy";
 import { production } from "../../lib/site-env";
-import { groupTranslations, loadAll } from "../content";
-import { check, missingLocales, type Issue } from "../discover/checks";
+import { audit } from "../discover/audit";
 import { agents, blockCrawlers, blockedCrawlers, type Agent } from "../discover/crawlers";
 import {
     noteChanges,
@@ -79,35 +78,6 @@ const entryInput = z.object({ collection: z.enum(["pages", "posts"]), id: z.stri
 const crawlersInput = z.object({
     blocked: z.array(z.enum(agents)).describe("要拦下的爬虫，写完整的名单；空数组表示全部允许")
 });
-
-export interface CheckedEntry {
-    collection: "pages" | "posts";
-    id: string;
-    locale: string;
-    title: string;
-    path: string;
-    issues: Issue[];
-}
-
-/** 逐页检查已经上线的内容。同一内容的几种语言放在一组，缺的语言记在这一组第一条上；没有问题的只报个数 */
-async function searchChecks(emdash: App.Locals["emdash"]): Promise<{ groups: CheckedEntry[][]; clean: number }> {
-    const all = groupTranslations(await loadAll(emdash)).map(group => {
-        const missing = missingLocales(group.map(({ locale }) => locale));
-        return group.map(({ collection, id, locale, title, path, head, blocks, content }, index) => ({
-            collection,
-            id,
-            locale,
-            title,
-            path,
-            issues: [
-                ...check({ title: head.title, description: head.description, noindex: head.noindex, blocks, content }),
-                ...(index === 0 && missing.length ? [{ kind: "untranslated" as const, locales: missing }] : [])
-            ]
-        }));
-    });
-    const groups = all.filter(entries => entries.some(({ issues }) => issues.length));
-    return { groups, clean: all.length - groups.length };
-}
 
 type Emdash = App.Locals["emdash"];
 
@@ -305,7 +275,7 @@ export function createPlugin() {
                 permission: "content:read_drafts",
                 handler: async () => {
                     const { emdash, canPublish } = current();
-                    const [blocked, checks] = await Promise.all([blockedCrawlers(emdash.db), searchChecks(emdash)]);
+                    const [blocked, checks] = await Promise.all([blockedCrawlers(emdash.db), audit(emdash)]);
                     return { canEdit: canPublish, indexable: production, blocked, ...checks };
                 }
             },
@@ -426,7 +396,7 @@ export function createPlugin() {
                 },
                 search_checks: {
                     description:
-                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、缺少的语言。clean 是没有问题的篇数，blocked 是现在被拦下的 AI 爬虫。",
+                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、打不开的站内链接（links-broken）、指向旧地址的链接（links-moved）、和别的页面重复的标题或描述、简体中文改过之后没跟上的译文（outdated）、缺少的语言。clean 是没有问题的篇数，blocked 是现在被拦下的 AI 爬虫。",
                     route: "search",
                     input: z.object({})
                 },

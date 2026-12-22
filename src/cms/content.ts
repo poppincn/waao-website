@@ -15,7 +15,8 @@ import { messages } from "../i18n";
 import type { Site } from "../lib/site-context";
 import { blocks as blockTypes, type BlockName, type PageBlock } from "./blocks";
 import { decode, toPicture, type Context, type Picture } from "./fields";
-import { loadSizes, mediaTag } from "./images";
+import { loadSizes, mediaTag, type Sizes } from "./images";
+import { picturesIn, shareImage, type ShareImage } from "./share-image";
 
 export const homeSlug = "home";
 
@@ -26,7 +27,8 @@ const asText = (value: unknown) => (typeof value === "string" ? value : "");
 export interface Head {
     title: string;
     description: string;
-    image: string | null;
+    // 分享时显示的图；空着用全站通用的那张
+    image: ShareImage | null;
     noindex: boolean;
 }
 
@@ -39,7 +41,9 @@ export interface CacheHint extends EmdashHint {
     maxAge?: number;
 }
 
-async function mediaContext(emdash: Emdash | undefined): Promise<Context & { hint: () => CacheHint }> {
+async function mediaContext(
+    emdash: Emdash | undefined
+): Promise<Context & Pick<Sizes, "card"> & { hint: () => CacheHint }> {
     const sizes = await loadSizes();
     return {
         mediaUrl: key => {
@@ -48,6 +52,7 @@ async function mediaContext(emdash: Emdash | undefined): Promise<Context & { hin
             return version ? `${url}?v=${version}` : url;
         },
         widths: sizes.widths,
+        card: sizes.card,
         // 页面里的图都换算完再取
         hint: () => ({ tags: [mediaTag], ...(sizes.make() ? { maxAge: 60 } : {}) })
     };
@@ -88,6 +93,7 @@ export const pagePath = (locale: Locale, slug: string) =>
     slug === homeSlug ? localePath(locale) : `${localePath(locale)}${slug}`;
 export const articlesPath = (locale: Locale) => `${localePath(locale)}articles`;
 export const articlePath = (locale: Locale, slug: string) => `${articlesPath(locale)}/${slug}`;
+export const feedPath = (locale: Locale) => `${localePath(locale)}rss.xml`;
 
 async function translatedPaths(
     collection: "pages" | "posts",
@@ -110,7 +116,7 @@ function head(row: Row, title: string, description: unknown): Head {
     return {
         title: seo.title,
         description: seo.description ?? asText(description),
-        image: seo.ogImage,
+        image: seo.ogImage ? { src: seo.ogImage } : null,
         noindex: seo.robots?.includes("noindex") ?? false
     };
 }
@@ -207,13 +213,12 @@ export async function loadPage(locale: Locale, slug: string, emdash: Emdash | un
     if (row?.locale !== locale) return null;
     const own = toPageBlocks(row.blocks, context);
     const blocks = front ? inheritContact(own, front.blocks) : own;
+    const title = slug === homeSlug ? asText(row.title) : withSiteName(locale, asText(row.title));
+    const meta = head(row, title, row.description);
     return {
         title: asText(row.title),
-        head: head(
-            row,
-            slug === homeSlug ? asText(row.title) : withSiteName(locale, asText(row.title)),
-            row.description
-        ),
+        // 首页用通用的那张：它就是首屏的样子
+        head: { ...meta, image: meta.image ?? (slug === homeSlug ? null : shareImage(picturesIn(own), context)) },
         blocks,
         parents: parents.crumbs,
         updatedAt: row.updatedAt ? new Date(row.updatedAt as string | Date) : null,
@@ -333,8 +338,9 @@ export async function loadArticle(locale: Locale, slug: string, emdash: Emdash |
     if (row?.locale !== locale) return null;
     const article = toCard(row, locale, context);
     const content = withPictures(row.content as PortableTextBlock[] | undefined, context);
+    const meta = head(row, withSiteName(locale, asText(row.title)), row.excerpt);
     return {
-        head: head(row, withSiteName(locale, asText(row.title)), row.excerpt),
+        head: { ...meta, image: meta.image ?? shareImage(picturesIn([article.cover, content]), context) },
         article,
         tags: ((row.terms as Record<string, { label: string }[]> | undefined)?.tag ?? []).map(({ label }) => label),
         content,

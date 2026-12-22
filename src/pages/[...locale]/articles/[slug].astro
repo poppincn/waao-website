@@ -39,7 +39,7 @@ Astro.cache.set({ ...cacheRule, ...mergeHints(found.cacheHint, cacheHint, list?.
 
 <Base
     locale={locale}
-    head={{ ...head, image: head.image ?? article.cover?.src ?? null }}
+    head={head}
     path={path}
     paths={paths}
     type="article"

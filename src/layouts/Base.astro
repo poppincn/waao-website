@@ -10,7 +10,7 @@ import inter from "../assets/fonts/inter.woff2?url";
 import jp from "../assets/fonts/jp-400.woff2?url";
 import sc from "../assets/fonts/sc-400.woff2?url";
 import tc from "../assets/fonts/tc-400.woff2?url";
-import type { Head } from "../cms/content";
+import { feedPath, type Head } from "../cms/content";
 import { messages } from "../i18n";
 import { defaultLocale, localeInfo, locales, type Locale } from "../i18n/locales";
 import { production, siteUrl } from "../lib/site-env";
@@ -38,7 +38,7 @@ const fullFont: Record<Locale, string> = { "zh-Hans": scFull, "zh-Hant": tcFull,
 const url = `${siteUrl}${path}`;
 const { siteName } = messages[locale].meta;
 // 没有单独配图的页面用 public/og.jpg（首屏截图，1200×630）
-const image = head.image ? new URL(head.image, siteUrl).href : null;
+const image = head.image ?? { src: "/og.jpg", width: 1200, height: 630, alt: siteName };
 const alternates = locales.flatMap(item =>
     paths[item] ? [{ lang: localeInfo[item].htmlLang, path: paths[item] }] : []
 );
@@ -67,6 +67,12 @@ const fallback = paths[defaultLocale] ?? alternates[0]?.path;
         {alternates.map(item => (
             <link rel="alternate" hreflang={item.lang} href={`${siteUrl}${item.path}`} />
         ))}
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title={`${messages[locale].articles.title} - ${siteName}`}
+            href={`${siteUrl}${feedPath(locale)}`}
+        />
         {fallback && <link rel="alternate" hreflang="x-default" href={`${siteUrl}${fallback}`} />}
         <meta property="og:type" content={type} />
         <meta property="og:site_name" content={siteName} />
@@ -74,14 +80,10 @@ const fallback = paths[defaultLocale] ?? alternates[0]?.path;
         <meta property="og:description" content={head.description} />
         <meta property="og:url" content={url} />
         <meta property="og:locale" content={localeInfo[locale].ogLocale} />
-        <meta property="og:image" content={image ?? `${siteUrl}/og.jpg`} />
-        {!image && (
-            <>
-                <meta property="og:image:width" content="1200" />
-                <meta property="og:image:height" content="630" />
-                <meta property="og:image:alt" content={siteName} />
-            </>
-        )}
+        <meta property="og:image" content={new URL(image.src, siteUrl).href} />
+        {image.width && <meta property="og:image:width" content={String(image.width)} />}
+        {image.height && <meta property="og:image:height" content={String(image.height)} />}
+        {image.alt && <meta property="og:image:alt" content={image.alt} />}
         <meta name="twitter:card" content="summary_large_image" />
         {structured && (
             <script

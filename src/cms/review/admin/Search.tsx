@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { localeInfo, type Locale } from "../../../i18n/locales";
+import type { CheckedEntry } from "../../discover/audit";
 import type { Issue } from "../../discover/checks";
 import { crawlers, uses, type Agent } from "../../discover/crawlers";
-import type { CheckedEntry } from "../plugin";
 import { messageOf, review, useLoad } from "./api";
 import css from "./admin.module.css";
 import { t } from "./strings";
@@ -27,6 +27,13 @@ function describe(issue: Issue): string {
             return t.issues.alt(issue.count);
         case "unfilled":
             return t.issues.unfilled(issue.items);
+        case "links-broken":
+            return t.issues["links-broken"](issue.links);
+        case "links-moved":
+            return t.issues["links-moved"](issue.links);
+        case "title-duplicate":
+        case "description-duplicate":
+            return t.issues[issue.kind](issue.titles);
         case "untranslated":
             return t.issues.untranslated(issue.locales.map(nameOf));
         default:
