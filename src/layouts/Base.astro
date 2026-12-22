@@ -10,7 +10,8 @@ import inter from "../assets/fonts/inter.woff2?url";
 import jp from "../assets/fonts/jp-400.woff2?url";
 import sc from "../assets/fonts/sc-400.woff2?url";
 import tc from "../assets/fonts/tc-400.woff2?url";
-import { feedPath, type Head } from "../cms/content";
+import { type Head } from "../cms/content";
+import { feedPath } from "../cms/paths";
 import { messages } from "../i18n";
 import { defaultLocale, localeInfo, locales, type Locale } from "../i18n/locales";
 import { production, siteUrl } from "../lib/site-env";
@@ -35,6 +36,13 @@ const fonts: Record<Locale, string[]> = {
 };
 // 完整的思源黑体切成一百多份，浏览器只下载页面上用到的那几份；英文页里偶尔出现的汉字用简体
 const fullFont: Record<Locale, string> = { "zh-Hans": scFull, "zh-Hant": tcFull, en: scFull, ja: jpFull };
+// 用系统字体显示，不放进 src/i18n：那里的字都要裁进首屏字体
+const editThis: Record<Locale, string> = {
+    "zh-Hans": "编辑此页",
+    "zh-Hant": "編輯此頁",
+    en: "Edit this page",
+    ja: "このページを編集"
+};
 const url = `${siteUrl}${path}`;
 const { siteName } = messages[locale].meta;
 // 没有单独配图的页面用 public/og.jpg（首屏截图，1200×630）
@@ -93,10 +101,20 @@ const fallback = paths[defaultLocale] ?? alternates[0]?.path;
             />
         )}
     </head>
-    <body>
+    <body data-edit={editThis[locale]}>
         <div id="root">
             <slot />
         </div>
+        {/* 登录过后台的同事多一个「编辑此页」。页面是大家共用的一份缓存，所以在浏览器里看后台留下的记号，不查登录 */}
+        <script>
+            if (top === self && localStorage.getItem("emdash-editor") === "1") {
+                const link = document.createElement("a");
+                link.className = "edit-page";
+                link.href = `/_emdash/admin/plugins/review/edit?path=${encodeURIComponent(decodeURI(location.pathname))}`;
+                link.textContent = document.body.dataset.edit!;
+                document.body.append(link);
+            }
+        </script>
         {/* 访问统计，见 src/cms/visits。不写 Cookie，不认人。刷新和后退不算新来的一次 */}
         <script>
             const { referrer } = document;
@@ -107,7 +125,9 @@ const fallback = paths[defaultLocale] ?? alternates[0]?.path;
                 referrer,
                 campaign: new URLSearchParams(location.search).get("utm_source")
             };
-            navigator.sendBeacon("/api/view", new Blob([JSON.stringify(visit)], { type: "application/json" }));
+            // 后台里嵌着的页面不算访问
+            if (top === self)
+                navigator.sendBeacon("/api/view", new Blob([JSON.stringify(visit)], { type: "application/json" }));
         </script>
     </body>
 </html>

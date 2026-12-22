@@ -7,6 +7,7 @@ import { actions, listActivity, peopleInActivity, record } from "../activity";
 import { listGrants, revoke, setLevel } from "../agents/grants";
 import { identity } from "../agents/identity";
 import { levels } from "../agents/policy";
+import { locales } from "../../i18n/locales";
 import { production } from "../../lib/site-env";
 import { audit } from "../discover/audit";
 import { agents, blockCrawlers, blockedCrawlers, type Agent } from "../discover/crawlers";
@@ -79,6 +80,7 @@ const visitsInput = z.object({
 });
 
 const entryInput = z.object({ collection: z.enum(["pages", "posts"]), id: z.string() });
+const locateInput = z.object({ collection: z.enum(["pages", "posts"]), slug: z.string(), locale: z.enum(locales) });
 
 const crawlersInput = z.object({
     blocked: z.array(z.enum(agents)).describe("要拦下的爬虫，写完整的名单；空数组表示全部允许")
@@ -255,6 +257,17 @@ export function createPlugin() {
                         last: last ? { ...last.data, id: last.id } : null,
                         drafts
                     };
+                }
+            },
+            // 网页上点「编辑此页」带来的是地址。后台自己的接口认不出带斜杠的地址，所以经过这里
+            locate: {
+                permission: "content:read_drafts",
+                input: locateInput,
+                handler: async (ctx: RouteContext<z.infer<typeof locateInput>>) => {
+                    const { collection, slug, locale } = ctx.input;
+                    const entry = await current().emdash.handleContentGet(collection, slug, locale);
+                    if (!entry.success) throw PluginRouteError.notFound("没有找到这一页");
+                    return { id: entry.data.item.id };
                 }
             },
             withdraw: {

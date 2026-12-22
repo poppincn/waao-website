@@ -1,0 +1,534 @@
+/* 盖住后台自带的菜单，只留它顶上那一条（高 58px）：账号、明暗和「查看网站」还能用。
+   不设 z-index：后台自己的弹窗插在它后面，要能盖住它 */
+.editor {
+    position: fixed;
+    inset: 58px 0 0;
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 380px;
+    background: var(--color-kumo-elevated);
+    color: var(--text-color-kumo-default);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.center {
+    grid-area: 1 / 1 / -1 / -1;
+    display: grid;
+    gap: 12px;
+    place-content: center;
+    padding: 24px;
+}
+
+.bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 16px 8px 8px;
+    border-bottom: 1px solid var(--color-kumo-line);
+    background: var(--color-kumo-base);
+}
+
+.bar h1 {
+    overflow: hidden;
+    max-width: 260px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar select {
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--color-kumo-control);
+    box-shadow: inset 0 0 0 1px var(--color-kumo-line);
+}
+
+/* 外圈圆角 8，按钮离边 2，所以里面圆角 6 */
+.switch {
+    display: flex;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--color-kumo-tint);
+}
+
+.switch button {
+    display: grid;
+    width: 36px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--text-color-kumo-subtle);
+    place-items: center;
+    cursor: pointer;
+}
+
+.switch button[aria-pressed="true"] {
+    background: var(--color-kumo-base);
+    box-shadow: 0 1px 2px #0000001a;
+    color: var(--text-color-kumo-default);
+}
+
+.steps {
+    display: flex;
+}
+
+.status {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+    padding-inline: 8px;
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.status a {
+    color: var(--text-color-kumo-link, inherit);
+    text-decoration: underline;
+}
+
+.tool {
+    display: grid;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--text-color-kumo-subtle);
+    place-items: center;
+    cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+    background: var(--color-kumo-tint);
+    color: var(--text-color-kumo-default);
+}
+
+.tool:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.editor :is(a, button, select):focus-visible,
+.pickerBar label:focus-within,
+:is(.library, .types) button:focus-visible {
+    outline: 2px solid var(--color-kumo-brand);
+    outline-offset: 1px;
+}
+
+.problem {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--color-kumo-danger-tint);
+    color: var(--text-color-kumo-danger);
+}
+
+.problem p {
+    flex: 1 1 280px;
+}
+
+.stage {
+    grid-row: 3;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    place-items: center;
+}
+
+.stage[data-phone] {
+    margin: 16px;
+}
+
+.screen {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-kumo-tint);
+}
+
+.stage[data-phone] .screen {
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--color-kumo-line);
+}
+
+.screen iframe {
+    display: block;
+    border: 0;
+    transform-origin: 0 0;
+    opacity: 0;
+    transition: opacity 200ms;
+}
+
+.screen iframe[data-ready] {
+    opacity: 1;
+}
+
+.panel {
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 16px;
+    border-inline-start: 1px solid var(--color-kumo-line);
+    background: var(--color-kumo-base);
+    scrollbar-gutter: stable;
+}
+
+.panel > * {
+    flex: none;
+}
+
+.panel h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.panel .fields + h2 {
+    margin-top: 12px;
+}
+
+.hint {
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+}
+
+.panel .hint {
+    margin-top: -8px;
+}
+
+.blockHead {
+    display: flex;
+    margin: -8px -4px 0 -8px;
+}
+
+.up {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-end: auto;
+    padding-inline: 4px 8px;
+    border-radius: 6px;
+    color: var(--text-color-kumo-subtle);
+    cursor: pointer;
+}
+
+.up:hover {
+    color: var(--text-color-kumo-default);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.field,
+.alt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.field > span,
+.alt > span {
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+}
+
+:is(.field, .alt) :is(input, textarea),
+.pickerBar input[type="search"] {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--color-kumo-control);
+    box-shadow: inset 0 0 0 1px var(--color-kumo-line);
+    color: inherit;
+}
+
+:is(.field, .alt) :is(input, textarea)::placeholder {
+    color: var(--text-color-kumo-inactive);
+}
+
+:is(.field, .alt) :is(input, textarea):focus-visible,
+.pickerBar input[type="search"]:focus-visible {
+    outline: 2px solid var(--color-kumo-brand);
+    outline-offset: -1px;
+}
+
+/* 有多少字就多高，写长了再滚动 */
+.field textarea {
+    field-sizing: content;
+    min-height: 62px;
+    max-height: 320px;
+    resize: vertical;
+}
+
+.wrong {
+    color: var(--text-color-kumo-danger);
+    font-size: 13px;
+}
+
+.media {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.media > div {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.media > div > span {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mediaTools {
+    display: flex;
+    gap: 4px;
+}
+
+.preview {
+    display: grid;
+    flex: none;
+    overflow: hidden;
+    width: 112px;
+    height: 76px;
+    border-radius: 8px;
+    background: var(--color-kumo-tint);
+    color: var(--text-color-kumo-subtle);
+    place-items: center;
+    cursor: pointer;
+}
+
+.preview :is(img, video) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-width: 0;
+}
+
+.list legend {
+    margin-bottom: 4px;
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+}
+
+.list legend span {
+    margin-inline-start: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 外圈圆角 10，按钮离边 4，所以按钮圆角 6 */
+.item {
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--color-kumo-line);
+}
+
+.itemHead {
+    display: flex;
+    padding: 4px;
+}
+
+.itemHead > button:first-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding-inline: 4px;
+    border-radius: 6px;
+    text-align: start;
+    cursor: pointer;
+}
+
+.itemHead > button:first-child svg {
+    flex: none;
+    color: var(--text-color-kumo-subtle);
+    transition: transform 150ms;
+}
+
+.itemHead > button[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+}
+
+.itemHead span,
+.outline button > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item > .fields {
+    padding: 8px 12px 12px;
+}
+
+.outline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.outline li {
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--color-kumo-line);
+}
+
+.outline li > button:first-child {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-align: start;
+    cursor: pointer;
+}
+
+.outline strong,
+.types strong {
+    font-weight: 500;
+}
+
+.outline li > button > span,
+.types span {
+    color: var(--text-color-kumo-subtle);
+    font-size: 12px;
+}
+
+.types,
+.library {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.types button {
+    display: grid;
+    align-content: start;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--color-kumo-line);
+    text-align: start;
+    cursor: pointer;
+}
+
+.types button:hover {
+    background: var(--color-kumo-tint);
+}
+
+.pickerBar {
+    display: flex;
+    gap: 8px;
+}
+
+.pickerBar label {
+    position: relative;
+    overflow: hidden;
+}
+
+.pickerBar input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.library {
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    overflow-y: auto;
+    max-height: min(560px, 60vh);
+    /* 四周留出焦点框的位置 */
+    margin: 8px -4px 8px;
+    padding: 4px;
+}
+
+/* 外圈圆角 10，图离边 4，所以图圆角 6 */
+.library button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    border-radius: 10px;
+    font-size: 12px;
+    text-align: start;
+    cursor: pointer;
+}
+
+.library button:hover {
+    background: var(--color-kumo-tint);
+}
+
+.library :is(img, video) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    background: var(--color-kumo-tint);
+    object-fit: contain;
+}
+
+.library span {
+    overflow: hidden;
+    padding-inline: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 窄屏上页面在上、表单在下 */
+@media (width < 1000px) {
+    .editor {
+        grid-template: auto auto minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr);
+    }
+
+    .bar {
+        flex-wrap: wrap;
+    }
+
+    .bar h1 {
+        flex: 1;
+        max-width: none;
+    }
+
+    .panel {
+        grid-row: 4;
+        border-block-start: 1px solid var(--color-kumo-line);
+        border-inline-start: 0;
+    }
+}
+
+@media (width < 720px) {
+    .switch {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .screen iframe,
+    .itemHead svg {
+        transition: none;
+    }
+}
