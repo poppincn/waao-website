@@ -6,6 +6,7 @@ import { useViewer } from "../components/viewer-context";
 import { brandName } from "../content/brand";
 import { format, useI18n } from "../i18n";
 import { useHydrated, useNarrow } from "../lib/hooks";
+import { atWidth } from "../lib/picture";
 import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
 import { Variant } from "../lib/variant";
@@ -45,11 +46,13 @@ function Film({ index, progress, narrow }: FilmProps) {
                 style={{ clipPath }}
                 data-cursor="play"
                 aria-label={format(t.a11y.playFilm, { title: film.title })}
-                onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: film.title }])}
+                onClick={() =>
+                    open([{ kind: "video", src: film.video, poster: atWidth(film.poster, 1600), title: film.title }])
+                }
             >
                 <video
                     src={hydrated ? film.loop || undefined : undefined}
-                    poster={film.loopPoster.src}
+                    poster={atWidth(film.loopPoster, 960)}
                     {...videoGuard}
                     muted
                     loop

@@ -3,7 +3,7 @@ import { useInView } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { DoubleSide, MathUtils, type Group, type Mesh, type Texture } from "three";
 import { buzz, tiltX, tiltY } from "../lib/sense";
-import { usePosterTextures, type Poster } from "./poster-textures";
+import { maxTexture, usePosterTextures, type Poster } from "./poster-textures";
 
 interface RingProps {
     posters: Poster[];
@@ -17,9 +17,6 @@ interface RingProps {
 const radius = 3.6;
 const height = 2.6;
 const ink = "#0d0b10";
-
-// 贴图最高 768 像素：正对的海报在手机上约 600 物理像素高
-const maxTexture = 768;
 
 interface Spin {
     angle: number;
@@ -162,7 +159,7 @@ function Ring({
 export default function MobileRing({ posters, onReady, onLost, onOpen, onFront }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
-    const textures = usePosterTextures(posters, maxTexture);
+    const textures = usePosterTextures(posters, maxTexture.mobile);
     // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
     const disposed = useRef(false);
 

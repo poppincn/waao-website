@@ -1,10 +1,15 @@
 import { motion } from "motion/react";
 import { useBlock, useBlockNumber } from "../cms/block-context";
+import type { Picture } from "../cms/fields";
 import Counter from "../components/Counter";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
+import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Impact.module.css";
+
+// 竖图按原来的大小显示，最高不超过 60vh（见样式里的 .shot img）
+const naturalSize = ({ width, height }: Picture) => `min(${width}px, calc(60vh * ${(width / height).toFixed(3)}))`;
 
 // 爆款数据做成层叠卡片：有多组时往下滚，后一张盖住前一张；只有一组时不再计数，也不吸顶
 export default function Impact() {
@@ -80,9 +85,7 @@ export default function Impact() {
                                         transition={{ type: "spring", stiffness: 300, damping: 24 }}
                                     >
                                         <img
-                                            src={picture.src}
-                                            width={picture.width}
-                                            height={picture.height}
+                                            {...photo(picture, wide ? "92vw" : naturalSize(picture))}
                                             alt={picture.alt}
                                             loading="lazy"
                                             decoding="async"

@@ -6,6 +6,7 @@ import Deck from "../components/Deck";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
 import { format, useI18n } from "../i18n";
+import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
 import { useVariantId } from "../lib/variant-context";
@@ -110,9 +111,7 @@ function JourneyRow() {
                                                 onClick={() => open(gallery(step), pictureIndex)}
                                             >
                                                 <img
-                                                    src={picture.src}
-                                                    width={picture.width}
-                                                    height={picture.height}
+                                                    {...photo(picture, "(width < 820px) 80vw, 34vw")}
                                                     alt={picture.alt || step.title}
                                                     loading="lazy"
                                                     decoding="async"

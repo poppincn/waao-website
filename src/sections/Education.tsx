@@ -3,6 +3,7 @@ import { useBlock, useBlockNumber } from "../cms/block-context";
 import PhotoCards from "../components/PhotoCards";
 import { RevealText } from "../components/Text";
 import { format, useI18n } from "../i18n";
+import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Education.module.css";
 
@@ -18,9 +19,7 @@ function Marquee() {
                 {items.map(({ name, image, scale }, index) => (
                     <li key={index} aria-hidden={index >= partners.length ? "true" : undefined}>
                         <img
-                            src={image.src}
-                            width={image.width}
-                            height={image.height}
+                            {...photo(image, "(width < 820px) 160px, 16vw")}
                             alt={index < partners.length ? name : ""}
                             style={scale === 1 ? undefined : { scale: String(scale) }}
                             loading="lazy"
@@ -57,9 +56,7 @@ export default function Education() {
                         transition={{ delay: index * 0.1, duration: 0.9, ease }}
                     >
                         <img
-                            src={image.src}
-                            width={image.width}
-                            height={image.height}
+                            {...photo(image, "(width < 820px) 72px, 140px")}
                             alt={format(t.education.logo, { name })}
                             loading="lazy"
                             decoding="async"

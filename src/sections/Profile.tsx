@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useBlock, useBlockNumber, useHeading } from "../cms/block-context";
 import Facts from "../components/Facts";
 import { RevealText, ScrubText } from "../components/Text";
+import { cover } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Profile.module.css";
 
@@ -16,9 +17,7 @@ function Photo() {
     return (
         <figure ref={ref} className={styles.photo}>
             <motion.img
-                src={picture.src}
-                width={picture.width}
-                height={picture.height}
+                {...cover(picture, "90vw", "84vh")}
                 alt={picture.alt}
                 style={{ y }}
                 loading="lazy"

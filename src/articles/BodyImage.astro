@@ -1,0 +1,26 @@
+---
+// 正文里的图片：和页面上的图一样按屏幕大小加载。没有认出尺寸的交给 EmDash 自己的组件
+import { PTImage } from "emdash/ui";
+import type { ComponentProps } from "astro/types";
+import type { Picture } from "../cms/fields";
+import { photo } from "../lib/picture";
+
+type Node = ComponentProps<typeof PTImage>["node"];
+const { node } = Astro.props as { node: Node & { picture?: Picture } };
+const { picture, caption } = node;
+const link = typeof node.link === "string" ? { href: node.link } : node.link;
+const safe = link && /^(https?:\/\/|\/(?!\/)|#)/.test(link.href) ? link : undefined;
+const Wrapper = safe ? "a" : Fragment;
+const target = safe?.blank ? { target: "_blank", rel: "noopener noreferrer" } : {};
+---
+
+{picture ? (
+    <figure>
+        <Wrapper {...(safe ? { href: safe.href, ...target } : {})}>
+            <img {...photo(picture, "(width < 820px) 90vw, 720px")} alt={picture.alt} loading="lazy" decoding="async" />
+        </Wrapper>
+        {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+) : (
+    <PTImage node={node} />
+)}

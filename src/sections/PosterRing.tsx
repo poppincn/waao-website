@@ -2,7 +2,7 @@ import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useInView, type MotionValue } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { DoubleSide, MathUtils, type Group, type Mesh, type Texture } from "three";
-import { usePosterTextures, type Poster } from "./poster-textures";
+import { maxTexture, usePosterTextures, type Poster } from "./poster-textures";
 
 interface RingProps {
     posters: Poster[];
@@ -30,9 +30,6 @@ interface Drag {
     lastX: number;
     moved: boolean;
 }
-
-// 贴图最高 1024 像素：正对、悬停放大的海报约占画布高度的一半，画布最高 1.5 倍像素，1080p 屏上约 840 物理像素
-const maxTexture = 1024;
 
 // 全部海报围成一圈：滚动带着转，也可以按住拖动；靠后的海报沉进雾里
 function Ring({
@@ -143,7 +140,7 @@ const antialias = pixelRatio < maxDpr;
 export default function PosterRing({ posters, progress, onReady, onOpen, onLost }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
-    const textures = usePosterTextures(posters, maxTexture);
+    const textures = usePosterTextures(posters, maxTexture.desktop);
     // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
     const disposed = useRef(false);
     const onHover = useCallback((index: number | null) => {

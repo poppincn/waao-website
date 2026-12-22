@@ -2,6 +2,7 @@ import { useLenis } from "lenis/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
+import { photo } from "../lib/picture";
 import { videoGuard } from "../lib/protect";
 import { ViewerContext, type Open, type ViewerItem } from "./viewer-context";
 import styles from "./Viewer.module.css";
@@ -81,13 +82,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
                                     playsInline
                                 />
                             ) : (
-                                <img
-                                    className={styles.media}
-                                    src={item.picture.src}
-                                    width={item.picture.width}
-                                    height={item.picture.height}
-                                    alt={item.alt}
-                                />
+                                <img className={styles.media} {...photo(item.picture, "100vw")} alt={item.alt} />
                             )}
                             {(item.kind === "video" ? item.title : item.caption) && (
                                 <figcaption className={styles.caption}>

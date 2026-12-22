@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useBlock } from "../cms/block-context";
 import { useViewer } from "../components/viewer-context";
 import { useI18n } from "../i18n";
+import { atWidth, photo } from "../lib/picture";
 import { enableTilt, tiltX, useTap, useTiltState } from "../lib/sense";
 import styles from "./WorldPanorama.module.css";
 
@@ -58,9 +59,7 @@ export default function WorldPanorama() {
                     {...tap}
                 >
                     <img
-                        src={picture.src}
-                        width={picture.width}
-                        height={picture.height}
+                        {...photo(picture, `${Math.round(imageWidth)}px`)}
                         alt=""
                         loading="lazy"
                         decoding="async"
@@ -81,7 +80,7 @@ export default function WorldPanorama() {
             </motion.div>
 
             <div className={styles.map} aria-hidden="true">
-                <img src={picture.src} alt="" loading="lazy" decoding="async" draggable={false} />
+                <img src={atWidth(picture, 480)} alt="" loading="lazy" decoding="async" draggable={false} />
                 <motion.span style={{ left: thumbLeft, width: `${thumb * 100}%` }} />
             </div>
             <figcaption className={styles.caption}>{picture.alt}</figcaption>

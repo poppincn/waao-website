@@ -4,3 +4,6 @@ minimumReleaseAge: 20160
 # 补丁让它逐段编码。升级 EmDash 时要重新确认，补丁对不上版本时 pnpm 会报错
 patchedDependencies:
     emdash@1.7.1: patches/emdash@1.7.1.patch
+# 缩小图片用 Astro 自带的 sharp。打包后的服务端从项目根目录找它，而 pnpm 默认只放在 Astro 自己的目录里
+publicHoistPattern:
+    - sharp

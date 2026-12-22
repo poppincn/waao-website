@@ -4,6 +4,7 @@ import { useBlock, useBlockNumber } from "../cms/block-context";
 import { ScrubText } from "../components/Text";
 import { studio } from "../content/brand";
 import { useNarrow } from "../lib/hooks";
+import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Platform.module.css";
 
@@ -101,9 +102,7 @@ export default function Platform() {
                             <i />
                         </span>
                         <img
-                            src={image.src}
-                            width={image.width}
-                            height={image.height}
+                            {...photo(image, "(width < 820px) 90vw, 53vw")}
                             alt={image.alt || caption}
                             loading="lazy"
                             decoding="async"

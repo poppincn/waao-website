@@ -3,6 +3,8 @@
 import Base from "../../../layouts/Base.astro";
 import { PortableText } from "emdash/ui";
 import Article from "../../../articles/Article";
+import BodyGallery from "../../../articles/BodyGallery.astro";
+import BodyImage from "../../../articles/BodyImage.astro";
 import {
     articlePath,
     articlesPath,
@@ -52,6 +54,6 @@ Astro.cache.set({ ...cacheRule, ...mergeHints(found.cacheHint, cacheHint, list?.
         tags={tags}
         latest={latest}
     >
-        <PortableText value={content} />
+        <PortableText value={content} components={{ type: { image: BodyImage, gallery: BodyGallery } }} />
     </Article>
 </Base>

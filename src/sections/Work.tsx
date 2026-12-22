@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useBlock, useBlockNumber, useHeading } from "../cms/block-context";
 import Facts from "../components/Facts";
 import { useI18n } from "../i18n";
+import { cover } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Work.module.css";
 
@@ -41,9 +42,7 @@ function Stage() {
             {block.pictures.map((picture, index) => (
                 <motion.div key={picture.src} className={styles.half} style={{ y: index ? up : down }}>
                     <motion.img
-                        src={picture.src}
-                        width={picture.width}
-                        height={picture.height}
+                        {...cover(picture, pair ? "50vw" : "100vw", "100vh")}
                         alt={picture.alt}
                         data-reveal
                         initial={pair ? { y: index ? "18%" : "-18%", scale: 1.12 } : { scale: 1.12 }}

@@ -6,6 +6,8 @@ export interface Picture {
     width: number;
     height: number;
     alt: string;
+    // 缩好的几种宽度，见 images.ts
+    widths?: number[];
 }
 
 export interface Pair {
@@ -35,6 +37,8 @@ type Row = Record<string, unknown>;
 export interface Context {
     // 媒体文件的存储键换成浏览器能打开的地址
     mediaUrl: (storageKey: string) => string;
+    // 这张图缩好了哪几种宽度
+    widths?: (storageKey: string) => number[];
 }
 
 export interface Kind<T> {
@@ -73,7 +77,15 @@ export function toPicture(value: unknown, context: Context): Picture | null {
     const src = mediaSrc(value, context);
     if (!src) return null;
     const item = value as MediaValue;
-    return { src, width: item.width ?? blank.width, height: item.height ?? blank.height, alt: item.alt ?? "" };
+    const key = item.meta?.storageKey;
+    const widths = key ? context.widths?.(key) : undefined;
+    return {
+        src,
+        width: item.width ?? blank.width,
+        height: item.height ?? blank.height,
+        alt: item.alt ?? "",
+        ...(widths?.length ? { widths } : {})
+    };
 }
 
 function plain(type: "string" | "text" | "url") {

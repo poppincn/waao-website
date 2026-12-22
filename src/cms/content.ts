@@ -6,7 +6,7 @@ import {
     getSeoMeta,
     getTaxonomyTermsWithCacheHint,
     getTranslations,
-    type CacheHint,
+    type CacheHint as EmdashHint,
     type PortableTextBlock
 } from "emdash";
 import QRCode from "qrcode";
@@ -15,6 +15,7 @@ import { messages } from "../i18n";
 import type { Site } from "../lib/site-context";
 import { blocks as blockTypes, type BlockName, type PageBlock } from "./blocks";
 import { decode, toPicture, type Context, type Picture } from "./fields";
+import { loadSizes, mediaTag } from "./images";
 
 export const homeSlug = "home";
 
@@ -33,9 +34,24 @@ interface Emdash {
     getPublicMediaUrl?: (storageKey: string) => string;
 }
 
-const mediaContext = (emdash: Emdash | undefined): Context => ({
-    mediaUrl: key => emdash?.getPublicMediaUrl?.(key) ?? `/_emdash/api/media/file/${key}`
-});
+// 多一项 maxAge：图片还没缩好的页面只存一小会儿，之后重新渲染一次
+export interface CacheHint extends EmdashHint {
+    maxAge?: number;
+}
+
+async function mediaContext(emdash: Emdash | undefined): Promise<Context & { hint: () => CacheHint }> {
+    const sizes = await loadSizes();
+    return {
+        mediaUrl: key => {
+            const version = sizes.version(key);
+            const url = emdash?.getPublicMediaUrl?.(key) ?? `/_emdash/api/media/file/${key}`;
+            return version ? `${url}?v=${version}` : url;
+        },
+        widths: sizes.widths,
+        // 页面里的图都换算完再取
+        hint: () => ({ tags: [mediaTag], ...(sizes.make() ? { maxAge: 60 } : {}) })
+    };
+}
 
 /** 后台存的区块换成页面数据，并按顺序编号 */
 export function toPageBlocks(value: unknown, context: Context): PageBlock[] {
@@ -53,8 +69,10 @@ export function toPageBlocks(value: unknown, context: Context): PageBlock[] {
 /** 合并几次查询的缓存标签：其中任何一项内容更新，页面缓存都会失效 */
 export function mergeHints(...hints: (CacheHint | undefined)[]): CacheHint {
     const dates = hints.flatMap(hint => hint?.lastModified ?? []);
+    const ages = hints.flatMap(hint => hint?.maxAge ?? []);
     return {
         tags: [...new Set(hints.flatMap(hint => hint?.tags ?? []))],
+        ...(ages.length ? { maxAge: Math.min(...ages) } : {}),
         ...(dates.length ? { lastModified: new Date(Math.max(...dates.map(Number))) } : {})
     };
 }
@@ -120,7 +138,7 @@ export async function loadSite(
 ): Promise<{ site: Site; cacheHint: CacheHint }> {
     const [menu, front] = await Promise.all([
         getMenuWithCacheHint("primary", { locale }),
-        home(locale, mediaContext(emdash))
+        home(locale, await mediaContext(emdash))
     ]);
     const wecom = front.blocks.find(block => block.type === "contact")?.data.wecom ?? "";
     // 后台里的导航写完整地址（/en/#works）；指向当前页的只留锚点，点击才是平滑滚动而不是重新打开页面
@@ -178,7 +196,7 @@ async function parentsOf(locale: Locale, slug: string): Promise<{ crumbs: Crumb[
 }
 
 export async function loadPage(locale: Locale, slug: string, emdash: Emdash | undefined) {
-    const context = mediaContext(emdash);
+    const context = await mediaContext(emdash);
     const [{ entry, cacheHint }, front, parents] = await Promise.all([
         getEmDashEntry("pages", slug, { locale }),
         slug === homeSlug ? null : home(locale, context),
@@ -188,6 +206,7 @@ export async function loadPage(locale: Locale, slug: string, emdash: Emdash | un
     // 没有这种语言的版本时后台会退回简体中文，这里当作没有
     if (row?.locale !== locale) return null;
     const own = toPageBlocks(row.blocks, context);
+    const blocks = front ? inheritContact(own, front.blocks) : own;
     return {
         title: asText(row.title),
         head: head(
@@ -195,11 +214,11 @@ export async function loadPage(locale: Locale, slug: string, emdash: Emdash | un
             slug === homeSlug ? asText(row.title) : withSiteName(locale, asText(row.title)),
             row.description
         ),
-        blocks: front ? inheritContact(own, front.blocks) : own,
+        blocks,
         parents: parents.crumbs,
         updatedAt: row.updatedAt ? new Date(row.updatedAt as string | Date) : null,
         paths: await translatedPaths("pages", asText(row.id), pagePath),
-        cacheHint: mergeHints(cacheHint, front?.cacheHint, ...parents.hints)
+        cacheHint: mergeHints(cacheHint, front?.cacheHint, context.hint(), ...parents.hints)
     };
 }
 
@@ -251,7 +270,8 @@ export async function loadArticles(
     emdash: Emdash | undefined,
     { page = 1, category, limit = pageSize }: { page?: number; category?: string; limit?: number } = {}
 ) {
-    const [list, terms] = await Promise.all([
+    const [context, list, terms] = await Promise.all([
+        mediaContext(emdash),
         getEmDashCollection("posts", {
             locale,
             status: "published",
@@ -265,8 +285,9 @@ export async function loadArticles(
     if (list.error) throw list.error;
     const current = category ? terms.data.find(term => term.slug === category) : undefined;
     if ((category && !current) || (page > 1 && !list.entries.length)) return null;
+    const articles = list.entries.map(entry => toCard(rowOf(entry), locale, context));
     return {
-        articles: list.entries.map(entry => toCard(rowOf(entry), locale, mediaContext(emdash))),
+        articles,
         // 没有文章的分类不出现在筛选里
         categories: terms.data
             .filter(term => term.count || term === current)
@@ -274,22 +295,52 @@ export async function loadArticles(
         current: current && { slug: current.slug, label: current.label, href: categoryPath(locale, current.slug) },
         page,
         hasMore: list.hasMore ?? false,
-        cacheHint: mergeHints(list.cacheHint, terms.cacheHint)
+        cacheHint: mergeHints(list.cacheHint, terms.cacheHint, context.hint())
     };
 }
 
+// 正文里的图片，存的是文件自己的地址；认不出的（外部图片）原样留着，由 EmDash 显示
+interface BodyImage {
+    asset?: { url?: string; alt?: string; width?: number; height?: number };
+    alt?: string;
+    width?: number;
+    height?: number;
+}
+
+function bodyPicture(node: BodyImage, context: Context): Picture | undefined {
+    const { asset } = node;
+    const key = asset?.url?.match(/^\/_emdash\/api\/media\/file\/([^/?]+)$/)?.[1];
+    const width = node.width ?? asset?.width;
+    const height = node.height ?? asset?.height;
+    if (!key || !width || !height) return;
+    return toPicture({ meta: { storageKey: key }, width, height, alt: node.alt ?? asset?.alt }, context) ?? undefined;
+}
+
+const withPictures = (content: PortableTextBlock[] | undefined, context: Context) =>
+    content?.map(block => {
+        const node = block as BodyImage & { images?: BodyImage[] };
+        if (block._type === "image") return { ...block, picture: bodyPicture(node, context) };
+        if (block._type !== "gallery") return block;
+        return { ...block, images: node.images?.map(item => ({ ...item, picture: bodyPicture(item, context) })) };
+    });
+
 export async function loadArticle(locale: Locale, slug: string, emdash: Emdash | undefined) {
-    const { entry, cacheHint } = await getEmDashEntry("posts", slug, { locale });
+    const [context, { entry, cacheHint }] = await Promise.all([
+        mediaContext(emdash),
+        getEmDashEntry("posts", slug, { locale })
+    ]);
     const row = entry && rowOf(entry);
     if (row?.locale !== locale) return null;
+    const article = toCard(row, locale, context);
+    const content = withPictures(row.content as PortableTextBlock[] | undefined, context);
     return {
         head: head(row, withSiteName(locale, asText(row.title)), row.excerpt),
-        article: toCard(row, locale, mediaContext(emdash)),
+        article,
         tags: ((row.terms as Record<string, { label: string }[]> | undefined)?.tag ?? []).map(({ label }) => label),
-        content: row.content as PortableTextBlock[] | undefined,
+        content,
         updatedAt: row.updatedAt ? new Date(row.updatedAt as string | Date) : null,
         paths: await translatedPaths("posts", asText(row.id), articlePath),
-        cacheHint
+        cacheHint: mergeHints(cacheHint, context.hint())
     };
 }
 
@@ -310,7 +361,7 @@ export interface Listed {
 
 /** 全部已发布的页面与文章，每种语言各一条，按地址排：首页最前，下级页面跟在上级后面 */
 export async function loadAll(emdash: Emdash | undefined): Promise<Listed[]> {
-    const context = mediaContext(emdash);
+    const context = await mediaContext(emdash);
     const sources = [
         { collection: "pages", toPath: pagePath, description: "description" },
         { collection: "posts", toPath: articlePath, description: "excerpt" }

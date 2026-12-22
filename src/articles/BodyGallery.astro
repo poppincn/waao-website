@@ -1,0 +1,32 @@
+---
+// 正文里的一组图片
+import { Gallery } from "emdash/ui";
+import type { ComponentProps } from "astro/types";
+import type { Picture } from "../cms/fields";
+import { photo } from "../lib/picture";
+import styles from "./Articles.module.css";
+
+type Node = ComponentProps<typeof Gallery>["node"];
+type Image = Node["images"][number] & { picture?: Picture };
+const { node } = Astro.props as { node: Node };
+const images: Image[] = node.images ?? [];
+const columns = node.columns ?? 3;
+---
+
+{images.every(image => image.picture) ? (
+    <div class={styles.gallery} style={`--columns: ${columns}`}>
+        {images.map(({ picture, caption }) => (
+            <figure>
+                <img
+                    {...photo(picture!, `(width < 820px) 45vw, ${Math.round(720 / columns)}px`)}
+                    alt={picture!.alt}
+                    loading="lazy"
+                    decoding="async"
+                />
+                {caption && <figcaption>{caption}</figcaption>}
+            </figure>
+        ))}
+    </div>
+) : (
+    <Gallery node={node} />
+)}
