@@ -14,7 +14,13 @@ export default defineConfig({
     i18n: { defaultLocale, locales: [...locales] },
     // 页面渲染一次后放在内存里，后台改了内容再失效；访客看到的速度接近静态文件。
     // 只认网站用到的参数：在地址后面随便加参数，不会每种都渲染、都存一份（一份二百多 KB）
-    cache: { provider: memoryCache({ max: 200, query: { include: ["page", "_preview", "_edit"] } }) },
+    cache: {
+        provider: {
+            ...memoryCache({ max: 200, query: { include: ["page", "_preview", "_edit"] } }),
+            // 在它外面数爬虫，见文件里的说明
+            entrypoint: new URL("./src/cms/visits/page-cache.ts", import.meta.url)
+        }
+    },
     // 后台的登录会话放在运行目录的 .data 里，线上挂成数据卷；七天没用就要重新登录
     session: { driver: sessionDrivers.fsLite({ base: ".data/sessions" }), ttl: 7 * 24 * 60 * 60 },
     build: { assets: "assets" },
@@ -32,16 +38,17 @@ export default defineConfig({
                 {
                     id: "review",
                     version: "1.0.0",
-                    displayName: "审核、操作记录、代理、搜索与 AI",
+                    displayName: "审核、操作记录、代理、搜索与 AI、访问统计",
                     description:
-                        "审核同事和代理提交的改动，记录谁做了什么，管理接入的代理，检查搜索引擎和 AI 读到的内容",
+                        "审核同事和代理提交的改动，记录谁做了什么，管理接入的代理，检查搜索引擎和 AI 读到的内容，统计访问量",
                     entrypoint: fileURLToPath(new URL("./src/cms/review/plugin.ts", import.meta.url)),
                     adminEntry: fileURLToPath(new URL("./src/cms/review/admin/index.tsx", import.meta.url)),
                     adminPages: [
                         { path: "/submissions", label: "审核", icon: "list-checks" },
                         { path: "/activity", label: "操作记录", icon: "clock-counter-clockwise" },
                         { path: "/agents", label: "代理", icon: "robot" },
-                        { path: "/search", label: "搜索与 AI", icon: "globe" }
+                        { path: "/search", label: "搜索与 AI", icon: "globe" },
+                        { path: "/visits", label: "访问统计", icon: "chart-bar" }
                     ],
                     adminWidgets: [{ id: "waiting", title: "审核", size: "third" }]
                 }

@@ -97,5 +97,17 @@ const fallback = paths[defaultLocale] ?? alternates[0]?.path;
         <div id="root">
             <slot />
         </div>
+        {/* 访问统计，见 src/cms/visits。不写 Cookie，不认人。刷新和后退不算新来的一次 */}
+        <script>
+            const { referrer } = document;
+            const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+            const visit = {
+                path: decodeURI(location.pathname),
+                arrived: navigation?.type === "navigate" && (!referrer || new URL(referrer).origin !== location.origin),
+                referrer,
+                campaign: new URLSearchParams(location.search).get("utm_source")
+            };
+            navigator.sendBeacon("/api/view", new Blob([JSON.stringify(visit)], { type: "application/json" }));
+        </script>
     </body>
 </html>

@@ -1,4 +1,4 @@
-// 后台里官网自己加的几个页面：审核、操作记录、代理、搜索与 AI。同事在编辑页里提交、代理用 MCP 工具提交，在「审核」里处理。
+// 后台里官网自己加的几个页面：审核、操作记录、代理、搜索与 AI、访问统计。同事在编辑页里提交、代理用 MCP 工具提交，在「审核」里处理。
 // 「能不能发布」在 src/cms/agents/gate.ts 里先拦一次，这里的发布前检查是第二道：不管从哪条路走到发布都会经过
 import { definePlugin, PluginRouteError } from "emdash";
 import type { RouteContext } from "emdash";
@@ -10,6 +10,7 @@ import { levels } from "../agents/policy";
 import { production } from "../../lib/site-env";
 import { audit } from "../discover/audit";
 import { agents, blockCrawlers, blockedCrawlers, type Agent } from "../discover/crawlers";
+import { loadVisits, ranges } from "../visits/visits";
 import {
     noteChanges,
     noteTitle,
@@ -73,6 +74,10 @@ const activityInput = z.object({
     before: z.string().regex(/^\d+$/).optional().describe("往前翻页：上一页最后一条的 id")
 });
 
+const visitsInput = z.object({
+    days: z.literal(ranges).default(30).describe("最近多少天，含今天")
+});
+
 const entryInput = z.object({ collection: z.enum(["pages", "posts"]), id: z.string() });
 
 const crawlersInput = z.object({
@@ -109,7 +114,8 @@ export function createPlugin() {
                 { path: "/submissions", label: "审核", icon: "list-checks" },
                 { path: "/activity", label: "操作记录", icon: "clock-counter-clockwise" },
                 { path: "/agents", label: "代理", icon: "robot" },
-                { path: "/search", label: "搜索与 AI", icon: "globe" }
+                { path: "/search", label: "搜索与 AI", icon: "globe" },
+                { path: "/visits", label: "访问统计", icon: "chart-bar" }
             ],
             widgets: [{ id: "waiting", title: "审核", size: "third" }]
         },
@@ -279,6 +285,11 @@ export function createPlugin() {
                     return { canEdit: canPublish, indexable: production, blocked, ...checks };
                 }
             },
+            visits: {
+                permission: "content:read_drafts",
+                input: visitsInput,
+                handler: (ctx: RouteContext<z.output<typeof visitsInput>>) => loadVisits(ctx.input.days)
+            },
             crawlers: {
                 permission: "content:publish_any",
                 input: crawlersInput,
@@ -399,6 +410,12 @@ export function createPlugin() {
                         "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、打不开的站内链接（links-broken）、指向旧地址的链接（links-moved）、和别的页面重复的标题或描述、简体中文改过之后没跟上的译文（outdated）、缺少的语言。clean 是没有问题的篇数，blocked 是现在被拦下的 AI 爬虫。",
                     route: "search",
                     input: z.object({})
+                },
+                visits: {
+                    description:
+                        "查看访问统计：每天的浏览量和来访次数、哪些页面看得最多、从哪里来、哪些搜索引擎和 AI 的爬虫读过网站。totals.fromAi 是从 ChatGPT、豆包等 AI 应用点过来的次数，before 是往前同样长的一段（还没有数据时为空）。只有次数，没有访客的个人信息。",
+                    route: "visits",
+                    input: visitsInput
                 },
                 set_crawlers: {
                     description:

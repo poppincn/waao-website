@@ -214,7 +214,41 @@ const zh = {
         "robots.txt": "爬虫规则，由上面的开关生成",
         "llms.txt": "给 AI 的网站目录。Google 说明它的 AI 搜索不看这个文件，留给会读它的工具",
         "rss.xml": "文章订阅，发布新文章后订阅的人和聚合网站能收到"
-    }
+    },
+    visits: "访问统计",
+    visitsHint: "网站有多少人看、从哪里来，以及哪些搜索引擎和 AI 读过内容。只累计次数，不记录访客的个人信息。",
+    range: "时间范围",
+    lastDays: (days: number) => `最近 ${days} 天`,
+    totals: { views: "浏览量", visits: "来访次数", fromAi: "从 AI 应用来的", robots: "爬虫读取次数" },
+    compared: (days: number, before: number, now: number) => {
+        if (!before) return `前 ${days} 天没有`;
+        if (now === before) return `和前 ${days} 天一样`;
+        return `比前 ${days} 天${now > before ? "多" : "少"} ${formatPercent(Math.abs(now - before) / before)}`;
+    },
+    daily: "每天的浏览量",
+    dailyLabel: (days: number) => `最近 ${days} 天每天的浏览量，按左右方向键逐天查看`,
+    viewsOf: (count: number) => `浏览 ${formatNumber(count)}`,
+    visitsOf: (count: number) => `来访 ${formatNumber(count)}`,
+    asTable: "用表格查看",
+    day: "日期",
+    topPages: "看得最多的页面",
+    topPagesHint: "四种语言分开计算。",
+    articleList: "文章列表",
+    sources: "从哪里来",
+    sourcesHint: "从别的网站或应用点进来算一次来访。",
+    direct: "直接打开",
+    sourceKinds: {
+        ai: "AI",
+        search: "搜索引擎",
+        social: "社交媒体",
+        site: "其他网站",
+        direct: "输入网址、书签，或对方没有说明来源"
+    },
+    robots: "来读过的爬虫",
+    robotsHint: "名称由爬虫自己报，偶尔有人冒充，仅供参考。",
+    pagesRead: (count: number) => `读过 ${count} 页`,
+    noVisits: "这段时间还没有访问记录。",
+    noRobots: "这段时间还没有爬虫来过。"
 };
 
 const en: typeof zh = {
@@ -435,12 +469,57 @@ const en: typeof zh = {
         "llms.txt":
             "A site guide for AI. Google says its AI search does not use this file. It is here for tools that do",
         "rss.xml": "The article feed. Subscribers and aggregators pick up new articles from it"
-    }
+    },
+    visits: "Traffic",
+    visitsHint:
+        "How many people view the site, where they come from, and which search engines and AI have read it. Only counts are kept, nothing personal.",
+    range: "Time range",
+    lastDays: days => `Last ${days} days`,
+    totals: { views: "Page views", visits: "Visits", fromAi: "From AI apps", robots: "Crawler reads" },
+    compared: (days, before, now) => {
+        if (!before) return `None in the previous ${days} days`;
+        if (now === before) return `Same as the previous ${days} days`;
+        return `${formatPercent(Math.abs(now - before) / before)} ${now > before ? "more" : "less"} than the previous ${days} days`;
+    },
+    daily: "Page views per day",
+    dailyLabel: days => `Page views per day for the last ${days} days. Use the arrow keys to move between days`,
+    viewsOf: count => `${formatNumber(count)} view${count === 1 ? "" : "s"}`,
+    visitsOf: count => `${formatNumber(count)} visit${count === 1 ? "" : "s"}`,
+    asTable: "Show as a table",
+    day: "Date",
+    topPages: "Most viewed pages",
+    topPagesHint: "Each language is counted on its own.",
+    articleList: "Article list",
+    sources: "Where visits come from",
+    sourcesHint: "Arriving from another site or app counts as one visit.",
+    direct: "Opened directly",
+    sourceKinds: {
+        ai: "AI",
+        search: "Search engine",
+        social: "Social media",
+        site: "Another site",
+        direct: "Typed, bookmarked, or the source was not shared"
+    },
+    robots: "Crawlers that came by",
+    robotsHint: "Crawlers state their own names, so treat this as a guide.",
+    pagesRead: count => `${count} page${count === 1 ? "" : "s"} read`,
+    noVisits: "No visits in this period yet.",
+    noRobots: "No crawlers in this period yet."
 };
 
 // 后台把当前语言写在 <html lang> 上，换语言会重新加载页面
 export const locale = document.documentElement.lang || "zh-CN";
-export const t = locale.startsWith("zh") ? zh : en;
+export const chinese = locale.startsWith("zh");
+export const t = chinese ? zh : en;
+
+const number = new Intl.NumberFormat(locale);
+const percent = new Intl.NumberFormat(locale, { style: "percent" });
+export const formatNumber = (value: number) => number.format(value);
+const formatPercent = (value: number) => percent.format(value);
+
+// 传进来的是不带时间的日期，按 UTC 显示才不会差一天
+const monthDay = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+export const formatDay = (value: string) => monthDay.format(new Date(value));
 
 const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
