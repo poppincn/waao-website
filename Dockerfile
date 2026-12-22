@@ -14,6 +14,7 @@ ENV CI=true ASTRO_TELEMETRY_DISABLED=1 \
     pnpm_config_registry=${NPM_REGISTRY} COREPACK_NPM_REGISTRY=${NPM_REGISTRY} pnpm_config_store_dir=/pnpm/store
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 
 # ---- deps ----
 # 运行时的依赖单独装一份：锁文件没变时这一层直接用缓存，发布只多出几十 MB 的构建产物
