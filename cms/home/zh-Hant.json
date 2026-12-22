@@ -1,0 +1,783 @@
+{
+    "title": "哇奥文化",
+    "description": "广州哇奥文化有限公司以 AI 工具平台、精品短劇創作與全球化發行為核心。",
+    "nav": [
+        {
+            "label": "作品",
+            "anchor": "works"
+        },
+        {
+            "label": "平台",
+            "anchor": "platform"
+        },
+        {
+            "label": "世界觀",
+            "anchor": "world"
+        },
+        {
+            "label": "團隊",
+            "anchor": "team"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "hero",
+            "data": {
+                "kicker": "WAAO CULTURE · AI × FILMMAKING",
+                "pillars": ["AI 工具平台", "精品短劇創作", "全球化發行"],
+                "description": "以成熟的影視經驗與 AIGC 技術，串連精品短劇創作、AI 工具平台與全球化發行。",
+                "films": [
+                    {
+                        "code": "01 / CHINESE STORIES",
+                        "title": "中式故事",
+                        "loop": "films/chinese-stories-loop.mp4",
+                        "loopPoster": {
+                            "src": "films/chinese-stories-loop.jpg",
+                            "width": 720,
+                            "height": 1280,
+                            "alt": ""
+                        },
+                        "video": "films/chinese-stories.mp4",
+                        "poster": {
+                            "src": "films/chinese-stories.jpg",
+                            "width": 1080,
+                            "height": 1920,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "code": "02 / WASTELAND",
+                        "title": "末日廢土",
+                        "loop": "films/wasteland-loop.mp4",
+                        "loopPoster": {
+                            "src": "films/wasteland-loop.jpg",
+                            "width": 720,
+                            "height": 1280,
+                            "alt": ""
+                        },
+                        "video": "films/wasteland.mp4",
+                        "poster": {
+                            "src": "films/wasteland.jpg",
+                            "width": 1080,
+                            "height": 1920,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "code": "03 / FANTASY",
+                        "title": "奇幻世界",
+                        "loop": "films/fantasy-loop.mp4",
+                        "loopPoster": {
+                            "src": "films/fantasy-loop.jpg",
+                            "width": 720,
+                            "height": 1280,
+                            "alt": ""
+                        },
+                        "video": "films/fantasy.mp4",
+                        "poster": {
+                            "src": "films/fantasy.jpg",
+                            "width": 1080,
+                            "height": 1920,
+                            "alt": ""
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "platform",
+            "data": {
+                "code": "PLATFORM",
+                "label": "Waao Studio",
+                "title": "以成熟的影視工業化與 AIGC 技術，搶占全球微短劇增量市場。",
+                "body": "此刻，我們正站在 AI 內容產業爆發的奇點上。哇奥文化以「AI 工具平台 + 精品短劇創作 + 全球化發行」為核心，結合成熟的影視工業化與 AIGC 技術，降低成本、提升效率。",
+                "facts": [
+                    {
+                        "title": "中央戲劇學院 · 廣州美術學院",
+                        "text": "核心成員來自這兩所院校，依託自建 AI 平台，讓技術與創意融合。"
+                    },
+                    {
+                        "title": "初心榜年度 AIGC 引領機構",
+                        "text": "2025 年獲評。"
+                    },
+                    {
+                        "title": "登上各大平台熱搜榜首",
+                        "text": "作品獲國家廣播電視總局、央視等官方肯定。"
+                    },
+                    {
+                        "title": "頭部企業合作夥伴",
+                        "text": "與字節跳動、騰訊、華為等頭部企業合作，參與全球影視專案開發。"
+                    }
+                ],
+                "pillars": ["AI 工具平台", "精品短劇創作", "全球化發行"],
+                "screens": [
+                    {
+                        "image": {
+                            "src": "platform/studio-1.webp",
+                            "width": 1344,
+                            "height": 831,
+                            "alt": ""
+                        },
+                        "caption": "Waao Studio：從劇本、分鏡到成片的節點式工作流程"
+                    },
+                    {
+                        "image": {
+                            "src": "platform/studio-2.webp",
+                            "width": 1528,
+                            "height": 902,
+                            "alt": ""
+                        },
+                        "caption": "Waao Studio：以參考圖與提示詞生成分鏡影片"
+                    }
+                ]
+            }
+        },
+        {
+            "type": "impact",
+            "data": {
+                "code": "IMPACT",
+                "label": "爆款案例",
+                "title": "在串流中印證的內容實力",
+                "lead": "以海外短劇平台上的真實表現，驗證內容的市場競爭力。",
+                "cases": [
+                    {
+                        "label": "收藏",
+                        "prefix": "",
+                        "value": "633.4",
+                        "unit": "萬",
+                        "note": "",
+                        "stats": [
+                            {
+                                "label": "按讚",
+                                "value": "6.59 萬"
+                            }
+                        ],
+                        "pictures": [
+                            {
+                                "src": "cases/01-tenth-loop.webp",
+                                "width": 1740,
+                                "height": 678,
+                                "alt": "《The Tenth Loop》在海外短劇平台的作品頁"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "type": "journey",
+            "data": {
+                "code": "JOURNEY",
+                "label": "業務路徑",
+                "title": "從團隊起步，通過內容、通路與商業化三重驗證",
+                "steps": [
+                    {
+                        "code": "PRODUCTION",
+                        "title": "AI 影片內容製作",
+                        "text": "成熟的全流程創作團隊",
+                        "pictures": [
+                            {
+                                "src": "journey/office.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": "哇奥文化辦公室與內容製作團隊"
+                            },
+                            {
+                                "src": "journey/office-sign.webp",
+                                "width": 1200,
+                                "height": 900,
+                                "alt": "哇奥文化辦公室入口"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "VALIDATION",
+                        "title": "內容驗證",
+                        "text": "IP 帳號快速啟動",
+                        "pictures": [
+                            {
+                                "src": "journey/content.webp",
+                                "width": 475,
+                                "height": 205,
+                                "alt": "寵物 IP 短影片作品及互動資料"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "DISTRIBUTION",
+                        "title": "通路拓展",
+                        "text": "與 NetShort、TikTok、Dreamwave、騰訊 WeTV、華強方特、掌閱科技等建立合作",
+                        "pictures": [
+                            {
+                                "src": "journey/distribution.webp",
+                                "width": 1200,
+                                "height": 750,
+                                "alt": "Stardust 短劇發行平台展示"
+                            }
+                        ]
+                    },
+                    {
+                        "code": "GROWTH",
+                        "title": "商業化擴展",
+                        "text": "IP 長週期經營",
+                        "pictures": [
+                            {
+                                "src": "journey/accounts.webp",
+                                "width": 660,
+                                "height": 435,
+                                "alt": "多個持續經營的 IP 帳號及平台資料"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "type": "world",
+            "data": {
+                "code": "CREATIVE",
+                "label": "短劇案例展示",
+                "project": "Rosa & Tigris",
+                "title": "誰握有權力，誰被注視，誰在書寫。",
+                "body": "《Rosa & Tigris》的視覺設計不該只是復古浪漫，而應圍繞權力、注視與書寫展開。Caroline 身為現代編劇，被迫走進自己筆下性別反轉的世界，她的視覺成長線，從「現代旁觀者」轉為「古典世界中的改寫者」。Arthur 的設計則體現被制度剝奪的男性尊嚴，與 Caroline 的現代女性意識形成互補與衝突。",
+                "portal": {
+                    "src": "rosa/portal.webp",
+                    "width": 1672,
+                    "height": 941,
+                    "alt": "穿書通道：現代編劇走進自己寫下的世界"
+                },
+                "buildCode": "ROSA & TIGRIS · 世界建構",
+                "buildTitle": "浪漫、諷刺與輕奇幻張力並存",
+                "kingdom": {
+                    "src": "rosa/kingdom.webp",
+                    "width": 1672,
+                    "height": 941,
+                    "alt": "Rosa 王城與 Tigris 舊宅的世界觀視覺圖"
+                },
+                "places": [
+                    {
+                        "name": "Rosa 王城和皇宮",
+                        "meaning": "宏觀制度"
+                    },
+                    {
+                        "name": "Tigris 舊宅",
+                        "meaning": "失敗的歷史"
+                    },
+                    {
+                        "name": "Opera House",
+                        "meaning": "日常化的權力消費"
+                    },
+                    {
+                        "name": "穿書通道",
+                        "meaning": "敘事層面的失控"
+                    }
+                ],
+                "buildBody": "角色與場景共同構成一個既浪漫、又諷刺、又帶有輕奇幻張力的視覺世界。",
+                "charactersCode": "CHARACTERS",
+                "charactersLabel": "人物設定",
+                "characters": [
+                    {
+                        "name": "Caroline Green / Caroline Rosa",
+                        "role": "現代編劇的靈魂 + 惡名昭彰的貴族公主之身",
+                        "paragraphs": [
+                            "進入劇本前的 Caroline Green 是現代都會編劇：白襯衫、黑色半身裙、隨意披散的金棕色頭髮，妝容乾淨卻略顯疲憊，身邊總少不了劇本紙頁、便利貼、咖啡杯與筆記型電腦。",
+                            "成為 Princess Caroline Rosa 後，她的外形更顯貴族氣息。服飾從過度華麗逐漸轉向更實用、更具行動感，象徵她從逃命者成長為真正能改變世界的人。"
+                        ],
+                        "image": {
+                            "src": "rosa/caroline.webp",
+                            "width": 1672,
+                            "height": 941,
+                            "alt": "Caroline Green 與 Caroline Rosa 人物造型"
+                        }
+                    },
+                    {
+                        "name": "Arthur Tigris",
+                        "role": "戰敗家族繼承人 / 冷峻貴族 / 被命運壓抑的男主角",
+                        "paragraphs": [
+                            "Arthur 是 House Tigris 唯一的繼承人，整體造型有別於 Rosa 陣營明亮的權力感。深黑、炭灰、舊金與暗棕構成他的服裝體系，皮革、鎖子甲、磨損的金屬與厚重斗篷，保留著昔日榮耀的殘影。",
+                            "他的視覺關鍵詞是「被剝奪的貴族尊嚴」。服裝不該過度華麗，而應帶有舊榮耀被磨損的質感，讓觀眾一眼看出他在 House Tigris 失敗後所背負的屈辱與復仇壓力。"
+                        ],
+                        "image": {
+                            "src": "rosa/arthur.webp",
+                            "width": 1672,
+                            "height": 941,
+                            "alt": "Arthur Tigris 人物造型"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "global",
+            "data": {
+                "code": "GLOBAL",
+                "label": "海外案例",
+                "title": "讓好故事，走向世界。",
+                "lead": "不同的世界，同樣動人的故事。",
+                "posters": [
+                    {
+                        "title": "My Roommate Is a Time Traveler",
+                        "image": {
+                            "src": "posters/01.webp",
+                            "width": 581,
+                            "height": 1034,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "The Frozen Conqueror: Relics of War",
+                        "image": {
+                            "src": "posters/02.webp",
+                            "width": 1005,
+                            "height": 1800,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "The Wife He Destroyed",
+                        "image": {
+                            "src": "posters/03.webp",
+                            "width": 648,
+                            "height": 1153,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "Moonbound: The Rejected Alpha's Mate",
+                        "image": {
+                            "src": "posters/04.webp",
+                            "width": 720,
+                            "height": 960,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "Her Bodyguard, His Secret",
+                        "image": {
+                            "src": "posters/05.webp",
+                            "width": 553,
+                            "height": 983,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "Bride for Rent, Queen for Real",
+                        "image": {
+                            "src": "posters/06.webp",
+                            "width": 581,
+                            "height": 1034,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "The Conqueror's New World",
+                        "image": {
+                            "src": "posters/07.webp",
+                            "width": 1080,
+                            "height": 1440,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "She's the One They Begged For",
+                        "image": {
+                            "src": "posters/08.webp",
+                            "width": 720,
+                            "height": 960,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "Ashes of the Crown",
+                        "image": {
+                            "src": "posters/09.webp",
+                            "width": 720,
+                            "height": 960,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "Burn for You",
+                        "image": {
+                            "src": "posters/10.webp",
+                            "width": 1350,
+                            "height": 1800,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "Her Face, His Obsession",
+                        "image": {
+                            "src": "posters/11.webp",
+                            "width": 633,
+                            "height": 1125,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "The Crown's Debt: Reckoning",
+                        "image": {
+                            "src": "posters/12.webp",
+                            "width": 1005,
+                            "height": 1800,
+                            "alt": ""
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "mcn",
+            "data": {
+                "code": "MCN",
+                "label": "品牌 AI 經營",
+                "title": "品牌 AI MCN，把創作能力變成持續經營的服務",
+                "accounts": [
+                    {
+                        "title": "AI 造夢研究所：帳號首頁與 AI 內容作品",
+                        "image": {
+                            "src": "mcn/01.webp",
+                            "width": 474,
+                            "height": 790,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "吉食記：帳號首頁與寵物 IP 內容作品",
+                        "image": {
+                            "src": "mcn/02.webp",
+                            "width": 471,
+                            "height": 796,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "萬萬營業中：帳號首頁與 AI 角色內容作品",
+                        "image": {
+                            "src": "mcn/03.webp",
+                            "width": 474,
+                            "height": 675,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "title": "AI 原創內容帳號：首頁與 IP 作品展示",
+                        "image": {
+                            "src": "mcn/04.webp",
+                            "width": 460,
+                            "height": 779,
+                            "alt": ""
+                        }
+                    }
+                ],
+                "servicesTitle": "服務內容",
+                "services": [
+                    {
+                        "items": ["帳號定位", "選題", "製作", "經營", "資料複盤"]
+                    },
+                    {
+                        "items": ["IP 設定", "矩陣帳號", "內容專欄", "商業轉化"]
+                    }
+                ],
+                "goalLabel": "合作目標",
+                "goalBefore": "從單次內容交付，升級為",
+                "goalHighlight": "可回購、可量化、可持續經營",
+                "goalAfter": "的內容服務"
+            }
+        },
+        {
+            "type": "culture",
+            "data": {
+                "code": "CULTURE",
+                "label": "公司與團隊",
+                "title": "一支長期協作的創作與技術團隊",
+                "overviewLabel": "製作團隊 / 公司概況",
+                "overviewTitle": "從企劃、劇本、製作到發行的全流程執行能力。",
+                "paragraphs": [
+                    "广州哇奥文化有限公司是一家專注於短劇內容製作與數位內容經營的文化科技企業，具備從內容企劃、劇本開發、拍攝製作到後期包裝及多平台發行的全流程執行能力。",
+                    "公司圍繞短劇及數位內容場景，提供穩定的內容生產與經營支援服務，能依平台需求快速完成內容開發與交付，並結合資料回饋持續優化內容表現。",
+                    "團隊具備短劇製作與海外內容發行經驗，參與的專案均有市場驗證基礎，並擁有多平台內容協作與經營能力。未來將持續提升短劇內容的工業化生產能力與交付效率，服務平台內容生態建設與內容供給需求。"
+                ],
+                "valuesLabel": "企業文化",
+                "values": ["本分", "熱情", "創造"],
+                "moments": [
+                    {
+                        "title": "分享 / 背景深研",
+                        "note": "",
+                        "pictures": [
+                            {
+                                "src": "culture/sharing-1.webp",
+                                "width": 1500,
+                                "height": 1125,
+                                "alt": ""
+                            },
+                            {
+                                "src": "culture/sharing-2.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            }
+                        ]
+                    },
+                    {
+                        "title": "專案復盤 / 內部共創",
+                        "note": "",
+                        "pictures": [
+                            {
+                                "src": "culture/creation-1.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            },
+                            {
+                                "src": "culture/creation-2.webp",
+                                "width": 1600,
+                                "height": 738,
+                                "alt": ""
+                            }
+                        ]
+                    },
+                    {
+                        "title": "企業合作交流",
+                        "note": "",
+                        "pictures": [
+                            {
+                                "src": "culture/cooperation-1.webp",
+                                "width": 1280,
+                                "height": 960,
+                                "alt": ""
+                            },
+                            {
+                                "src": "culture/cooperation-2.webp",
+                                "width": 1280,
+                                "height": 960,
+                                "alt": ""
+                            }
+                        ]
+                    },
+                    {
+                        "title": "創新創業大賽 / 初賽第 6 名",
+                        "note": "第十五屆中國創新創業大賽（廣東 · 廣州賽區）暨 2026 年廣州科技創新大賽行業賽：初賽第 6 名，進入決賽",
+                        "pictures": [
+                            {
+                                "src": "culture/contest-prelim.webp",
+                                "width": 1444,
+                                "height": 815,
+                                "alt": ""
+                            },
+                            {
+                                "src": "culture/contest-1.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            },
+                            {
+                                "src": "culture/contest-2.webp",
+                                "width": 1600,
+                                "height": 737,
+                                "alt": ""
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "type": "education",
+            "data": {
+                "code": "EDUCATION",
+                "label": "校企共創",
+                "title": "人才與技術的共建",
+                "lead": "創辦人團隊長期與高校保持深度合作，將業界經驗與前沿技術帶回校園，打造「產、學、研、創」一體化的協作生態。",
+                "schools": [
+                    {
+                        "name": "廣州商學院",
+                        "image": {
+                            "src": "schools/gcc.webp",
+                            "width": 640,
+                            "height": 640,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "name": "華南農業大學珠江學院",
+                        "image": {
+                            "src": "schools/scauzj.webp",
+                            "width": 320,
+                            "height": 320,
+                            "alt": ""
+                        }
+                    },
+                    {
+                        "name": "廣州美術學院",
+                        "image": {
+                            "src": "schools/gafa-visual.webp",
+                            "width": 800,
+                            "height": 800,
+                            "alt": ""
+                        }
+                    }
+                ],
+                "activities": [
+                    {
+                        "title": "廣州商學院 / 創辦人公開課",
+                        "note": "",
+                        "pictures": [
+                            {
+                                "src": "education/gcc-lecture.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            }
+                        ]
+                    },
+                    {
+                        "title": "華南農業大學珠江學院 / 創辦人公開課",
+                        "note": "",
+                        "pictures": [
+                            {
+                                "src": "education/scauzj-lecture.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            }
+                        ]
+                    },
+                    {
+                        "title": "AIGC 學院培訓",
+                        "note": "",
+                        "pictures": [
+                            {
+                                "src": "education/training-1.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            },
+                            {
+                                "src": "education/training-2.webp",
+                                "width": 1600,
+                                "height": 1200,
+                                "alt": ""
+                            }
+                        ]
+                    }
+                ],
+                "benefits": [
+                    {
+                        "title": "技術反哺教育",
+                        "text": "AI 影視工作坊與實訓基地、業界級專案課題融入課程體系、技術沙龍與導師制同步產業動態。"
+                    },
+                    {
+                        "title": "人才優先管道",
+                        "text": "在高校中及早發掘並延攬具創作潛力的新生力量，建立「在校實訓 - 專案參與 - 正式錄用」的培養鏈路。"
+                    },
+                    {
+                        "title": "生態共建優勢",
+                        "text": "形成靈活的創作者網路、跨學科創新專案組與持續迭代的業界優質專案庫，支撐長期梯隊建設。"
+                    }
+                ],
+                "partnersCode": "PARTNERS",
+                "partnersLabel": "合作夥伴與平台",
+                "partnersTitle": "串連內容生態中的平台、品牌與技術夥伴。",
+                "partners": [
+                    {
+                        "name": "寵胖胖",
+                        "image": {
+                            "src": "partners/chongpangpang.webp",
+                            "width": 520,
+                            "height": 171,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    },
+                    {
+                        "name": "貪玩遊戲",
+                        "image": {
+                            "src": "partners/tanwan.webp",
+                            "width": 262,
+                            "height": 137,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    },
+                    {
+                        "name": "方特",
+                        "image": {
+                            "src": "partners/fantawild.webp",
+                            "width": 520,
+                            "height": 178,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    },
+                    {
+                        "name": "掌閱科技",
+                        "image": {
+                            "src": "partners/zhangyue.webp",
+                            "width": 520,
+                            "height": 153,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    },
+                    {
+                        "name": "愛奇藝",
+                        "image": {
+                            "src": "partners/iqiyi.webp",
+                            "width": 220,
+                            "height": 220,
+                            "alt": ""
+                        },
+                        "scale": 0.92
+                    },
+                    {
+                        "name": "TikTok",
+                        "image": {
+                            "src": "partners/tiktok.webp",
+                            "width": 159,
+                            "height": 220,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    },
+                    {
+                        "name": "Stardust TV",
+                        "image": {
+                            "src": "partners/stardust.webp",
+                            "width": 353,
+                            "height": 86,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    },
+                    {
+                        "name": "即夢 AI",
+                        "image": {
+                            "src": "partners/jimeng.webp",
+                            "width": 184,
+                            "height": 220,
+                            "alt": ""
+                        },
+                        "scale": 1
+                    }
+                ]
+            }
+        },
+        {
+            "type": "contact",
+            "data": {
+                "code": "CONTACT",
+                "label": "合作洽談",
+                "title": "讓下一個爆款，從可複製的系統開始。",
+                "services": ["IP 製作承接", "影視 IP AI 化", "AI 短劇共創", "品牌 AI MCN"],
+                "company": "广州哇奥文化有限公司",
+                "person": "张维庆",
+                "role": "CEO",
+                "email": "zhangweiqing@waaostudio.cn",
+                "wecom": "https://work.weixin.qq.com/kfid/kfc060f2149ae0c0447",
+                "wecomCta": "企業微信諮詢",
+                "wecomHint": "用微信掃一掃，直接聯絡我們"
+            }
+        }
+    ]
+}

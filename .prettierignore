@@ -1,5 +1,8 @@
 dist/
 media/
+.astro/
+.cache/
+emdash-env.d.ts
 pnpm-lock.yaml
 playwright-report/
 test-results/

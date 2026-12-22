@@ -2,10 +2,10 @@ import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useInView, type MotionValue } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { DoubleSide, MathUtils, type Group, type Mesh, type Texture } from "three";
-import { posters } from "../content/media";
-import { usePosterTextures } from "./poster-textures";
+import { usePosterTextures, type Poster } from "./poster-textures";
 
 interface RingProps {
+    posters: Poster[];
     progress: MotionValue<number>;
     // 贴图就绪（true）与卸载（false）：外层据此淡入画布
     onReady: (ready: boolean) => void;
@@ -34,15 +34,16 @@ interface Drag {
 // 贴图最高 1024 像素：正对、悬停放大的海报约占画布高度的一半，画布最高 1.5 倍像素，1080p 屏上约 840 物理像素
 const maxTexture = 1024;
 
-// 十二张海报围成一圈：滚动带着转，也可以按住拖动；靠后的海报沉进雾里
+// 全部海报围成一圈：滚动带着转，也可以按住拖动；靠后的海报沉进雾里
 function Ring({
+    posters,
     progress,
     onOpen,
     host,
     onHover,
     consumeDrag,
     textures
-}: Pick<RingProps, "progress" | "onOpen"> & RingInternals & { textures: (Texture | null)[] }) {
+}: Pick<RingProps, "posters" | "progress" | "onOpen"> & RingInternals & { textures: (Texture | null)[] }) {
     const group = useRef<Group>(null);
     const meshes = useRef<(Mesh | null)[]>([]);
     const hovered = useRef<number | null>(null);
@@ -104,7 +105,7 @@ function Ring({
                 const width = (height * poster.image.width) / poster.image.height;
                 return (
                     <mesh
-                        key={poster.title}
+                        key={index}
                         ref={mesh => {
                             meshes.current[index] = mesh;
                         }}
@@ -139,10 +140,10 @@ const pixelRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio;
 const maxDpr = 1.5;
 const antialias = pixelRatio < maxDpr;
 
-export default function PosterRing({ progress, onReady, onOpen, onLost }: RingProps) {
+export default function PosterRing({ posters, progress, onReady, onOpen, onLost }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
-    const textures = usePosterTextures(maxTexture);
+    const textures = usePosterTextures(posters, maxTexture);
     // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
     const disposed = useRef(false);
     const onHover = useCallback((index: number | null) => {
@@ -200,6 +201,7 @@ export default function PosterRing({ progress, onReady, onOpen, onLost }: RingPr
                 >
                     <fog attach="fog" args={[ink, 9, 17]} />
                     <Ring
+                        posters={posters}
                         progress={progress}
                         onOpen={onOpen}
                         textures={textures}

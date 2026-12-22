@@ -11,12 +11,11 @@ import {
     type PanInfo
 } from "motion/react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useBlock } from "../cms/block-context";
 import Wordmark from "../components/Wordmark";
 import { useViewer } from "../components/viewer-context";
 import { brandName } from "../content/brand";
-import { films } from "../content/media";
 import { format, useI18n } from "../i18n";
-import { media } from "../lib/media";
 import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
 import { buzz, enableTilt, tiltX, tiltY, useTap, useTiltState } from "../lib/sense";
@@ -53,6 +52,8 @@ function Bar({ state, progress }: { state: "done" | "now" | "next"; progress: Mo
 // 手机版开场：三部作品的竖屏片花铺满整屏，像短剧 App 一样自动轮播，左右滑切换，点按看完整版，上滑进入正文
 export default function HeroClips() {
     const { t } = useI18n();
+    const block = useBlock("hero");
+    const { films } = block;
     const open = useViewer();
     const reduce = useReducedMotion();
     const setTone = useContext(ToneContext);
@@ -138,13 +139,17 @@ export default function HeroClips() {
         return () => cancelAnimationFrame(frame);
     }, [index, progress]);
 
-    const go = useCallback((next: number) => {
-        setIndex(current => {
-            const target = (next + films.length) % films.length;
-            if (target !== current) buzz(10);
-            return target;
-        });
-    }, []);
+    const count = films.length;
+    const go = useCallback(
+        (next: number) => {
+            setIndex(current => {
+                const target = (next + count) % count;
+                if (target !== current) buzz(10);
+                return target;
+            });
+        },
+        [count]
+    );
 
     const onDragEnd = (_event: unknown, info: PanInfo) => {
         dragging.current = false;
@@ -155,8 +160,7 @@ export default function HeroClips() {
     };
 
     const film = films[index];
-    const copy = t.hero.films[index];
-    const playFull = () => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }]);
+    const playFull = () => open([{ kind: "video", src: film.video, poster: film.poster.src, title: film.title }]);
     const tap = useTap(playFull);
 
     return (
@@ -182,7 +186,7 @@ export default function HeroClips() {
                         {...tap}
                     >
                         {films.map((item, current) => (
-                            <div key={item.slug} className={styles.slide}>
+                            <div key={current} className={styles.slide}>
                                 <motion.video
                                     ref={(element: HTMLVideoElement | null) => {
                                         videos.current[current] = element;
@@ -190,10 +194,10 @@ export default function HeroClips() {
                                     // 只给当前与下一部挂上视频地址，其余只显示封面；滚出首屏后全部卸下，省内存与流量
                                     src={
                                         visible && (current === index || current === (index + 1) % films.length)
-                                            ? media(item.loop)
+                                            ? item.loop || undefined
                                             : undefined
                                     }
-                                    poster={media(item.loopPoster.src)}
+                                    poster={item.loopPoster.src}
                                     {...videoGuard}
                                     {...wechatInline}
                                     muted
@@ -217,9 +221,9 @@ export default function HeroClips() {
                     <span className={styles.shadeBottom} />
 
                     <div className={styles.bars}>
-                        {films.map((item, current) => (
+                        {films.map((_, current) => (
                             <Bar
-                                key={item.slug}
+                                key={current}
                                 progress={progress}
                                 state={current < index ? "done" : current === index ? "now" : "next"}
                             />
@@ -234,7 +238,7 @@ export default function HeroClips() {
                     )}
 
                     <motion.div className={styles.copy} style={{ x: copyX, y: copyY, opacity: copyOpacity }}>
-                        <p className={styles.kicker}>{t.hero.kicker}</p>
+                        <p className={styles.kicker}>{block.kicker}</p>
                         <h1 id={titleId} className={styles.title}>
                             <Wordmark title={`${brandName} WAAO`} animate />
                         </h1>
@@ -242,8 +246,8 @@ export default function HeroClips() {
                             {brandName}
                         </p>
                         <p className={styles.pillars}>
-                            {t.hero.pillars.map((pillar, current) => (
-                                <span key={pillar}>
+                            {block.pillars.map((pillar, current) => (
+                                <span key={index}>
                                     {current > 0 && <i aria-hidden="true">·</i>}
                                     {pillar}
                                 </span>
@@ -253,17 +257,17 @@ export default function HeroClips() {
 
                     <motion.div className={styles.foot} style={{ opacity: copyOpacity }}>
                         <motion.button
-                            key={film.slug}
+                            key={index}
                             type="button"
                             className={styles.clip}
-                            aria-label={format(t.a11y.playFilm, { title: copy.title })}
+                            aria-label={format(t.a11y.playFilm, { title: film.title })}
                             onClick={playFull}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                         >
-                            <span>{copy.code}</span>
-                            <strong>{copy.title}</strong>
+                            <span>{film.code}</span>
+                            <strong>{film.title}</strong>
                             <em>
                                 <b aria-hidden="true">▶</b>
                                 {t.mobile.watchFull}
@@ -283,7 +287,7 @@ export default function HeroClips() {
                 <p className="kicker">
                     <b>00</b>SHOWREEL<span>/ {t.nav.works}</span>
                 </p>
-                <p className={styles.description}>{t.hero.description}</p>
+                <p className={styles.description}>{block.description}</p>
             </div>
         </>
     );

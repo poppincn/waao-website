@@ -1,0 +1,49 @@
+import node from "@astrojs/node";
+import react from "@astrojs/react";
+import { defineConfig, memoryCache, sessionDrivers } from "astro/config";
+import { fileURLToPath } from "node:url";
+import emdash from "emdash/astro";
+import { postgres } from "emdash/db";
+import { poppinAccount } from "./src/auth/provider.ts";
+import { defaultLocale, locales } from "./src/i18n/locales.ts";
+
+export default defineConfig({
+    output: "server",
+    adapter: node({ mode: "standalone" }),
+    server: { host: "127.0.0.1", port: 5180 },
+    i18n: { defaultLocale, locales: [...locales] },
+    // 页面渲染一次后放在内存里，后台改了内容再失效；访客看到的速度接近静态文件
+    cache: { provider: memoryCache() },
+    // 后台的登录会话放在运行目录的 .data 里，线上挂成数据卷；七天没用就要重新登录
+    session: { driver: sessionDrivers.fsLite({ base: ".data/sessions" }), ttl: 7 * 24 * 60 * 60 },
+    build: { assets: "assets" },
+    integrations: [
+        react(),
+        emdash({
+            // 连接信息不写进构建产物：pg 在运行时读 PGHOST、PGUSER、PGPASSWORD 等环境变量
+            database: postgres({ pool: { min: 0, max: 10 } }),
+            storage: { entrypoint: fileURLToPath(new URL("./src/cms/storage.ts", import.meta.url)), config: {} },
+            // 首屏短片的完整版有几十 MB
+            maxUploadSize: 300 * 1024 * 1024,
+            // 代理接口先关着：等「代理只能起草、由人审核」的把关做好再打开，不能先给出直接发布的能力
+            mcp: false,
+            authProviders: [poppinAccount],
+            // 表结构由发布时的 scripts/cms.ts 升级，网站进程只检查、不改表
+            migrations: { runtime: "check" },
+            admin: {
+                siteName: "哇奥文化官网",
+                logo: "/favicon.svg",
+                favicon: "/favicon.svg",
+                footerLabel: false,
+                // 官网没用到的功能不占位置
+                hiddenNavItems: ["comments", "widgets", "sections", "bylines", "import"]
+            },
+            // 后台用系统字体：默认会在构建时去 Google 下载字体，国内服务器连不上
+            fonts: false
+        })
+    ],
+    vite: {
+        // 主包是 react-dom + motion；3D 海报环（three.js，约 920 KB）按需加载，不在首屏
+        build: { chunkSizeWarningLimit: 1000 }
+    }
+});

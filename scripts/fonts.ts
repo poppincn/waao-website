@@ -2,13 +2,14 @@
 //
 // 字体源文件来自 google/fonts 仓库的固定提交（全部为 SIL Open Font License 1.1），下载到 .cache/fonts 并校验 sha256。
 // 中文标题字体按每种语言实际用到的字裁剪，生成结果与字表一起提交进仓库；
-// 文案改动后若出现新字，src/fonts.test.ts 会失败并提示重新运行本脚本。
+// 文案改动后若出现新字，scripts/fonts.test.ts 会失败并提示重新运行本脚本。
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import subsetFont from "subset-font";
 import { brandName, icp } from "../src/content/brand.ts";
-import { films, posters } from "../src/content/media.ts";
+import { content, homes } from "../cms/content.ts";
+import type { Locale } from "../src/i18n/locales.ts";
 import en from "../src/i18n/messages/en.ts";
 import ja from "../src/i18n/messages/ja.ts";
 import zhHans from "../src/i18n/messages/zh-Hans.ts";
@@ -100,15 +101,22 @@ function wideChars(texts: string[]): string {
     return [...chars].sort().join("");
 }
 
-const shared = collect([films, posters, brandName, icp.number]);
+// 首页内容（含图片说明）、导航与分类；之后在后台新写的字由完整字体补上，见 src/layouts/Base.astro
+const contentOf = (locale: Locale) =>
+    collect([
+        homes[locale],
+        content.menus.filter(menu => menu.locale === locale),
+        content.taxonomies.filter(taxonomy => taxonomy.locale === locale)
+    ]);
+const shared = collect([brandName, icp.number]);
 // 标题拉丁字体覆盖基本拉丁与常用标点
 const latin =
     Array.from({ length: 0x7e - 0x20 + 1 }, (_, index) => String.fromCodePoint(0x20 + index)).join("") +
     " ©®°±·×÷é’‘“”–—…•→←↗↑↓€¥";
 
-const sc = wideChars([...collect([zhHans, en]), ...shared]);
-const tc = wideChars([...collect(zhHant), ...shared]);
-const jp = wideChars([...collect(ja), ...shared]);
+const sc = wideChars([...collect([zhHans, en]), ...contentOf("zh-Hans"), ...contentOf("en"), ...shared]);
+const tc = wideChars([...collect(zhHant), ...contentOf("zh-Hant"), ...shared]);
+const jp = wideChars([...collect(ja), ...contentOf("ja"), ...shared]);
 
 // 中文各两档：700 用于标题与强调，400 用于正文
 export const plan = {

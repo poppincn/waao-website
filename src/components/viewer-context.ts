@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Picture } from "../content/media";
+import type { Picture } from "../cms/fields";
 
 export type ViewerItem =
     | { kind: "image"; picture: Picture; alt: string; caption?: string }

@@ -1,9 +1,9 @@
 import { motion, useSpring } from "motion/react";
 import { useState, type PointerEvent, type ReactNode } from "react";
-import wecomQr from "virtual:wecom-qr";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import { RevealText } from "../components/Text";
-import { contact } from "../content/brand";
 import { useI18n } from "../i18n";
+import { useSite } from "../lib/site-context";
 import { useFinePointer } from "../lib/hooks";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Contact.module.css";
@@ -32,12 +32,12 @@ function Magnetic({ children }: { children: ReactNode }) {
     );
 }
 
-function CopyEmail() {
+function CopyEmail({ email }: { email: string }) {
     const { t } = useI18n();
     const [copied, setCopied] = useState(false);
     const copy = async () => {
         try {
-            await navigator.clipboard.writeText(contact.email);
+            await navigator.clipboard.writeText(email);
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1800);
         } catch {
@@ -53,21 +53,19 @@ function CopyEmail() {
 
 export default function Contact() {
     const { t } = useI18n();
+    const block = useBlock("contact");
+    const number = useBlockNumber();
+    const { wecomQr } = useSite();
 
     return (
         <Section id="contact" tone="dark" className={styles.contact} labelledBy="contact-title">
-            <Kicker index={10} code={t.contact.code} label={t.contact.label} />
-            <RevealText
-                id="contact-title"
-                className={`display ${styles.title}`}
-                text={t.contact.title}
-                stagger={0.025}
-            />
+            <Kicker index={number} code={block.code} label={block.label} />
+            <RevealText id="contact-title" className={`display ${styles.title}`} text={block.title} stagger={0.025} />
 
             <ul className={styles.services}>
-                {t.contact.services.map((service, index) => (
+                {block.services.map((service, index) => (
                     <motion.li
-                        key={service}
+                        key={index}
                         data-reveal
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -82,36 +80,36 @@ export default function Contact() {
             <div className={styles.card}>
                 <dl className={styles.details}>
                     <div className={styles.company}>
-                        <dd>{t.contact.company}</dd>
+                        <dd>{block.company}</dd>
                     </div>
                     <div>
                         <dt>{t.contact.personLabel}</dt>
                         <dd>
-                            {t.contact.person}
-                            <small>{t.contact.role}</small>
+                            {block.person}
+                            <small>{block.role}</small>
                         </dd>
                     </div>
                     <div>
                         <dt>{t.contact.emailLabel}</dt>
                         <dd className={styles.email}>
-                            <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                            <CopyEmail />
+                            <a href={`mailto:${block.email}`}>{block.email}</a>
+                            <CopyEmail email={block.email} />
                         </dd>
                     </div>
                 </dl>
                 <div className={styles.wecom}>
                     <figure className={styles.qr}>
                         <div role="img" aria-label={t.contact.wecomQr} dangerouslySetInnerHTML={{ __html: wecomQr }} />
-                        <figcaption>{t.contact.wecomHint}</figcaption>
+                        <figcaption>{block.wecomHint}</figcaption>
                     </figure>
                     <Magnetic>
                         <a
                             className={`pill ${styles.cta}`}
-                            href={contact.wecom}
+                            href={block.wecom}
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            {t.contact.wecomCta}
+                            {block.wecomCta}
                             <span aria-hidden="true">↗</span>
                         </a>
                     </Magnetic>

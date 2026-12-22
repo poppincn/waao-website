@@ -1,0 +1,91 @@
+---
+// 所有页面共用的 <head>：标题与描述、收录、规范地址、各语言版本、分享卡片、首屏字体
+import "lenis/dist/lenis.css";
+import "../styles/global.css";
+import jpFull from "@fontsource-variable/noto-sans-jp/index.css?url";
+import scFull from "@fontsource-variable/noto-sans-sc/index.css?url";
+import tcFull from "@fontsource-variable/noto-sans-tc/index.css?url";
+import anton from "../assets/fonts/anton.woff2?url";
+import inter from "../assets/fonts/inter.woff2?url";
+import jp from "../assets/fonts/jp-400.woff2?url";
+import sc from "../assets/fonts/sc-400.woff2?url";
+import tc from "../assets/fonts/tc-400.woff2?url";
+import type { Head } from "../cms/content";
+import { messages } from "../i18n";
+import { defaultLocale, localeInfo, locales, type Locale } from "../i18n/locales";
+import { production, siteUrl } from "../lib/site-env";
+
+interface Props {
+    locale: Locale;
+    head: Head;
+    // 这一页的地址，以及它在各语言里的地址（没有译文的语言不列）
+    path: string;
+    paths: Partial<Record<Locale, string>>;
+    type?: "website" | "article";
+}
+
+const { locale, head, path, paths, type = "website" } = Astro.props;
+const fonts: Record<Locale, string[]> = {
+    "zh-Hans": [anton, inter, sc],
+    "zh-Hant": [anton, inter, tc],
+    en: [anton, inter],
+    ja: [anton, inter, jp]
+};
+// 完整的思源黑体切成一百多份，浏览器只下载页面上用到的那几份；英文页里偶尔出现的汉字用简体
+const fullFont: Record<Locale, string> = { "zh-Hans": scFull, "zh-Hant": tcFull, en: scFull, ja: jpFull };
+const url = `${siteUrl}${path}`;
+const { siteName } = messages[locale].meta;
+// 没有单独配图的页面用 public/og.jpg（首屏截图，1200×630）
+const image = head.image ? new URL(head.image, siteUrl).href : null;
+const alternates = locales.flatMap(item =>
+    paths[item] ? [{ lang: localeInfo[item].htmlLang, path: paths[item] }] : []
+);
+const fallback = paths[defaultLocale] ?? alternates[0]?.path;
+---
+
+<!doctype html>
+<html lang={localeInfo[locale].htmlLang} class="no-js">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#0d0b10" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <script is:inline>
+            document.documentElement.classList.remove("no-js");
+        </script>
+        <title>{head.title}</title>
+        <meta name="description" content={head.description} />
+        {(!production || head.noindex) && <meta name="robots" content="noindex, nofollow" />}
+        <link rel="canonical" href={url} />
+        {fonts[locale].map(font => (
+            <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+        ))}
+        {/* 首屏的字已经在上面的小字体里，完整字体的样式表不必挡住首次显示 */}
+        <link rel="stylesheet" href={fullFont[locale]} media="print" onload="this.media='all'" />
+        {alternates.map(item => (
+            <link rel="alternate" hreflang={item.lang} href={`${siteUrl}${item.path}`} />
+        ))}
+        {fallback && <link rel="alternate" hreflang="x-default" href={`${siteUrl}${fallback}`} />}
+        <meta property="og:type" content={type} />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:title" content={head.title} />
+        <meta property="og:description" content={head.description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:locale" content={localeInfo[locale].ogLocale} />
+        <meta property="og:image" content={image ?? `${siteUrl}/og.jpg`} />
+        {!image && (
+            <>
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+                <meta property="og:image:alt" content={siteName} />
+            </>
+        )}
+        <meta name="twitter:card" content="summary_large_image" />
+        <slot name="head" />
+    </head>
+    <body>
+        <div id="root">
+            <slot />
+        </div>
+    </body>
+</html>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { CanvasTexture, SRGBColorSpace, type Texture } from "three";
-import { posters } from "../content/media";
-import { media } from "../lib/media";
+import type { BlockData } from "../cms/blocks";
+
+export type Poster = BlockData<"global">["posters"][number];
 
 // 三维海报环（电脑版 PosterRing 与手机版 MobileRing）共用的贴图加载
 
@@ -11,10 +12,10 @@ import { media } from "../lib/media";
  * 或两种请求同时发出，贴图的跨域请求会拿到不带跨域头的缓存而读不到。
  * 电脑版曾因此在「海外案例」附近刷新或打开时整页黑屏（见 Global.tsx）。
  */
-export const posterTextureUrl = (src: string) => `${media(src)}?gl=1`;
+export const posterTextureUrl = (src: string) => (src.startsWith("data:") ? src : `${src}?gl=1`);
 
 /** 浏览器空闲时把贴图先下载进缓存（只下载、不解码），滚到海报环时不用再等网络 */
-export function warmPosterTextures() {
+export function warmPosterTextures(posters: Poster[]) {
     for (const poster of posters) {
         const image = new Image();
         image.crossOrigin = "anonymous";
@@ -52,8 +53,8 @@ async function loadPosterTexture(src: string, maxHeight: number): Promise<Textur
     return texture;
 }
 
-/** 十二张海报贴图，全部有结果（成功或失败）后才返回；组件卸载时释放显存 */
-export function usePosterTextures(maxHeight: number): (Texture | null)[] | null {
+/** 全部海报的贴图，都有结果（成功或失败）后才返回；组件卸载时释放显存 */
+export function usePosterTextures(posters: Poster[], maxHeight: number): (Texture | null)[] | null {
     const [textures, setTextures] = useState<(Texture | null)[] | null>(null);
     useEffect(() => {
         let alive = true;
@@ -67,6 +68,6 @@ export function usePosterTextures(maxHeight: number): (Texture | null)[] | null 
             alive = false;
             loaded.forEach(texture => texture?.dispose());
         };
-    }, [maxHeight]);
+    }, [posters, maxHeight]);
     return textures;
 }

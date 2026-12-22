@@ -2,7 +2,6 @@ import { useLenis } from "lenis/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
-import { media } from "../lib/media";
 import { videoGuard } from "../lib/protect";
 import { ViewerContext, type Open, type ViewerItem } from "./viewer-context";
 import styles from "./Viewer.module.css";
@@ -74,8 +73,8 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
                             {item.kind === "video" ? (
                                 <video
                                     className={styles.media}
-                                    src={media(item.src)}
-                                    poster={media(item.poster)}
+                                    src={item.src}
+                                    poster={item.poster}
                                     {...videoGuard}
                                     controls
                                     autoPlay
@@ -84,7 +83,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
                             ) : (
                                 <img
                                     className={styles.media}
-                                    src={media(item.picture.src)}
+                                    src={item.picture.src}
                                     width={item.picture.width}
                                     height={item.picture.height}
                                     alt={item.alt}

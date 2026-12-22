@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
-import type { Picture } from "../content/media";
+import type { Picture } from "../cms/fields";
 import { format, useI18n } from "../i18n";
-import { media } from "../lib/media";
 import styles from "./PhotoCards.module.css";
 import { useViewer } from "./viewer-context";
 
@@ -27,12 +26,12 @@ export default function PhotoCards({ cards }: { cards: PhotoCard[] }) {
                     const gallery = pictures.map((picture, pictureIndex) => ({
                         kind: "image" as const,
                         picture,
-                        alt: format(t.culture.photo, { title, index: pictureIndex + 1 }),
+                        alt: picture.alt || format(t.culture.photo, { title, index: pictureIndex + 1 }),
                         caption: title
                     }));
                     return (
                         <motion.li
-                            key={title}
+                            key={index}
                             data-reveal
                             initial={{ opacity: 0, y: 48 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -48,8 +47,8 @@ export default function PhotoCards({ cards }: { cards: PhotoCard[] }) {
                             >
                                 {pictures.slice(0, 2).map((picture, pictureIndex) => (
                                     <img
-                                        key={picture.src}
-                                        src={media(picture.src)}
+                                        key={pictureIndex}
+                                        src={picture.src}
                                         width={picture.width}
                                         height={picture.height}
                                         alt=""

@@ -6,7 +6,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-    globalIgnores(["dist", "media", "playwright-report", "test-results"]),
+    globalIgnores(["dist", "media", ".astro", ".cache", "emdash-env.d.ts", "playwright-report", "test-results"]),
     {
         files: ["**/*.{ts,tsx}"],
         extends: [

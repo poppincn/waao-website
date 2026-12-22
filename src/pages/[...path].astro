@@ -1,0 +1,30 @@
+---
+// Base 必须最先引入：它带着全局样式，组件里的同级选择器排在后面才能覆盖它
+// 由区块组成的页面：首页、关于我们、常见问题、作品介绍等，地址就是后台里填的地址
+import Base from "../layouts/Base.astro";
+import App from "../App";
+import { homeSlug, loadPage, loadSite, mergeHints, pagePath, splitPath } from "../cms/content";
+import { cacheRule } from "../lib/cache";
+
+const { emdash } = Astro.locals;
+const { locale, slug } = splitPath(Astro.params.path);
+let page = await loadPage(locale, slug || homeSlug, emdash);
+const path = pagePath(locale, page && slug ? slug : homeSlug);
+
+// 同一页只留一个地址：/home、/en、/about/ 之类都转到规范地址
+if (page && Astro.url.pathname !== path) return Astro.redirect(`${path}${Astro.url.search}`, 301);
+
+// 没有的地址（多是旧链接）显示所在语言的首页，状态码仍是 404
+if (!page) {
+    page = await loadPage(locale, homeSlug, emdash);
+    if (!page) return new Response("后台里还没有首页", { status: 503 });
+    Astro.response.status = 404;
+}
+
+const { site, cacheHint } = await loadSite(locale, emdash, { path, paths: page.paths, blocks: page.blocks });
+if (Astro.response.status !== 404) Astro.cache.set({ ...cacheRule, ...mergeHints(page.cacheHint, cacheHint) });
+---
+
+<Base locale={locale} head={page.head} path={path} paths={page.paths}>
+    <App client:load locale={locale} site={site} blocks={page.blocks} />
+</Base>

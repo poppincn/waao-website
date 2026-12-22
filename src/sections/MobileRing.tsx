@@ -2,11 +2,11 @@ import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useInView } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { DoubleSide, MathUtils, type Group, type Mesh, type Texture } from "three";
-import { posters } from "../content/media";
 import { buzz, tiltX, tiltY } from "../lib/sense";
-import { usePosterTextures } from "./poster-textures";
+import { usePosterTextures, type Poster } from "./poster-textures";
 
 interface RingProps {
+    posters: Poster[];
     onReady: () => void;
     onOpen: (index: number) => void;
     onFront: (index: number) => void;
@@ -16,7 +16,6 @@ interface RingProps {
 
 const radius = 3.6;
 const height = 2.6;
-const step = (Math.PI * 2) / posters.length;
 const ink = "#0d0b10";
 
 // 贴图最高 768 像素：正对的海报在手机上约 600 物理像素高
@@ -36,6 +35,7 @@ interface Spin {
 
 // 手机上的海报环：手指左右拨动，松手后带惯性，停稳时吸附到正对的那张；闲置时每隔几秒自己转一格
 function Ring({
+    posters,
     textures,
     onOpen,
     onFront,
@@ -43,6 +43,7 @@ function Ring({
 }: Omit<RingProps, "onReady" | "onLost"> & { textures: (Texture | null)[]; host: RefObject<HTMLDivElement | null> }) {
     const group = useRef<Group>(null);
     const meshes = useRef<(Mesh | null)[]>([]);
+    const step = (Math.PI * 2) / posters.length;
     const spin = useRef<Spin>({
         angle: 0,
         velocity: 0,
@@ -93,7 +94,7 @@ function Ring({
             window.removeEventListener("pointerup", up);
             window.removeEventListener("pointercancel", up);
         };
-    }, [host]);
+    }, [host, step]);
 
     useFrame(({ camera }, delta) => {
         const ring = group.current;
@@ -134,7 +135,7 @@ function Ring({
                 const width = (height * poster.image.width) / poster.image.height;
                 return (
                     <mesh
-                        key={poster.title}
+                        key={index}
                         ref={mesh => {
                             meshes.current[index] = mesh;
                         }}
@@ -158,10 +159,10 @@ function Ring({
     );
 }
 
-export default function MobileRing({ onReady, onLost, onOpen, onFront }: RingProps) {
+export default function MobileRing({ posters, onReady, onLost, onOpen, onFront }: RingProps) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useInView(host);
-    const textures = usePosterTextures(maxTexture);
+    const textures = usePosterTextures(posters, maxTexture);
     // 滚远后卸载时 R3F 会主动释放上下文，同样触发 webglcontextlost，那不算出错
     const disposed = useRef(false);
 
@@ -194,7 +195,7 @@ export default function MobileRing({ onReady, onLost, onOpen, onFront }: RingPro
                     }
                 >
                     <fog attach="fog" args={[ink, 7, 14]} />
-                    <Ring textures={textures} onOpen={onOpen} onFront={onFront} host={host} />
+                    <Ring posters={posters} textures={textures} onOpen={onOpen} onFront={onFront} host={host} />
                 </Canvas>
             )}
         </div>

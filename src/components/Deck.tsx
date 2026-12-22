@@ -8,9 +8,8 @@ import {
     type PanInfo
 } from "motion/react";
 import { useState, type ReactNode } from "react";
-import type { Picture } from "../content/media";
+import type { Picture } from "../cms/fields";
 import { useI18n } from "../i18n";
-import { media } from "../lib/media";
 import { buzz, tiltX, tiltY, useTap } from "../lib/sense";
 import styles from "./Deck.module.css";
 import { useViewer, type ViewerItem } from "./viewer-context";
@@ -94,7 +93,7 @@ function Card({ card, depth, total, onFling }: CardProps) {
                 {...tap}
             >
                 <img
-                    src={media(card.picture.src)}
+                    src={card.picture.src}
                     width={card.picture.width}
                     height={card.picture.height}
                     alt=""

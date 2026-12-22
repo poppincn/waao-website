@@ -1,12 +1,11 @@
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { RevealText } from "../components/Text";
 import { useViewer, type ViewerItem } from "../components/viewer-context";
-import { posters } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { useHydrated } from "../lib/hooks";
-import { media } from "../lib/media";
 import { Kicker } from "../lib/tone";
 import { useVariantId } from "../lib/variant-context";
 import { supportsWebGL, whenIdle } from "../lib/webgl";
@@ -18,6 +17,9 @@ const MobileRing = lazy(loadRing);
 // 手机版海外案例：全部海报排成三维环，手指拨动旋转、停下吸附到正对的一张，下方显示这张的片名
 export default function GlobalMobile() {
     const { t } = useI18n();
+    const block = useBlock("global");
+    const { posters } = block;
+    const number = useBlockNumber();
     const titleId = useVariantId("global-title");
     const open = useViewer();
     const reduce = useReducedMotion();
@@ -50,9 +52,9 @@ export default function GlobalMobile() {
     return (
         <>
             <header className={styles.head}>
-                <Kicker index={5} code={t.global.code} label={t.global.label} />
-                <RevealText id={titleId} className={`display ${styles.title}`} text={t.global.title} />
-                <p className="lead">{t.global.lead}</p>
+                <Kicker index={number} code={block.code} label={block.label} />
+                <RevealText id={titleId} className={`display ${styles.title}`} text={block.title} />
+                <p className="lead">{block.lead}</p>
             </header>
 
             <div ref={host} className={styles.stage}>
@@ -69,6 +71,7 @@ export default function GlobalMobile() {
                             <ErrorBoundary fallback={null} onError={() => setFailed(true)}>
                                 <Suspense fallback={null}>
                                     <MobileRing
+                                        posters={posters}
                                         onReady={onReady}
                                         onLost={onLost}
                                         onOpen={index => open(gallery, index)}
@@ -81,13 +84,13 @@ export default function GlobalMobile() {
                 ) : (
                     <ul className={styles.strip}>
                         {posters.map((poster, index) => (
-                            <li key={poster.title}>
+                            <li key={index}>
                                 <button
                                     type="button"
                                     aria-label={format(t.a11y.viewPoster, { title: poster.title })}
                                     onClick={() => open(gallery, index)}
                                 >
-                                    <img src={media(poster.image.src)} alt="" loading="lazy" decoding="async" />
+                                    <img src={poster.image.src} alt="" loading="lazy" decoding="async" />
                                 </button>
                             </li>
                         ))}

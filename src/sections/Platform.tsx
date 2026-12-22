@@ -1,18 +1,17 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import { ScrubText } from "../components/Text";
 import { studio } from "../content/brand";
-import { platformWorkflow } from "../content/media";
-import { useI18n } from "../i18n";
 import { useNarrow } from "../lib/hooks";
-import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Platform.module.css";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export default function Platform() {
-    const { t } = useI18n();
+    const block = useBlock("platform");
+    const number = useBlockNumber();
     const screens = useRef<HTMLDivElement>(null);
     const narrow = useNarrow();
     const { scrollYProgress } = useScroll({ target: screens, offset: ["start end", "end start"] });
@@ -22,8 +21,8 @@ export default function Platform() {
 
     return (
         <Section id="platform" tone="light" className={styles.platform} labelledBy="platform-title">
-            <Kicker index={1} code={t.platform.code} label={t.platform.label} />
-            <ScrubText id="platform-title" className={`display ${styles.statement}`} text={t.platform.title} />
+            <Kicker index={number} code={block.code} label={block.label} />
+            <ScrubText id="platform-title" className={`display ${styles.statement}`} text={block.title} />
 
             <div className={styles.grid}>
                 <motion.p
@@ -34,12 +33,12 @@ export default function Platform() {
                     viewport={{ once: true, margin: "-10% 0px" }}
                     transition={{ duration: 0.9, ease }}
                 >
-                    {t.platform.body}
+                    {block.body}
                 </motion.p>
                 <ol className={styles.facts}>
-                    {t.platform.facts.map((fact, index) => (
+                    {block.facts.map((fact, index) => (
                         <motion.li
-                            key={fact.title}
+                            key={index}
                             data-reveal
                             initial={{ opacity: 0, y: 32 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -55,7 +54,7 @@ export default function Platform() {
             </div>
 
             <ol className={styles.pillars}>
-                {t.platform.pillars.map((pillar, index) => {
+                {block.pillars.map((pillar, index) => {
                     const row = (
                         <>
                             <span>{String(index + 1).padStart(2, "0")}</span>
@@ -68,7 +67,7 @@ export default function Platform() {
                     );
                     return (
                         <motion.li
-                            key={pillar}
+                            key={index}
                             data-reveal
                             initial={{ opacity: 0, x: -48 }}
                             whileInView={{ opacity: 1, x: 0 }}
@@ -94,26 +93,22 @@ export default function Platform() {
             </ol>
 
             <div ref={screens} className={styles.screens}>
-                {platformWorkflow.map((picture, index) => (
-                    <motion.figure
-                        key={picture.src}
-                        className={styles.window}
-                        style={{ y: index === 0 ? backY : frontY }}
-                    >
+                {block.screens.map(({ image, caption }, index) => (
+                    <motion.figure key={index} className={styles.window} style={{ y: index === 0 ? backY : frontY }}>
                         <span className={styles.chrome} aria-hidden="true">
                             <i />
                             <i />
                             <i />
                         </span>
                         <img
-                            src={media(picture.src)}
-                            width={picture.width}
-                            height={picture.height}
-                            alt={t.platform.workflow[index]}
+                            src={image.src}
+                            width={image.width}
+                            height={image.height}
+                            alt={image.alt || caption}
                             loading="lazy"
                             decoding="async"
                         />
-                        <figcaption>{t.platform.workflow[index]}</figcaption>
+                        <figcaption>{caption}</figcaption>
                     </motion.figure>
                 ))}
             </div>
