@@ -1,12 +1,10 @@
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, type PointerEvent } from "react";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
-import { world } from "../content/media";
-import { useI18n } from "../i18n";
 import { useFinePointer } from "../lib/hooks";
 import { tiltX, tiltY } from "../lib/sense";
-import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
 import styles from "./World.module.css";
@@ -16,7 +14,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 // 穿书通道：圆形遮罩随滚动张开，像从书页的裂口走进 Rosa & Tigris 的世界
 function Portal() {
-    const { t } = useI18n();
+    const block = useBlock("world");
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
     const radius = useTransform(scrollYProgress, [0, 0.75], [9, 78]);
@@ -31,10 +29,10 @@ function Portal() {
             <div className={styles.portalStage}>
                 <motion.div className={styles.portal} style={{ clipPath }}>
                     <motion.img
-                        src={media(world.portal.src)}
-                        width={world.portal.width}
-                        height={world.portal.height}
-                        alt={t.world.portal}
+                        src={block.portal.src}
+                        width={block.portal.width}
+                        height={block.portal.height}
+                        alt={block.portal.alt}
                         style={{ scale: imageScale }}
                         loading="lazy"
                         decoding="async"
@@ -45,10 +43,10 @@ function Portal() {
                     style={{ scale: nameScale, opacity: nameOpacity }}
                     aria-hidden="true"
                 >
-                    {t.world.project}
+                    {block.project}
                 </motion.p>
                 <motion.p className={styles.portalCaption} style={{ opacity: captionOpacity }} aria-hidden="true">
-                    {t.world.portal}
+                    {block.portal.alt}
                 </motion.p>
             </div>
         </div>
@@ -56,11 +54,11 @@ function Portal() {
 }
 
 function Character({ index }: { index: number }) {
-    const { t } = useI18n();
+    const block = useBlock("world");
     const open = useViewer();
     const fine = useFinePointer();
-    const character = t.world.characters[index];
-    const picture = world.characters[index];
+    const character = block.characters[index];
+    const picture = character.image;
     const pointerX = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
     const pointerY = useSpring(useMotionValue(0), { stiffness: 160, damping: 18 });
     // 触屏上没有悬停，改由手机倾斜带动人物图
@@ -96,21 +94,21 @@ function Character({ index }: { index: number }) {
                 onPointerMove={tilt}
                 onPointerLeave={reset}
                 data-cursor="play"
-                onClick={() => open([{ kind: "image", picture, alt: character.image, caption: character.name }])}
+                onClick={() => open([{ kind: "image", picture, alt: picture.alt, caption: character.name }])}
             >
                 <img
-                    src={media(picture.src)}
+                    src={picture.src}
                     width={picture.width}
                     height={picture.height}
-                    alt={character.image}
+                    alt={picture.alt}
                     loading="lazy"
                     decoding="async"
                 />
             </motion.button>
             <p className={styles.characterName}>{character.name}</p>
             <h4 className={styles.characterRole}>{character.role}</h4>
-            {character.paragraphs.map(paragraph => (
-                <p key={paragraph} className={styles.characterText}>
+            {character.paragraphs.map((paragraph, index) => (
+                <p key={index} className={styles.characterText}>
                     {paragraph}
                 </p>
             ))}
@@ -120,17 +118,17 @@ function Character({ index }: { index: number }) {
 
 // 电脑版的王城：宽幅图随滚动做视差
 function KingdomParallax() {
-    const { t } = useI18n();
+    const block = useBlock("world");
     const ref = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
     const y = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
     return (
         <figure ref={ref} className={styles.kingdom}>
             <motion.img
-                src={media(world.kingdom.src)}
-                width={world.kingdom.width}
-                height={world.kingdom.height}
-                alt={t.world.kingdom}
+                src={block.kingdom.src}
+                width={block.kingdom.width}
+                height={block.kingdom.height}
+                alt={block.kingdom.alt}
                 style={{ y }}
                 loading="lazy"
                 decoding="async"
@@ -140,15 +138,16 @@ function KingdomParallax() {
 }
 
 export default function World() {
-    const { t } = useI18n();
+    const block = useBlock("world");
+    const number = useBlockNumber();
 
     return (
         <Section id="world" tone="dark" className={styles.world} labelledBy="world-title">
             <Portal />
 
             <div className={styles.intro}>
-                <Kicker index={4} code={t.world.code} label={t.world.label} />
-                <RevealText id="world-title" className={`display ${styles.title}`} text={t.world.title} />
+                <Kicker index={number} code={block.code} label={block.label} />
+                <RevealText id="world-title" className={`display ${styles.title}`} text={block.title} />
                 <motion.p
                     className={styles.body}
                     data-reveal
@@ -157,7 +156,7 @@ export default function World() {
                     viewport={{ once: true, margin: "-10% 0px" }}
                     transition={{ duration: 0.9, ease }}
                 >
-                    {t.world.body}
+                    {block.body}
                 </motion.p>
             </div>
 
@@ -165,12 +164,12 @@ export default function World() {
             <Variant narrow={<WorldPanorama />} wide={<KingdomParallax />} />
 
             <div className={styles.build}>
-                <p className={styles.buildCode}>{t.world.buildCode}</p>
-                <RevealText as="h3" className={`display ${styles.buildTitle}`} text={t.world.buildTitle} />
+                <p className={styles.buildCode}>{block.buildCode}</p>
+                <RevealText as="h3" className={`display ${styles.buildTitle}`} text={block.buildTitle} />
                 <ol className={styles.places}>
-                    {t.world.places.map((place, index) => (
+                    {block.places.map((place, index) => (
                         <motion.li
-                            key={place.name}
+                            key={index}
                             data-reveal
                             initial={{ opacity: 0, y: 24 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -183,18 +182,18 @@ export default function World() {
                         </motion.li>
                     ))}
                 </ol>
-                <p className={styles.buildBody}>{t.world.buildBody}</p>
+                <p className={styles.buildBody}>{block.buildBody}</p>
             </div>
 
             <div className={styles.cast}>
                 <p className="kicker">
-                    <b>04.1</b>
-                    {t.world.charactersCode}
-                    <span>/ {t.world.charactersLabel}</span>
+                    <b>{String(number).padStart(2, "0")}.1</b>
+                    {block.charactersCode}
+                    <span>/ {block.charactersLabel}</span>
                 </p>
                 <div className={styles.characters}>
-                    {t.world.characters.map((character, index) => (
-                        <Character key={character.name} index={index} />
+                    {block.characters.map((_, index) => (
+                        <Character key={index} index={index} />
                     ))}
                 </div>
             </div>

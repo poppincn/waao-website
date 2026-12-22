@@ -1,27 +1,21 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
-import { contact } from "../content/brand";
 import { useI18n } from "../i18n";
 import { localeInfo, localePath, locales } from "../i18n/locales";
+import { useSite } from "../lib/site-context";
 import type { Tone } from "../lib/tone-context";
 import styles from "./Topbar.module.css";
 import Wordmark from "./Wordmark";
 
-const sections = [
-    ["works", "#works"],
-    ["platform", "#platform"],
-    ["world", "#world"],
-    ["team", "#team"]
-] as const;
-
 function LocaleLinks({ className }: { className: string }) {
     const { locale } = useI18n();
+    const { paths } = useSite();
     return (
         <ul className={className}>
             {locales.map(item => (
                 <li key={item}>
                     <a
-                        href={localePath(item)}
+                        href={paths[item]}
                         hrefLang={localeInfo[item].htmlLang}
                         lang={localeInfo[item].htmlLang}
                         aria-current={item === locale ? "true" : undefined}
@@ -38,6 +32,7 @@ function LocaleLinks({ className }: { className: string }) {
 // 顶栏：往下滚时收起，往上滚时出现；离开首屏后加一层随明暗变化的毛玻璃底
 export default function Topbar({ tone }: { tone: Tone }) {
     const { t, locale } = useI18n();
+    const { nav, contact, wecom } = useSite();
     const { scrollY } = useScroll();
     const [hidden, setHidden] = useState(false);
     const [solid, setSolid] = useState(false);
@@ -69,20 +64,20 @@ export default function Topbar({ tone }: { tone: Tone }) {
                     <Wordmark title={t.meta.siteName} />
                 </a>
                 <nav className={styles.nav} aria-label={t.meta.siteName}>
-                    {sections.map(([key, href]) => (
-                        <a key={key} href={href}>
-                            {t.nav[key]}
+                    {nav.map(({ label, href }, index) => (
+                        <a key={index} href={href}>
+                            {label}
                         </a>
                     ))}
                 </nav>
                 <div className={styles.actions}>
                     <LocaleLinks className={styles.locales} />
-                    <a href="#contact" className={`pill ${styles.cta}`}>
+                    <a href={contact} className={`pill ${styles.cta}`}>
                         {t.nav.contact}
                     </a>
                     {/* 手机上顶栏常驻「咨询」，直接打开企业微信客服（屏幕窄时代替「联系我们」） */}
                     <a
-                        href={contact.wecom}
+                        href={wecom || contact}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`pill ${styles.consult}`}
@@ -115,9 +110,9 @@ export default function Topbar({ tone }: { tone: Tone }) {
                         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     >
                         <nav aria-label={t.meta.siteName}>
-                            {[...sections, ["contact", "#contact"] as const].map(([key, href], index) => (
+                            {[...nav, { label: t.nav.contact, href: contact }].map(({ label, href }, index) => (
                                 <motion.a
-                                    key={key}
+                                    key={index}
                                     href={href}
                                     onClick={() => setMenu(false)}
                                     initial={{ opacity: 0, y: 40 }}
@@ -125,7 +120,7 @@ export default function Topbar({ tone }: { tone: Tone }) {
                                     transition={{ delay: 0.15 + index * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                                 >
                                     <small>{String(index + 1).padStart(2, "0")}</small>
-                                    {t.nav[key]}
+                                    {label}
                                 </motion.a>
                             ))}
                         </nav>

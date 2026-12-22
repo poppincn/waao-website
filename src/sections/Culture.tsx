@@ -1,9 +1,8 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import PhotoCards from "../components/PhotoCards";
 import { RevealText } from "../components/Text";
-import { cultureMoments } from "../content/media";
-import { useI18n } from "../i18n";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Culture.module.css";
 
@@ -11,7 +10,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 // 「本份 / 热情 / 创造」三个大字随滚动就位：两边的从外侧滑入，中间的从下方升起
 function Values() {
-    const { t } = useI18n();
+    const block = useBlock("culture");
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
     const left = useTransform(scrollYProgress, [0, 1], ["-24%", "0%"]);
@@ -21,10 +20,10 @@ function Values() {
 
     return (
         <div ref={ref} className={styles.values}>
-            <p className={styles.valuesLabel}>{t.culture.valuesLabel}</p>
+            <p className={styles.valuesLabel}>{block.valuesLabel}</p>
             <ul>
-                {t.culture.values.map((value, index) => (
-                    <motion.li key={value} style={motions[index % motions.length]}>
+                {block.values.map((value, index) => (
+                    <motion.li key={index} style={motions[index % motions.length]}>
                         {value}
                     </motion.li>
                 ))}
@@ -34,25 +33,25 @@ function Values() {
 }
 
 export default function Culture() {
-    const { t } = useI18n();
-    const cards = t.culture.moments.map((moment, index) => ({ ...moment, pictures: cultureMoments[index] }));
+    const block = useBlock("culture");
+    const number = useBlockNumber();
 
     return (
         <Section id="team" tone="dark" className={styles.culture} labelledBy="culture-title">
             <header className={styles.head}>
-                <Kicker index={7} code={t.culture.code} label={t.culture.label} />
-                <RevealText id="culture-title" className={`display ${styles.title}`} text={t.culture.title} />
+                <Kicker index={number} code={block.code} label={block.label} />
+                <RevealText id="culture-title" className={`display ${styles.title}`} text={block.title} />
             </header>
 
             <div className={styles.overview}>
                 <div>
-                    <p className={styles.overviewLabel}>{t.culture.overviewLabel}</p>
-                    <h3 className={styles.overviewTitle}>{t.culture.overviewTitle}</h3>
+                    <p className={styles.overviewLabel}>{block.overviewLabel}</p>
+                    <h3 className={styles.overviewTitle}>{block.overviewTitle}</h3>
                 </div>
                 <div className={styles.paragraphs}>
-                    {t.culture.paragraphs.map((paragraph, index) => (
+                    {block.paragraphs.map((paragraph, index) => (
                         <motion.p
-                            key={paragraph}
+                            key={index}
                             data-reveal
                             initial={{ opacity: 0, y: 24 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -67,7 +66,7 @@ export default function Culture() {
 
             <Values />
 
-            <PhotoCards cards={cards} />
+            <PhotoCards cards={block.moments} />
         </Section>
     );
 }

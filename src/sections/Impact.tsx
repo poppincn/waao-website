@@ -1,40 +1,39 @@
 import { motion } from "motion/react";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import Counter from "../components/Counter";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
-import { impactCases } from "../content/media";
-import { useI18n } from "../i18n";
-import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Impact.module.css";
 
 // 爆款数据做成层叠卡片：有多组时往下滚，后一张盖住前一张；只有一组时不再计数，也不吸顶
 export default function Impact() {
-    const { t } = useI18n();
+    const block = useBlock("impact");
+    const number = useBlockNumber();
     const open = useViewer();
-    const total = t.impact.cases.length;
+    const total = block.cases.length;
 
     return (
         <Section id="works" tone="dark" className={styles.impact} labelledBy="impact-title">
             <header className={styles.head}>
-                <Kicker index={2} code={t.impact.code} label={t.impact.label} />
-                <RevealText id="impact-title" className="display" text={t.impact.title} />
-                <p className="lead">{t.impact.lead}</p>
+                <Kicker index={number} code={block.code} label={block.label} />
+                <RevealText id="impact-title" className="display" text={block.title} />
+                <p className="lead">{block.lead}</p>
             </header>
             <div className={styles.cases}>
-                {t.impact.cases.map((item, index) => {
-                    const pictures = impactCases[index];
+                {block.cases.map((item, index) => {
+                    const { pictures } = item;
                     // 只有一张横向宽图时改为上下排布：数据在上，截图占满卡片宽度
                     const wide = pictures.length === 1 && pictures[0].width > pictures[0].height * 1.4;
-                    const gallery = pictures.map((picture, pictureIndex) => ({
+                    const gallery = pictures.map(picture => ({
                         kind: "image" as const,
                         picture,
-                        alt: item.images[pictureIndex],
-                        caption: item.images[pictureIndex]
+                        alt: picture.alt,
+                        caption: picture.alt
                     }));
                     return (
                         <article
-                            key={item.label}
+                            key={index}
                             className={styles.card}
                             data-wide={wide || undefined}
                             style={total > 1 ? { top: `calc(12vh + ${index * 28}px)` } : undefined}
@@ -81,10 +80,10 @@ export default function Impact() {
                                         transition={{ type: "spring", stiffness: 300, damping: 24 }}
                                     >
                                         <img
-                                            src={media(picture.src)}
+                                            src={picture.src}
                                             width={picture.width}
                                             height={picture.height}
-                                            alt={item.images[pictureIndex]}
+                                            alt={picture.alt}
                                             loading="lazy"
                                             decoding="async"
                                         />

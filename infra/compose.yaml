@@ -1,0 +1,31 @@
+# 本地开发用的数据库与对象存储，和线上一样是 PostgreSQL 与兼容 S3 的存储。pnpm dev:infra 启动
+name: waao-website-dev
+
+services:
+    postgres:
+        # 与火山引擎云数据库 PostgreSQL 版的大版本一致
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_PASSWORD: dev
+            POSTGRES_DB: waao_website
+        ports: ["127.0.0.1:5433:5432"]
+        volumes: [postgres:/var/lib/postgresql/data]
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres"]
+            interval: 2s
+            retries: 15
+
+    s3:
+        image: chrislusf/seaweedfs:4.47
+        command: mini -master.telemetry=false -s3.allowedOrigins=http://127.0.0.1:5180
+        environment:
+            # mini 模式启动时自动创建这个用户和桶
+            AWS_ACCESS_KEY_ID: dev
+            AWS_SECRET_ACCESS_KEY: dev-secret
+            S3_BUCKET: waao-website
+        ports: ["127.0.0.1:8334:8333"]
+        volumes: [s3:/data]
+
+volumes:
+    postgres:
+    s3:

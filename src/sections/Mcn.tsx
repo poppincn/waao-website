@@ -1,25 +1,35 @@
 import { motion, useInView } from "motion/react";
-import { useRef, useState, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useBlock, useBlockNumber } from "../cms/block-context";
 import Deck from "../components/Deck";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
-import { mcnAccounts } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { useNarrow } from "../lib/hooks";
-import { media } from "../lib/media";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
 import styles from "./Mcn.module.css";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const spring = { type: "spring", stiffness: 260, damping: 26 } as const;
-// 四张账号主页截图像一手牌：先叠在一起，进入视口后散开（x 是卡片宽度的百分比）
-const fan = [
-    { rotate: -9, x: -8, y: 28 },
-    { rotate: -3, x: -3, y: 0 },
-    { rotate: 3, x: 3, y: 0 },
-    { rotate: 9, x: 8, y: 28 }
-];
+interface Pose {
+    rotate: number;
+    x: number;
+    y: number;
+}
+
+// 账号主页截图像一手牌：先叠在一起，进入视口后散开（x 是卡片宽度的百分比），越靠外转得越多、压得越低
+function fanOf(count: number): Pose[] {
+    return Array.from({ length: count }, (_, index) => {
+        const side = count > 1 ? (index / (count - 1)) * 2 - 1 : 0;
+        const far = Math.abs(side);
+        return {
+            rotate: Math.round(side * 9),
+            x: Math.round(Math.sign(side) * 8 * far ** 0.9),
+            y: Math.round(28 * Math.max(0, (far - 1 / 3) * 1.5))
+        };
+    });
+}
 
 // 悬停（或用键盘选中）一张卡片时，它摆正上移，两侧的卡片整体往外让开，刚好不再和它重叠，
 // 不靠提高层级去盖住邻卡。下面的尺寸都以卡片宽度为 1：
@@ -35,7 +45,7 @@ function reach(rotate: number) {
 }
 
 // 选中第 active 张时，第 index 张要平移多少（卡片宽度的百分比）：同一侧的卡片一起挪，保持彼此的叠放
-function shift(active: number, index: number) {
+function shift(fan: Pose[], active: number, index: number) {
     const side = Math.sign(index - active);
     if (!side) return 0;
     const neighbor = fan[active + side];
@@ -44,7 +54,7 @@ function shift(active: number, index: number) {
 }
 
 // 按卡片没有变换时的排布判断鼠标指着哪一张（offsetLeft 不受 transform 影响），卡片挪动时不会来回跳
-function pointedCard(event: PointerEvent<HTMLUListElement>): number | null {
+function pointedCard(fan: Pose[], event: PointerEvent<HTMLUListElement>): number | null {
     const hand = event.currentTarget;
     const cards = [...hand.children] as HTMLElement[];
     const box = hand.getBoundingClientRect();
@@ -57,9 +67,10 @@ function pointedCard(event: PointerEvent<HTMLUListElement>): number | null {
     return centers.findIndex((center, index) => index === centers.length - 1 || x < (center + centers[index + 1]) / 2);
 }
 
-// 电脑版：四张账号主页截图像一手牌，进入视口后散开，悬停的一张摆正上移
+// 电脑版：账号主页截图像一手牌，进入视口后散开，悬停的一张摆正上移
 function McnHand() {
-    const { t } = useI18n();
+    const { accounts } = useBlock("mcn");
+    const fan = useMemo(() => fanOf(accounts.length), [accounts.length]);
     const open = useViewer();
     const narrow = useNarrow();
     const hand = useRef<HTMLUListElement>(null);
@@ -69,11 +80,11 @@ function McnHand() {
     // 入场散开结束前用错开的缓动，之后的挪动都用弹簧
     const [settled, setSettled] = useState(false);
     const active = narrow ? null : (pointed ?? focused);
-    const gallery = mcnAccounts.map((picture, index) => ({
+    const gallery = accounts.map(({ image, title }) => ({
         kind: "image" as const,
-        picture,
-        alt: t.mcn.accounts[index],
-        caption: t.mcn.accounts[index]
+        picture: image,
+        alt: image.alt || title,
+        caption: title
     }));
 
     return (
@@ -81,14 +92,19 @@ function McnHand() {
             ref={hand}
             className={styles.hand}
             onPointerMove={event => {
-                if (event.pointerType === "mouse") setPointed(pointedCard(event));
+                if (event.pointerType === "mouse") setPointed(pointedCard(fan, event));
             }}
             onPointerLeave={() => setPointed(null)}
         >
-            {mcnAccounts.map((picture, index) => (
+            {accounts.map(({ image, title }, index) => (
                 <motion.li
-                    key={picture.src}
-                    initial={{ rotate: 0, x: narrow ? "0%" : `${(1.5 - index) * 100}%`, y: 80, opacity: 0 }}
+                    key={index}
+                    initial={{
+                        rotate: 0,
+                        x: narrow ? "0%" : `${((accounts.length - 1) / 2 - index) * 100}%`,
+                        y: 80,
+                        opacity: 0
+                    }}
                     animate={
                         !shown
                             ? undefined
@@ -96,13 +112,13 @@ function McnHand() {
                               ? { rotate: 0, x: "0%", y: 0, opacity: 1 }
                               : {
                                     rotate: active === index ? 0 : fan[index].rotate,
-                                    x: `${fan[index].x + (active === null ? 0 : shift(active, index))}%`,
+                                    x: `${fan[index].x + (active === null ? 0 : shift(fan, active, index))}%`,
                                     y: active === index ? -24 : fan[index].y,
                                     opacity: 1
                                 }
                     }
                     transition={settled || active !== null ? spring : { delay: index * 0.08, duration: 1.1, ease }}
-                    onAnimationComplete={shown && index === mcnAccounts.length - 1 ? () => setSettled(true) : undefined}
+                    onAnimationComplete={shown && index === accounts.length - 1 ? () => setSettled(true) : undefined}
                 >
                     <button
                         type="button"
@@ -112,10 +128,10 @@ function McnHand() {
                         onBlur={() => setFocused(null)}
                     >
                         <img
-                            src={media(picture.src)}
-                            width={picture.width}
-                            height={picture.height}
-                            alt={t.mcn.accounts[index]}
+                            src={image.src}
+                            width={image.width}
+                            height={image.height}
+                            alt={image.alt || title}
                             loading="lazy"
                             decoding="async"
                         />
@@ -126,48 +142,50 @@ function McnHand() {
     );
 }
 
-// 手机版：四张账号主页截图叠成翻牌卡片，左右甩开看下一个账号
+// 手机版：账号主页截图叠成翻牌卡片，左右甩开看下一个账号
 function McnDeck() {
     const { t } = useI18n();
-    const gallery = mcnAccounts.map((picture, index) => ({
+    const { accounts } = useBlock("mcn");
+    const gallery = accounts.map(({ image, title }) => ({
         kind: "image" as const,
-        picture,
-        alt: t.mcn.accounts[index],
-        caption: t.mcn.accounts[index]
+        picture: image,
+        alt: image.alt || title,
+        caption: title
     }));
     return (
         <Deck
             aspect="4 / 5"
             focus="50% 0%"
-            cards={mcnAccounts.map((picture, index) => ({
-                key: picture.src,
-                picture,
-                label: format(t.a11y.viewPhoto, { title: t.mcn.accounts[index] }),
+            cards={accounts.map(({ image, title }, index) => ({
+                key: String(index),
+                picture: image,
+                label: format(t.a11y.viewPhoto, { title: title }),
                 gallery: [gallery[index], ...gallery.filter((_, other) => other !== index)],
-                body: <p className={styles.account}>{t.mcn.accounts[index]}</p>
+                body: <p className={styles.account}>{title}</p>
             }))}
         />
     );
 }
 
 export default function Mcn() {
-    const { t } = useI18n();
+    const block = useBlock("mcn");
+    const number = useBlockNumber();
 
     return (
         <Section tone="light" className={styles.mcn} labelledBy="mcn-title">
             <header className={styles.head}>
-                <Kicker index={6} code={t.mcn.code} label={t.mcn.label} />
-                <RevealText id="mcn-title" className={`display ${styles.title}`} text={t.mcn.title} />
+                <Kicker index={number} code={block.code} label={block.label} />
+                <RevealText id="mcn-title" className={`display ${styles.title}`} text={block.title} />
             </header>
 
             <Variant narrow={<McnDeck />} wide={<McnHand />} />
 
             <div className={styles.services}>
-                <p className={styles.servicesTitle}>{t.mcn.servicesTitle}</p>
-                {t.mcn.services.map((group, groupIndex) => (
+                <p className={styles.servicesTitle}>{block.servicesTitle}</p>
+                {block.services.map((group, groupIndex) => (
                     <ul key={groupIndex} className={styles.chips}>
                         <li className={styles.chipIndex}>{String(groupIndex + 1).padStart(2, "0")}</li>
-                        {group.map((item, index) => (
+                        {group.items.map((item, index) => (
                             <motion.li
                                 key={item}
                                 data-reveal
@@ -184,11 +202,11 @@ export default function Mcn() {
             </div>
 
             <div className={styles.goal}>
-                <p className={styles.goalLabel}>{t.mcn.goalLabel}</p>
+                <p className={styles.goalLabel}>{block.goalLabel}</p>
                 <p className={styles.goalText}>
-                    {t.mcn.goalBefore}
+                    {block.goalBefore}
                     <mark>
-                        {t.mcn.goalHighlight}
+                        {block.goalHighlight}
                         <motion.span
                             aria-hidden="true"
                             initial={{ scaleX: 0 }}
@@ -197,7 +215,7 @@ export default function Mcn() {
                             transition={{ delay: 0.3, duration: 1.2, ease }}
                         />
                     </mark>
-                    {t.mcn.goalAfter}
+                    {block.goalAfter}
                 </p>
             </div>
         </Section>

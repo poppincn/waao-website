@@ -3,11 +3,13 @@ import { useRef } from "react";
 import Wordmark from "../components/Wordmark";
 import { icp } from "../content/brand";
 import { format, useI18n } from "../i18n";
-import { localeInfo, localePath, locales } from "../i18n/locales";
+import { localeInfo, locales } from "../i18n/locales";
+import { useSite } from "../lib/site-context";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
     const { t, locale } = useI18n();
+    const { paths } = useSite();
     const ref = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
     const rise = useTransform(scrollYProgress, [0, 1], ["40%", "0%"]);
@@ -19,7 +21,7 @@ export default function Footer() {
                     {locales.map(item => (
                         <li key={item}>
                             <a
-                                href={localePath(item)}
+                                href={paths[item]}
                                 hrefLang={localeInfo[item].htmlLang}
                                 lang={localeInfo[item].htmlLang}
                                 aria-current={item === locale ? "true" : undefined}

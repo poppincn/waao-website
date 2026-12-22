@@ -1,12 +1,11 @@
 import { motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useContext, useEffect, useRef } from "react";
+import { useBlock } from "../cms/block-context";
 import Wordmark from "../components/Wordmark";
 import { useViewer } from "../components/viewer-context";
 import { brandName } from "../content/brand";
-import { films } from "../content/media";
 import { format, useI18n } from "../i18n";
 import { useHydrated, useNarrow } from "../lib/hooks";
-import { media } from "../lib/media";
 import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
 import { Variant } from "../lib/variant";
@@ -25,8 +24,7 @@ function Film({ index, progress, narrow }: FilmProps) {
     const { t } = useI18n();
     const open = useViewer();
     const reduce = useReducedMotion();
-    const film = films[index];
-    const copy = t.hero.films[index];
+    const film = useBlock("hero").films[index];
     // 预渲染的 HTML 里不带视频地址：手机上这一套是隐藏的，不能让它在水合前先下载视频
     const hydrated = useHydrated();
     const [top, bottom, side] = narrow ? [34, 16, 2.5] : [24, 13, 3];
@@ -46,12 +44,12 @@ function Film({ index, progress, narrow }: FilmProps) {
                 className={styles.film}
                 style={{ clipPath }}
                 data-cursor="play"
-                aria-label={format(t.a11y.playFilm, { title: copy.title })}
-                onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: copy.title }])}
+                aria-label={format(t.a11y.playFilm, { title: film.title })}
+                onClick={() => open([{ kind: "video", src: film.video, poster: film.poster.src, title: film.title }])}
             >
                 <video
-                    src={hydrated ? media(film.loop) : undefined}
-                    poster={media(film.loopPoster.src)}
+                    src={hydrated ? film.loop || undefined : undefined}
+                    poster={film.loopPoster.src}
                     {...videoGuard}
                     muted
                     loop
@@ -64,8 +62,8 @@ function Film({ index, progress, narrow }: FilmProps) {
                 <motion.span className={styles.shade} style={{ opacity: shade }} />
             </motion.button>
             <motion.p className={styles.meta} style={{ opacity: metaOpacity, y: metaY }} aria-hidden="true">
-                <span>{copy.code}</span>
-                <strong>{copy.title}</strong>
+                <span>{film.code}</span>
+                <strong>{film.title}</strong>
             </motion.p>
         </div>
     );
@@ -74,6 +72,7 @@ function Film({ index, progress, narrow }: FilmProps) {
 // 电脑版开场：三部短片并排铺满，随滚动收拢成三张卡片
 function HeroReel() {
     const { t } = useI18n();
+    const block = useBlock("hero");
     const ref = useRef<HTMLDivElement>(null);
     const titleId = useVariantId("hero-title");
     const narrow = useNarrow();
@@ -105,8 +104,8 @@ function HeroReel() {
         <div ref={ref} className={styles.hero}>
             <div className={styles.stage}>
                 <div className={styles.films}>
-                    {films.map((film, index) => (
-                        <Film key={film.slug} index={index} progress={scrollYProgress} narrow={narrow} />
+                    {block.films.map((_, index) => (
+                        <Film key={index} index={index} progress={scrollYProgress} narrow={narrow} />
                     ))}
                 </div>
                 <motion.div className={styles.copy} style={{ opacity: copyOpacity, scale: copyScale, y: copyY }}>
@@ -116,7 +115,7 @@ function HeroReel() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2, duration: 0.8 }}
                     >
-                        {t.hero.kicker}
+                        {block.kicker}
                     </motion.p>
                     <h1 id={titleId} className={styles.title}>
                         <Wordmark title={`${brandName} WAAO`} animate />
@@ -136,8 +135,8 @@ function HeroReel() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 1.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                     >
-                        {t.hero.pillars.map((pillar, index) => (
-                            <span key={pillar}>
+                        {block.pillars.map((pillar, index) => (
+                            <span key={index}>
                                 {index > 0 && <i aria-hidden="true">·</i>}
                                 {pillar}
                             </span>
@@ -148,7 +147,7 @@ function HeroReel() {
                     <p className="kicker">
                         <b>00</b>SHOWREEL<span>/ {t.nav.works}</span>
                     </p>
-                    <p className={styles.description}>{t.hero.description}</p>
+                    <p className={styles.description}>{block.description}</p>
                 </motion.div>
                 <motion.p className={styles.hint} style={{ opacity: hintOpacity }} aria-hidden="true">
                     <span />

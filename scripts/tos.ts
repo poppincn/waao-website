@@ -14,18 +14,18 @@ const region = "cn-guangzhou";
 const endpoint = `tos-${region}.volces.com`;
 const project = "default";
 const root = join(import.meta.dirname, "..");
-const mediaDir = join(root, "media");
+export const mediaDir = join(root, "media");
 export const developmentBucket = "waao-website-development";
 export const buckets = [developmentBucket, "waao-website-production"];
 
 // 防盗链：桶里的对象只对从本环境站点发出的请求开放（浏览器按 strict-origin-when-cross-origin 带上站点来源）。
-// 复制地址直接打开、被别的网站引用、不带 Referer 的下载工具都会得到 403。本地开发走 Vite 提供的 media/，不经过桶
+// 复制地址直接打开、被别的网站引用、不带 Referer 的下载工具都会得到 403。本地开发用本机的对象存储，不经过桶
 export const referers: Record<string, string[]> = {
     [developmentBucket]: ["https://dev.waao.com.cn/*"],
     "waao-website-production": ["https://www.waao.com.cn/*", "https://waao.com.cn/*"]
 };
 
-// 允许跨域读取的站点：3D 海报贴图要用 CORS 读图
+// 允许跨域访问的站点：3D 海报贴图要用 CORS 读图，后台从浏览器直接上传（上传地址由后台签名，只在有效期内能用）
 const origins = [
     "https://www.waao.com.cn",
     "https://waao.com.cn",
@@ -76,7 +76,7 @@ interface Request {
     key?: string;
     query?: Record<string, string>;
     headers?: Record<string, string>;
-    body?: Buffer | string;
+    body?: Buffer<ArrayBuffer> | string;
 }
 
 // TOS V4 签名（TOS4-HMAC-SHA256），流程与 AWS SigV4 相同，密钥派生不加前缀
@@ -176,7 +176,7 @@ async function setup(bucket: string) {
         CORSRules: [
             {
                 AllowedOrigins: origins,
-                AllowedMethods: ["GET", "HEAD"],
+                AllowedMethods: ["GET", "HEAD", "PUT"],
                 AllowedHeaders: ["*"],
                 ExposeHeaders: ["ETag", "Content-Length", "Content-Range"],
                 MaxAgeSeconds: 86400
@@ -267,7 +267,7 @@ async function push(bucket: string) {
 }
 
 // 开发者拉取媒体：按桶里的清单下载，已有且 MD5 一致的跳过
-async function pull(bucket = developmentBucket) {
+export async function pull(bucket = developmentBucket) {
     // 桶开了防盗链，按该环境站点的来源读取
     const headers = { Referer: referers[bucket][0].replace("*", "") };
     const response = await fetch(publicUrl(bucket, "manifest.json"), { headers });

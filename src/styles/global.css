@@ -98,7 +98,8 @@
     --accent-on-ink: #d64b27;
     --accent-on-paper: #bd3e1f;
 
-    --cjk: "WAAO SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    /* WAAO 开头的是只含现有文案用字的小字体，先到先显示；后台新写的字由后面的完整思源黑体按需补上 */
+    --cjk: "WAAO SC", "Noto Sans SC Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --font-display: "Anton", var(--cjk);
     --font-body: "Inter", var(--cjk);
 
@@ -112,11 +113,11 @@
 }
 
 :root:lang(zh-TW) {
-    --cjk: "WAAO TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --cjk: "WAAO TC", "Noto Sans TC Variable", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
 :root:lang(ja) {
-    --cjk: "WAAO JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    --cjk: "WAAO JP", "Noto Sans JP Variable", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
 }
 
 *,

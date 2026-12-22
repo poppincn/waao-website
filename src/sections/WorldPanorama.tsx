@@ -1,9 +1,8 @@
 import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type PanInfo } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useBlock } from "../cms/block-context";
 import { useViewer } from "../components/viewer-context";
-import { world } from "../content/media";
 import { useI18n } from "../i18n";
-import { media } from "../lib/media";
 import { enableTilt, tiltX, useTap, useTiltState } from "../lib/sense";
 import styles from "./WorldPanorama.module.css";
 
@@ -12,11 +11,12 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 // 手机版的王城全景：宽幅图按画框高度铺开，左右倾斜手机（或手指拖动）环顾整幅，下方小地图标出看到的位置
 export default function WorldPanorama() {
     const { t } = useI18n();
+    const block = useBlock("world");
     const open = useViewer();
     const tilt = useTiltState();
     const frame = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState({ width: 390, height: 520 });
-    const picture = world.kingdom;
+    const picture = block.kingdom;
     const imageWidth = (size.height * picture.width) / picture.height;
     const range = Math.max(1, imageWidth - size.width);
     const center = useRef(0.5);
@@ -40,7 +40,7 @@ export default function WorldPanorama() {
     const follow = () => pan.set(clamp(center.current + tiltX.get() * 0.55));
     useMotionValueEvent(tiltX, "change", follow);
 
-    const tap = useTap(() => open([{ kind: "image", picture, alt: t.world.kingdom }]));
+    const tap = useTap(() => open([{ kind: "image", picture, alt: picture.alt }]));
 
     const onPan = (_event: unknown, info: PanInfo) => {
         center.current = clamp(center.current - info.delta.x / range);
@@ -54,11 +54,11 @@ export default function WorldPanorama() {
                     type="button"
                     className={styles.image}
                     style={{ x, width: imageWidth }}
-                    aria-label={t.world.kingdom}
+                    aria-label={picture.alt}
                     {...tap}
                 >
                     <img
-                        src={media(picture.src)}
+                        src={picture.src}
                         width={picture.width}
                         height={picture.height}
                         alt=""
@@ -81,10 +81,10 @@ export default function WorldPanorama() {
             </motion.div>
 
             <div className={styles.map} aria-hidden="true">
-                <img src={media(picture.src)} alt="" loading="lazy" decoding="async" draggable={false} />
+                <img src={picture.src} alt="" loading="lazy" decoding="async" draggable={false} />
                 <motion.span style={{ left: thumbLeft, width: `${thumb * 100}%` }} />
             </div>
-            <figcaption className={styles.caption}>{t.world.kingdom}</figcaption>
+            <figcaption className={styles.caption}>{picture.alt}</figcaption>
         </figure>
     );
 }
