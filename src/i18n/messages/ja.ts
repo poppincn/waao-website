@@ -21,6 +21,11 @@ const ja: Messages = {
         works: "作品",
         contact: "お問い合わせ"
     },
+    missing: {
+        title: "ページが見つかりません",
+        text: "アドレスが変わったか、公開が終了した可能性があります。",
+        home: "ホームへ戻る"
+    },
     hero: {
         scroll: "下へスクロール"
     },

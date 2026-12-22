@@ -21,6 +21,11 @@ const en: Messages = {
         works: "Works",
         contact: "Contact"
     },
+    missing: {
+        title: "Page not found",
+        text: "The address may have changed, or the page is no longer online.",
+        home: "Back to home"
+    },
     hero: {
         scroll: "Scroll down"
     },

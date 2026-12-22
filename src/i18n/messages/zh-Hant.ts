@@ -21,6 +21,11 @@ const zhHant: Messages = {
         works: "作品",
         contact: "合作洽談"
     },
+    missing: {
+        title: "找不到這一頁",
+        text: "地址可能改過，或者這一頁已經下線。",
+        home: "回到首頁"
+    },
     hero: {
         scroll: "向下捲動"
     },
