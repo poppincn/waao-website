@@ -48,6 +48,8 @@ export function robotsTxt(blocked: Agent[], siteUrl: string): string {
         "User-agent: *",
         "Allow: /",
         "Disallow: /_emdash/",
+        // 分享图和结构化数据里的图在这下面，见 share-image.ts
+        "Allow: /_emdash/api/media/file/",
         "",
         ...(blocked.length ? [...blocked.map(agent => `User-agent: ${agent}`), "Disallow: /", ""] : []),
         `Sitemap: ${siteUrl}/sitemap.xml`,

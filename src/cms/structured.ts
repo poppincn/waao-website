@@ -3,12 +3,14 @@
 import { brandName, company, studio } from "../content/brand";
 import { messages } from "../i18n";
 import { localeInfo, localePath, type Locale } from "../i18n/locales";
+import { atWidth } from "../lib/picture";
 import { siteUrl } from "../lib/site-env";
 import type { BlockData, BlockName, PageBlock } from "./blocks";
 import { type loadArticle, type loadPage, type Crumb } from "./content";
 import { articlesPath } from "./paths";
 import { answered } from "./faq";
 import { blank } from "./fields";
+import { outside } from "./share-image";
 
 type Node = Record<string, unknown>;
 
@@ -80,7 +82,7 @@ function series(work: BlockData<"work">, blocks: PageBlock[], url: string): Node
         name: work.title,
         description: work.synopsis.join("\n") || work.line || undefined,
         url,
-        image: pictures.length ? pictures.map(({ src }) => absolute(src)) : undefined,
+        image: pictures.length ? pictures.map(picture => outside(atWidth(picture, 1600))) : undefined,
         character: characters.length ? characters.map(({ name }) => ({ "@type": "Person", name })) : undefined
     };
 }
@@ -149,7 +151,7 @@ export function structuredArticle(
                 mainEntityOfPage: absolute(path),
                 datePublished: article.date?.iso,
                 dateModified: updatedAt?.toISOString(),
-                image: article.cover ? absolute(article.cover.src) : undefined,
+                image: article.cover ? outside(atWidth(article.cover, 1600)) : undefined,
                 articleSection: article.category?.label,
                 keywords: tags.length ? tags : undefined,
                 author: reference,
