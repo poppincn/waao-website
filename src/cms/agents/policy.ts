@@ -26,7 +26,8 @@ export const tools: Record<Level, readonly string[]> = {
         "menu_get",
         "menu_translations",
         "settings_get",
-        "review__list"
+        "review__list",
+        "review__search_checks"
     ],
     draft: [
         "content_create",
@@ -53,7 +54,8 @@ export const tools: Record<Level, readonly string[]> = {
         "menu_update",
         "menu_set_items",
         "media_update",
-        "settings_update"
+        "settings_update",
+        "review__set_crawlers"
     ]
 };
 

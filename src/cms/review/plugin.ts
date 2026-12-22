@@ -1,4 +1,4 @@
-// 审核与代理：代理用 MCP 工具提交，同事在后台的两个页面里处理。
+// 后台里官网自己加的三个页面：审核、代理、搜索与 AI。代理用 MCP 工具提交，同事在「审核」里处理。
 // 「能不能发布」在 src/cms/agents/gate.ts 里先拦一次，这里的发布前检查是第二道：不管从哪条路走到发布都会经过
 import { definePlugin, PluginRouteError } from "emdash";
 import type { RouteContext, StorageCollection } from "emdash";
@@ -6,6 +6,10 @@ import { z } from "astro/zod";
 import { listGrants, revoke, setLevel } from "../agents/grants";
 import { identity } from "../agents/identity";
 import { levels } from "../agents/policy";
+import { production } from "../../lib/site-env";
+import { groupTranslations, loadAll } from "../content";
+import { check, missingLocales, type Issue } from "../discover/checks";
+import { agents, blockCrawlers, blockedCrawlers, type Agent } from "../discover/crawlers";
 import type { Person, StoredSubmission, Submission } from "./submissions";
 
 const admin = 50;
@@ -75,6 +79,37 @@ const listInput = z.object({
         .describe("pending 待审核，approved 已通过，returned 已退回，withdrawn 已撤回；不填返回全部")
 });
 
+const crawlersInput = z.object({
+    blocked: z.array(z.enum(agents)).describe("要拦下的爬虫，写完整的名单；空数组表示全部允许")
+});
+
+export interface CheckedEntry {
+    collection: "pages" | "posts";
+    id: string;
+    locale: string;
+    title: string;
+    path: string;
+    issues: Issue[];
+}
+
+/** 逐页检查已经上线的内容。同一内容的几种语言放在一组，缺的语言记在这一组第一条上 */
+async function searchChecks(emdash: App.Locals["emdash"]): Promise<CheckedEntry[][]> {
+    return groupTranslations(await loadAll(emdash)).map(group => {
+        const missing = missingLocales(group.map(({ locale }) => locale));
+        return group.map(({ collection, id, locale, title, path, head, blocks }, index) => ({
+            collection,
+            id,
+            locale,
+            title,
+            path,
+            issues: [
+                ...check({ title: head.title, description: head.description, noindex: head.noindex, blocks }),
+                ...(index === 0 && missing.length ? [{ kind: "untranslated" as const, locales: missing }] : [])
+            ]
+        }));
+    });
+}
+
 const withdrawInput = z.object({ id: z.string().describe("review__list 返回的提交 ID") });
 
 export function createPlugin() {
@@ -88,7 +123,8 @@ export function createPlugin() {
             // 后台按路径开头判断当前入口，审核页放在根路径的话，打开代理页时它也会亮
             pages: [
                 { path: "/submissions", label: "审核", icon: "list-checks" },
-                { path: "/agents", label: "代理", icon: "robot" }
+                { path: "/agents", label: "代理", icon: "robot" },
+                { path: "/search", label: "搜索与 AI", icon: "globe" }
             ]
         },
         storage: { submissions: { indexes: ["status", "createdAt", ["status", "createdAt"], ["status", "entryId"]] } },
@@ -186,6 +222,23 @@ export function createPlugin() {
                     return { id: ctx.input.id, status: "withdrawn" };
                 }
             },
+            search: {
+                permission: "content:read_drafts",
+                handler: async () => {
+                    const { emdash, user } = current();
+                    const [blocked, groups] = await Promise.all([blockedCrawlers(emdash.db), searchChecks(emdash)]);
+                    return { canEdit: user.role >= editor, indexable: production, blocked, groups };
+                }
+            },
+            crawlers: {
+                permission: "content:publish_any",
+                input: crawlersInput,
+                handler: async (ctx: RouteContext<{ blocked: Agent[] }>) => {
+                    const { emdash } = current();
+                    await blockCrawlers(emdash.db, ctx.input.blocked);
+                    return { blocked: await blockedCrawlers(emdash.db) };
+                }
+            },
             // 以下几个只给后台页面用：代理的令牌调不到（见 allowsRest），也没有做成 MCP 工具
             return: {
                 permission: "content:publish_any",
@@ -261,6 +314,18 @@ export function createPlugin() {
                     description: "撤回一次还没处理的提交。草稿会保留。",
                     route: "withdraw",
                     input: withdrawInput
+                },
+                search_checks: {
+                    description:
+                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、缺少的语言。blocked 是现在被拦下的 AI 爬虫。",
+                    route: "search",
+                    input: z.object({})
+                },
+                set_crawlers: {
+                    description:
+                        "设置拦下哪些 AI 公司的爬虫，马上对线上生效。用于搜索的（OAI-SearchBot、Claude-SearchBot、PerplexityBot）拦下后，对应的 AI 搜索不再引用官网。先征得用户同意。",
+                    route: "crawlers",
+                    input: crawlersInput
                 }
             }
         }

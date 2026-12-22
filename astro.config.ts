@@ -31,13 +31,14 @@ export default defineConfig({
                 {
                     id: "review",
                     version: "1.0.0",
-                    displayName: "审核与代理",
-                    description: "审核同事和代理提交的改动，管理接入的代理",
+                    displayName: "审核、代理、搜索与 AI",
+                    description: "审核同事和代理提交的改动，管理接入的代理，检查搜索引擎和 AI 读到的内容",
                     entrypoint: fileURLToPath(new URL("./src/cms/review/plugin.ts", import.meta.url)),
                     adminEntry: fileURLToPath(new URL("./src/cms/review/admin/index.tsx", import.meta.url)),
                     adminPages: [
                         { path: "/submissions", label: "审核", icon: "list-checks" },
-                        { path: "/agents", label: "代理", icon: "robot" }
+                        { path: "/agents", label: "代理", icon: "robot" },
+                        { path: "/search", label: "搜索与 AI", icon: "globe" }
                     ]
                 }
             ],
