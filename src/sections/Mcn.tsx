@@ -179,26 +179,28 @@ export default function Mcn() {
 
             <Variant narrow={<McnDeck />} wide={<McnHand />} />
 
-            <div className={styles.services}>
-                <p className={styles.servicesTitle}>{block.servicesTitle}</p>
-                {block.services.map((group, groupIndex) => (
-                    <ul key={groupIndex} className={styles.chips}>
-                        <li className={styles.chipIndex}>{String(groupIndex + 1).padStart(2, "0")}</li>
-                        {group.items.map((item, index) => (
-                            <motion.li
-                                key={item}
-                                data-reveal
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.06, duration: 0.6, ease }}
-                            >
-                                {item}
-                            </motion.li>
-                        ))}
-                    </ul>
-                ))}
-            </div>
+            {block.services.length > 0 && (
+                <div className={styles.services}>
+                    <p className={styles.servicesTitle}>{block.servicesTitle}</p>
+                    {block.services.map((group, groupIndex) => (
+                        <ul key={groupIndex} className={styles.chips}>
+                            <li className={styles.chipIndex}>{String(groupIndex + 1).padStart(2, "0")}</li>
+                            {group.items.map((item, index) => (
+                                <motion.li
+                                    key={item}
+                                    data-reveal
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: index * 0.06, duration: 0.6, ease }}
+                                >
+                                    {item}
+                                </motion.li>
+                            ))}
+                        </ul>
+                    ))}
+                </div>
+            )}
 
             <div className={styles.goal}>
                 <p className={styles.goalLabel}>{block.goalLabel}</p>

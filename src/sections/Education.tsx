@@ -85,11 +85,13 @@ export default function Education() {
                 ))}
             </ol>
 
-            <div className={styles.partners}>
-                <Kicker index={number + 1} code={block.partnersCode} label={block.partnersLabel} />
-                <RevealText as="h2" className={`display ${styles.partnersTitle}`} text={block.partnersTitle} />
-                <Marquee />
-            </div>
+            {block.partners.length > 0 && (
+                <div className={styles.partners}>
+                    <Kicker index={number + 1} code={block.partnersCode} label={block.partnersLabel} />
+                    <RevealText as="h2" className={`display ${styles.partnersTitle}`} text={block.partnersTitle} />
+                    <Marquee />
+                </div>
+            )}
         </Section>
     );
 }
