@@ -1,4 +1,5 @@
 // 逐页检查搜索引擎和 AI 会用到的内容。只报确实要处理的事，不打分
+import type { PortableTextBlock } from "emdash";
 import { locales, type Locale } from "../../i18n/locales";
 import type { PageBlock } from "../blocks";
 import { blank, type Pair, type Picture } from "../fields";
@@ -48,11 +49,14 @@ export interface Checked {
     description: string;
     noindex: boolean;
     blocks: PageBlock[];
+    content: PortableTextBlock[];
 }
 
-export function check({ title, description, noindex, blocks }: Checked): Issue[] {
+export function check({ title, description, noindex, blocks, content }: Checked): Issue[] {
     const issues: Issue[] = [];
     const found = { pictures: new Set<string>(), unfilled: [] as string[] };
+    for (const { _type, _key, alt } of content as { _type: string; _key: string; alt?: string }[])
+        if (_type === "image" && !alt?.trim()) found.pictures.add(_key);
     for (const block of blocks) {
         walk(block.data, found);
         if (block.type === "faq")
