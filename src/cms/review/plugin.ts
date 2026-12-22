@@ -15,6 +15,9 @@ import {
     noteChanges,
     noteTitle,
     onlyDraft,
+    keepHome,
+    keepHomeOnline,
+    moved,
     pendingFor,
     personOf,
     recordDelete,
@@ -142,14 +145,15 @@ export function createPlugin() {
         },
         storage: { submissions: { indexes: ["status", "createdAt", ["status", "createdAt"], ["status", "entryId"]] } },
         hooks: {
-            "content:beforePublish": async event => onlyDraft() ?? noteChanges(event),
-            "content:beforeSchedule": async event => onlyDraft() ?? noteChanges(event),
-            "content:beforeUnpublish": async () => onlyDraft(),
+            "content:beforePublish": async event => onlyDraft() ?? (await keepHome(event)) ?? noteChanges(event),
+            "content:beforeSchedule": async event => onlyDraft() ?? (await keepHome(event)) ?? noteChanges(event),
+            "content:beforeUnpublish": async event => onlyDraft() ?? keepHomeOnline(event),
             "content:beforeDelete": async ({ collection, id }) => noteTitle(collection, id),
             "content:afterSave": async event => record(event.isNew ? "create" : "save", targetOf(event)),
             "content:afterPublish": async (event, ctx) => {
                 await settle(ctx, event.collection, String(event.content.id), "approved");
                 await record("publish", { ...targetOf(event), detail: takeChanges(event) });
+                await moved(event);
             },
             "content:afterSchedule": async (event, ctx) => {
                 const at = String(event.content.scheduledAt ?? "");
