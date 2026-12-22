@@ -31,15 +31,18 @@ export default defineConfig({
                 {
                     id: "review",
                     version: "1.0.0",
-                    displayName: "审核、代理、搜索与 AI",
-                    description: "审核同事和代理提交的改动，管理接入的代理，检查搜索引擎和 AI 读到的内容",
+                    displayName: "审核、操作记录、代理、搜索与 AI",
+                    description:
+                        "审核同事和代理提交的改动，记录谁做了什么，管理接入的代理，检查搜索引擎和 AI 读到的内容",
                     entrypoint: fileURLToPath(new URL("./src/cms/review/plugin.ts", import.meta.url)),
                     adminEntry: fileURLToPath(new URL("./src/cms/review/admin/index.tsx", import.meta.url)),
                     adminPages: [
                         { path: "/submissions", label: "审核", icon: "list-checks" },
+                        { path: "/activity", label: "操作记录", icon: "clock-counter-clockwise" },
                         { path: "/agents", label: "代理", icon: "robot" },
                         { path: "/search", label: "搜索与 AI", icon: "globe" }
-                    ]
+                    ],
+                    adminWidgets: [{ id: "waiting", title: "审核", size: "third" }]
                 }
             ],
             authProviders: [poppinAccount],

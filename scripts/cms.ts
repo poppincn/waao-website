@@ -8,6 +8,7 @@ import { Kysely } from "kysely";
 import { content, firstNav, pages } from "../cms/content.ts";
 import { schema } from "../cms/schema.ts";
 import { createStorage } from "../src/cms/storage.ts";
+import { createOwnTables } from "../src/cms/tables.ts";
 import { defaultLocale, locales } from "../src/i18n/locales.ts";
 import { buckets, mediaDir, pull } from "./tos.ts";
 
@@ -84,6 +85,7 @@ async function importContent() {
 
 try {
     await migrate();
+    await createOwnTables(db);
     const { blockTypes, collections, fields } = await apply(schema, { onConflict: "update" });
     console.log("内容结构：", JSON.stringify({ blockTypes, collections, fields }));
     await importContent();

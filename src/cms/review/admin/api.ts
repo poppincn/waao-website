@@ -1,5 +1,6 @@
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { useCallback, useEffect, useState } from "react";
+import type { StoredSubmission } from "../submissions";
 import { t } from "./strings";
 
 export async function call<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<T> {
@@ -21,6 +22,12 @@ export async function call<T>(method: "GET" | "POST" | "PUT", path: string, body
 
 export const review = <T>(route: string, body?: unknown) =>
     call<T>(body === undefined ? "GET" : "POST", `plugins/review/${route}`, body);
+
+export const loadSubmissions = () =>
+    review<{ me: string; canPublish: boolean; isAdmin: boolean; submissions: StoredSubmission[] }>("list", {});
+
+export const submissionPage = (batch: string) => `/_emdash/admin/plugins/review/submissions?batch=${batch}`;
+export const editorPage = (collection: string, id: string) => `/_emdash/admin/content/${collection}/${id}`;
 
 export interface Loaded<T> {
     data: T | null;

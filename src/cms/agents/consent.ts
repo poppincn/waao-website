@@ -1,7 +1,9 @@
 // 给代理授权的那一页。EmDash 自带的是英文，并把结构、全站导出、管理员这些不开放的权限也列出来让人选；
 // 这里只换文字、样式和权限清单，表单字段、按钮和防误点的脚本照旧用它的
 import type { APIContext, MiddlewareNext } from "astro";
+import { record } from "../activity";
 import styles from "./consent.css?raw";
+import { identity } from "./identity";
 
 export const consentPath = "/_emdash/oauth/authorize";
 
@@ -65,17 +67,23 @@ function textsFor({ request, cookies }: APIContext): Texts {
 
 const escape = (text: string) => text.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
 
-/** EmDash 只写了登记号。名字是代理自己报的，谁都能自称 Claude，所以把授权后回到哪个网站也写出来 */
-async function clientOf({ locals, url }: APIContext, texts: Texts): Promise<string> {
+/** EmDash 只写了登记号，名字要另外查 */
+async function nameOf({ locals, url }: APIContext): Promise<string> {
     const id = url.searchParams.get("client_id") ?? "";
     const client = await locals.emdash.db
         .selectFrom("_emdash_oauth_clients")
         .select("name")
         .where("id", "=", id)
         .executeTakeFirst();
+    return client?.name || id;
+}
+
+/** 名字是代理自己报的，谁都能自称 Claude，所以把授权后回到哪个网站也写出来 */
+async function clientOf(context: APIContext, texts: Texts): Promise<string> {
+    const { url } = context;
     const target = url.searchParams.get("redirect_uri") ?? "";
     const host = URL.canParse(target) ? new URL(target).host : target;
-    return `<strong>${escape(client?.name || id)}</strong><br>${escape(texts.returnTo(host))}`;
+    return `<strong>${escape(await nameOf(context))}</strong><br>${escape(texts.returnTo(host))}`;
 }
 
 function translate(html: string, texts: Texts, client: string): string {
@@ -108,6 +116,13 @@ export async function consent(context: APIContext, next: MiddlewareNext): Promis
         });
     }
     const response = await next();
+    const { emdash, user } = context.locals;
+    // 点了「允许」才会带着授权码回到代理那边
+    if (request.method === "POST" && user && response.headers.get("location")?.includes("code=")) {
+        const me = { id: user.id, name: user.name, role: user.role };
+        const title = await nameOf(context);
+        await identity.run({ emdash, user: me }, () => record("agent-connect", { title }));
+    }
     if (!response.headers.get("content-type")?.startsWith("text/html")) return response;
     const headers = new Headers(response.headers);
     headers.delete("content-length");

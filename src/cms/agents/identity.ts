@@ -5,6 +5,8 @@ import type { Level } from "./policy";
 export interface Identity {
     emdash: App.Locals["emdash"];
     user?: { id: string; name: string | null; role: number };
+    // 这位同事的改动要由别人通过后才上线（src/cms/review/members.ts）
+    reviewed?: boolean;
     // 只有带代理令牌的请求才有
     agent?: { id: string; level: Level };
 }

@@ -27,6 +27,7 @@ export const tools: Record<Level, readonly string[]> = {
         "menu_translations",
         "settings_get",
         "review__list",
+        "review__activity",
         "review__search_checks"
     ],
     draft: [
@@ -80,6 +81,20 @@ export interface EntryState {
 // 正文存成草稿，这几项没有草稿，保存就作用到线上
 const liveKeys = { taxonomies: "分类和标签", seo: "SEO 设置", bylines: "署名", publishedAt: "发布日期" } as const;
 
+/** 这次修改会不会绕过草稿、直接作用到线上。代理和要先审核的同事用同一套判断 */
+export type Risk = "missing" | "scheduled" | "delete" | "hide" | { labels: string[]; keys: string[] };
+
+export function riskOf(tool: string, args: Record<string, unknown>, entry: EntryState | undefined): Risk | null {
+    if (!entryTools.has(tool)) return null;
+    if (!entry) return "missing";
+    if (entry.scheduledAt) return "scheduled";
+    if (entry.status !== "published") return null;
+    if (tool === "content_delete") return "delete";
+    if (tool === "content_update" && args.status !== undefined) return "hide";
+    const live = Object.entries(liveKeys).filter(([key]) => args[key] !== undefined);
+    return live.length ? { keys: live.map(([key]) => key), labels: live.map(([, label]) => label) } : null;
+}
+
 const askColleague = "请让同事在后台处理，或由管理员在「代理」页把这个代理改成「可直接发布」。";
 
 /** 不允许时返回说给代理听的原因，允许时返回 null */
@@ -97,19 +112,22 @@ export function refusal(level: Level, tool: unknown, args: Record<string, unknow
     const status = tool === "content_create" || tool === "content_update" ? args.status : undefined;
     if (status !== undefined && status !== "draft")
         return "这个代理只能保存草稿。请去掉 status，改完用 review__submit 提交审核。";
-    if (!entryTools.has(String(tool))) return null;
 
-    if (!entry) return "没有找到这篇内容。";
-    if (entry.scheduledAt)
-        return `这篇内容已经定时发布，现在改动会跟着一起上线。请让同事先在后台取消定时，再继续修改。`;
-    if (entry.status !== "published") return null;
-
-    if (tool === "content_delete") return `这篇内容已经上线，删除会让它从网站上消失。${askColleague}`;
-    if (status !== undefined) return `这篇内容已经上线，改成草稿会让它从网站上消失。${askColleague}`;
-    const live = Object.entries(liveKeys).filter(([key]) => args[key] !== undefined);
-    if (live.length)
-        return `这篇内容已经上线，${live.map(([, label]) => label).join("、")}没有草稿，保存就会作用到线上。请去掉 ${live.map(([key]) => key).join("、")}，把要改的写进 review__submit 的说明，由同事修改。`;
-    return null;
+    const risk = riskOf(String(tool), args, entry);
+    switch (risk) {
+        case null:
+            return null;
+        case "missing":
+            return "没有找到这篇内容。";
+        case "scheduled":
+            return "这篇内容已经定时发布，现在改动会跟着一起上线。请让同事先在后台取消定时，再继续修改。";
+        case "delete":
+            return `这篇内容已经上线，删除会让它从网站上消失。${askColleague}`;
+        case "hide":
+            return `这篇内容已经上线，改成草稿会让它从网站上消失。${askColleague}`;
+        default:
+            return `这篇内容已经上线，${risk.labels.join("、")}没有草稿，保存就会作用到线上。请去掉 ${risk.keys.join("、")}，把要改的写进 review__submit 的说明，由同事修改。`;
+    }
 }
 
 const rest = {
