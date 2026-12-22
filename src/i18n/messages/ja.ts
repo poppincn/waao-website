@@ -7,6 +7,7 @@ const ja: Messages = {
     a11y: {
         skip: "本文へスキップ",
         home: "哇奥文化ホーム",
+        nav: "メインナビゲーション",
         menu: "メニューを開く",
         closeMenu: "メニューを閉じる",
         close: "閉じる",

@@ -7,6 +7,7 @@ const zhHans = {
     a11y: {
         skip: "跳到正文",
         home: "哇奥文化首页",
+        nav: "主导航",
         menu: "打开菜单",
         closeMenu: "关闭菜单",
         close: "关闭",

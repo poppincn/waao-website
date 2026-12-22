@@ -7,6 +7,7 @@ const en: Messages = {
     a11y: {
         skip: "Skip to content",
         home: "WAAO home",
+        nav: "Main navigation",
         menu: "Open menu",
         closeMenu: "Close menu",
         close: "Close",
