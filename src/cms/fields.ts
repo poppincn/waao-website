@@ -88,7 +88,11 @@ function plain(type: "string" | "text" | "url") {
 export const string = plain("string");
 /** 多行文字 */
 export const text = plain("text");
-export const url = plain("url");
+/** 网址。EmDash 不接受空字符串的网址，没填就不写这一项 */
+export const url = (label: string): Kind<string> => ({
+    ...plain("url")(label),
+    encode: (value, slug): Row => (value ? { [slug]: value } : {})
+});
 
 export function number(label: string, fallback: number): Kind<number> {
     return {

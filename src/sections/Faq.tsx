@@ -1,4 +1,5 @@
 import { useBlock, useBlockNumber, useHeading } from "../cms/block-context";
+import { answered } from "../cms/faq";
 import { RevealText } from "../components/Text";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Faq.module.css";
@@ -8,7 +9,8 @@ export default function Faq() {
     const block = useBlock("faq");
     const number = useBlockNumber();
     const heading = useHeading();
-    const groups = [...new Set(block.items.map(item => item.group))];
+    const items = answered(block.items);
+    const groups = [...new Set(items.map(item => item.group))];
 
     return (
         <Section tone="light" className={styles.faq} labelledBy="faq-title">
@@ -21,7 +23,7 @@ export default function Faq() {
                 <section key={group} className={styles.group}>
                     <h2>{group}</h2>
                     <div>
-                        {block.items
+                        {items
                             .filter(item => item.group === group)
                             .map((item, index) => (
                                 <details key={item.question} open={groupIndex === 0 && index === 0}>

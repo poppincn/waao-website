@@ -229,7 +229,7 @@ export const blocks = {
             title: string("片名"),
             line: text("一句话介绍"),
             pictures: images("主视觉：一张铺满，两张左右并排", 2),
-            facts: pairs("基本信息，如「题材：穿书」"),
+            facts: pairs("基本信息，如「题材：穿书」。冒号后面留空的不显示"),
             synopsis: lines("剧情，每段")
         }
     }),
@@ -242,7 +242,7 @@ export const blocks = {
             statement: text("公司介绍，一两句话"),
             picture: image("照片"),
             factsTitle: string("基本信息的标题"),
-            facts: pairs("基本信息，如「所在地：广州」"),
+            facts: pairs("基本信息，如「所在地：广州」。冒号后面留空的不显示"),
             honoursTitle: string("荣誉的标题"),
             honours: list("荣誉", { year: string("年份"), title: string("名称"), note: text("补充说明，可留空") })
         }
@@ -257,13 +257,13 @@ export const blocks = {
             items: list("问答", {
                 group: string("分组，如「合作」；同一组写一样的字"),
                 question: string("问题"),
-                answer: text("回答")
+                answer: text("回答，留空时这一条不显示")
             })
         }
     }),
     contact: block({
         label: "合作洽谈",
-        description: "联系人、邮箱和企业微信二维码",
+        description: "联系人、邮箱和企业微信二维码。放在首页以外的页面时，留空的栏目沿用首页的内容",
         numbers: 1,
         shape: {
             ...heading,

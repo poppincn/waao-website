@@ -144,20 +144,62 @@ export async function loadSite(
     };
 }
 
+/** 首页以外的「合作洽谈」留空的栏目沿用首页的，联系方式改一处就够 */
+export function inheritContact(blocks: PageBlock[], front: PageBlock[]): PageBlock[] {
+    const source = front.find(block => block.type === "contact")?.data;
+    if (!source) return blocks;
+    return blocks.map(block => {
+        if (block.type !== "contact") return block;
+        const own = Object.entries(block.data).filter(([, value]) => value.length);
+        return { ...block, data: { ...source, ...Object.fromEntries(own) } };
+    });
+}
+
+export interface Crumb {
+    title: string;
+    path: string;
+}
+
+// 地址里的上一级也是一个页面时，它就是这一页的上级：/works/rosa-and-tigris 的上级是 /works
+async function parentsOf(locale: Locale, slug: string): Promise<{ crumbs: Crumb[]; hints: CacheHint[] }> {
+    const parts = slug.split("/");
+    const parents = await Promise.all(
+        parts.slice(1).map(async (_, index) => {
+            const parent = parts.slice(0, index + 1).join("/");
+            const { entry, cacheHint } = await getEmDashEntry("pages", parent, { locale });
+            const row = entry && rowOf(entry);
+            return {
+                cacheHint,
+                crumb: row?.locale === locale ? { title: asText(row.title), path: pagePath(locale, parent) } : null
+            };
+        })
+    );
+    return { crumbs: parents.flatMap(({ crumb }) => crumb ?? []), hints: parents.map(({ cacheHint }) => cacheHint) };
+}
+
 export async function loadPage(locale: Locale, slug: string, emdash: Emdash | undefined) {
-    const { entry, cacheHint } = await getEmDashEntry("pages", slug, { locale });
+    const context = mediaContext(emdash);
+    const [{ entry, cacheHint }, front, parents] = await Promise.all([
+        getEmDashEntry("pages", slug, { locale }),
+        slug === homeSlug ? null : home(locale, context),
+        parentsOf(locale, slug)
+    ]);
     const row = entry && rowOf(entry);
     // 没有这种语言的版本时后台会退回简体中文，这里当作没有
     if (row?.locale !== locale) return null;
+    const own = toPageBlocks(row.blocks, context);
     return {
+        title: asText(row.title),
         head: head(
             row,
             slug === homeSlug ? asText(row.title) : withSiteName(locale, asText(row.title)),
             row.description
         ),
-        blocks: toPageBlocks(row.blocks, mediaContext(emdash)),
+        blocks: front ? inheritContact(own, front.blocks) : own,
+        parents: parents.crumbs,
+        updatedAt: row.updatedAt ? new Date(row.updatedAt as string | Date) : null,
         paths: await translatedPaths("pages", asText(row.id), pagePath),
-        cacheHint
+        cacheHint: mergeHints(cacheHint, front?.cacheHint, ...parents.hints)
     };
 }
 
@@ -251,41 +293,54 @@ export async function loadArticle(locale: Locale, slug: string, emdash: Emdash |
     };
 }
 
-interface SitemapEntry {
-    lastModified: string;
-    // 同一内容各语言版本的地址
-    paths: Partial<Record<Locale, string>>;
+export interface Listed {
+    collection: "pages" | "posts";
+    id: string;
+    // 同一内容的几种语言是一组
+    group: string;
+    locale: Locale;
+    path: string;
+    title: string;
+    head: Head;
+    blocks: PageBlock[];
+    updatedAt: string;
 }
 
-/** 站点地图：全部已发布、允许收录的页面与文章，同一内容的几种语言归在一起 */
-export async function loadSitemap(): Promise<SitemapEntry[]> {
+/** 全部已发布的页面与文章，每种语言各一条 */
+export async function loadAll(emdash: Emdash | undefined): Promise<Listed[]> {
+    const context = mediaContext(emdash);
     const sources = [
-        { collection: "pages", toPath: pagePath },
-        { collection: "posts", toPath: articlePath }
+        { collection: "pages", toPath: pagePath, description: "description" },
+        { collection: "posts", toPath: articlePath, description: "excerpt" }
     ] as const;
     const lists = await Promise.all(
-        sources.flatMap(({ collection, toPath }) =>
+        sources.flatMap(({ collection, toPath, description }) =>
             locales.map(async locale => {
                 const { entries, error } = await getEmDashCollection(collection, { locale, status: "published" });
                 if (error) throw error;
-                return entries
-                    .map(rowOf)
-                    .filter(data => !getSeoMeta({ data }).robots)
-                    .map(data => ({
+                return entries.map(rowOf).map((data): Listed => {
+                    const title = asText(data.title);
+                    return {
+                        collection,
+                        id: asText(data.id),
                         group: asText(data.translationGroup) || asText(data.id),
                         locale,
                         path: toPath(locale, asText(data.slug)),
+                        title,
+                        head: head(data, title, data[description]),
+                        blocks: toPageBlocks(data.blocks, context),
                         updatedAt: new Date(data.updatedAt as string | Date).toISOString()
-                    }));
+                    };
+                });
             })
         )
     );
-    const groups = new Map<string, SitemapEntry>();
-    for (const { group, locale, path, updatedAt } of lists.flat()) {
-        const entry = groups.get(group) ?? { lastModified: updatedAt, paths: {} };
-        entry.paths[locale] = path;
-        if (updatedAt > entry.lastModified) entry.lastModified = updatedAt;
-        groups.set(group, entry);
-    }
+    return lists.flat();
+}
+
+/** 同一内容的几种语言归到一起，顺序按第一次出现的来 */
+export function groupTranslations(items: Listed[]): Listed[][] {
+    const groups = new Map<string, Listed[]>();
+    for (const item of items) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
     return [...groups.values()];
 }

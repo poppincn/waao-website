@@ -1,16 +1,29 @@
 import type { APIRoute } from "astro";
-import { articlesPath, loadSitemap } from "../cms/content";
+import { articlesPath, groupTranslations, loadAll } from "../cms/content";
 import { localeInfo, locales } from "../i18n/locales";
 import { siteUrl } from "../lib/site-env";
 
-export const GET: APIRoute = async () => {
-    const entries = await loadSitemap();
-    const latest = entries.map(entry => entry.lastModified).sort();
-    const articles = {
-        lastModified: latest[latest.length - 1],
-        paths: Object.fromEntries(locales.map(locale => [locale, articlesPath(locale)]))
-    };
-    const urls = [...entries, ...(latest.length ? [articles] : [])].flatMap(({ lastModified, paths }) => {
+export const GET: APIRoute = async ({ locals }) => {
+    const items = (await loadAll(locals.emdash)).filter(({ head }) => !head.noindex);
+    const entries: { lastModified: string; paths: Partial<Record<string, string>> }[] = groupTranslations(items).map(
+        group => ({
+            lastModified: group
+                .map(({ updatedAt }) => updatedAt)
+                .sort()
+                .at(-1)!,
+            paths: Object.fromEntries(group.map(({ locale, path }) => [locale, path]))
+        })
+    );
+    const latest = entries
+        .map(({ lastModified }) => lastModified)
+        .sort()
+        .at(-1);
+    if (latest)
+        entries.push({
+            lastModified: latest,
+            paths: Object.fromEntries(locales.map(locale => [locale, articlesPath(locale)]))
+        });
+    const urls = entries.flatMap(({ lastModified, paths }) => {
         const versions = locales.flatMap(locale => (paths[locale] ? [{ locale, path: encodeURI(paths[locale]) }] : []));
         return versions.map(({ path }) =>
             [

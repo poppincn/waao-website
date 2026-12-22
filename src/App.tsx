@@ -37,10 +37,13 @@ const sections: Record<BlockName, ComponentType> = {
     contact: Contact
 };
 
+// 开头是浅色的区块。页面在服务器上就按它定底色，打开时不会先闪一下深色
+const light: ReadonlySet<BlockName> = new Set(["profile", "faq"]);
+
 /** 由区块组成的页面：后台里有哪些区块、什么顺序，这里就照着渲染 */
 export default function App({ locale, site, blocks }: { locale: Locale; site: Site; blocks: PageBlock[] }) {
     return (
-        <Shell locale={locale} site={site}>
+        <Shell locale={locale} site={site} tone={blocks[0] && light.has(blocks[0].type) ? "light" : "dark"}>
             {blocks.map((block, index) => {
                 const Section = sections[block.type];
                 // 各区块单独兜底：一块渲染出错只让这一块消失，不会把整页卸掉、只剩黑色底色（曾发生在 3D 海报环）

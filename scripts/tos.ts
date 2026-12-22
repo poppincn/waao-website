@@ -266,13 +266,15 @@ async function push(bucket: string) {
     console.log(`完成：${manifest.length} 个文件，清单已更新`);
 }
 
-// 开发者拉取媒体：按桶里的清单下载，已有且 MD5 一致的跳过
-export async function pull(bucket = developmentBucket) {
+// 开发者拉取媒体：按桶里的清单下载，已有且 MD5 一致的跳过；给了 only 就只取这几个文件
+export async function pull(bucket = developmentBucket, only?: ReadonlySet<string>) {
     // 桶开了防盗链，按该环境站点的来源读取
     const headers = { Referer: referers[bucket][0].replace("*", "") };
     const response = await fetch(publicUrl(bucket, "manifest.json"), { headers });
     if (!response.ok) throw new Error(`读取清单失败：HTTP ${response.status}`);
-    const manifest = (await response.json()) as ManifestEntry[];
+    const manifest = ((await response.json()) as ManifestEntry[]).filter(entry => !only || only.has(entry.key));
+    const missing = [...(only ?? [])].filter(key => !manifest.some(entry => entry.key === key));
+    if (missing.length) throw new Error(`桶 ${bucket} 里没有这些文件，先运行 pnpm media:push：${missing.join("、")}`);
     for (const entry of manifest) {
         const target = join(mediaDir, ...entry.key.split("/"));
         const existing = await readFile(target).catch(() => undefined);

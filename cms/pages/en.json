@@ -1,0 +1,175 @@
+{
+    "nav": {
+        "works": "Works",
+        "platform": "Platform",
+        "about": "About",
+        "faq": "FAQ"
+    },
+    "works": {
+        "title": "Short drama works",
+        "description": "Short dramas from WAAO Culture: Rosa & Tigris, The Tenth Loop and twelve overseas cases.",
+        "heading": "Works",
+        "tenthLoop": "Ten deaths. One bride. This time, she's the hunter."
+    },
+    "rosa": {
+        "title": "Rosa & Tigris",
+        "description": "Rosa & Tigris is a short drama in which modern screenwriter Caroline Green is forced into the gender-reversed world she wrote, as its notorious princess.",
+        "label": "Works",
+        "line": "A modern screenwriter steps into the world she wrote and becomes its most notorious princess.",
+        "facts": [
+            {
+                "label": "Genre",
+                "value": "Into-the-book, gender reversal, light fantasy"
+            },
+            {
+                "label": "Format",
+                "value": "Short drama"
+            },
+            {
+                "label": "Production",
+                "value": "WAAO Culture"
+            },
+            {
+                "label": "Episodes",
+                "value": ""
+            },
+            {
+                "label": "Platform",
+                "value": ""
+            },
+            {
+                "label": "Release",
+                "value": ""
+            }
+        ],
+        "synopsis": [
+            "Caroline Green is a modern urban screenwriter. She is forced into the gender-reversed world she herself wrote, in the body of the notorious noble princess Caroline Rosa.",
+            "On the other side of the story is Arthur Tigris, sole heir of the defeated House Tigris, who carries the shame of its fall and the pressure for revenge. Caroline grows from a fugitive into someone who can truly change this world."
+        ]
+    },
+    "about": {
+        "title": "About us",
+        "description": "Guangzhou Waao Culture Co., Ltd. focuses on short drama production and digital content operations: an AI tools platform, premium short drama and global distribution.",
+        "label": "About",
+        "heading": "About WAAO Culture",
+        "factsTitle": "Company profile",
+        "facts": [
+            {
+                "label": "Registered name",
+                "value": "广州哇奥文化有限公司"
+            },
+            {
+                "label": "English name",
+                "value": "Guangzhou Waao Culture Co., Ltd."
+            },
+            {
+                "label": "Brand",
+                "value": "WAAO, 哇奥文化"
+            },
+            {
+                "label": "Location",
+                "value": "Guangzhou, China"
+            },
+            {
+                "label": "Business",
+                "value": "AI tools platform, premium short drama production, global distribution"
+            },
+            {
+                "label": "In-house platform",
+                "value": "Waao Studio"
+            },
+            {
+                "label": "Founded",
+                "value": ""
+            },
+            {
+                "label": "Team size",
+                "value": ""
+            },
+            {
+                "label": "Address",
+                "value": ""
+            }
+        ],
+        "honoursTitle": "Recognition",
+        "honours": [
+            {
+                "year": "2026",
+                "title": "6th in the preliminary round and through to the finals, 15th China Innovation and Entrepreneurship Competition (Guangdong · Guangzhou)",
+                "note": "Also the 2026 Guangzhou Science and Technology Innovation Competition, industry track"
+            },
+            {
+                "year": "2025",
+                "title": "Chuxin List: AIGC Leading Institution of the Year",
+                "note": ""
+            },
+            {
+                "year": "",
+                "title": "Works recognized by the NRTA, CCTV and other official bodies",
+                "note": ""
+            }
+        ]
+    },
+    "faq": {
+        "title": "FAQ",
+        "description": "What WAAO Culture does, which works it has made, how to work together, what Waao Studio is and how to get in touch.",
+        "lead": "What people ask most about the company, our works and working together.",
+        "items": [
+            {
+                "group": "Company",
+                "question": "What does WAAO Culture do?",
+                "answer": "WAAO Culture (Guangzhou Waao Culture Co., Ltd.) focuses on short drama production and digital content operations. It has three lines of business: an AI tools platform, premium short drama production and global distribution, with end-to-end capability from content planning, script development and filming to post-production packaging and multi-platform distribution."
+            },
+            {
+                "group": "Company",
+                "question": "What is the team's background?",
+                "answer": "Core members come from the Central Academy of Drama and the Guangzhou Academy of Fine Arts. The team has experience in short drama production and overseas distribution."
+            },
+            {
+                "group": "Company",
+                "question": "What recognition has WAAO Culture received?",
+                "answer": "In 2025 WAAO Culture was named AIGC Leading Institution of the Year on the Chuxin List. In 2026 it placed 6th in the preliminary round of the 15th China Innovation and Entrepreneurship Competition (Guangdong · Guangzhou) and the 2026 Guangzhou Science and Technology Innovation Competition, industry track, and advanced to the finals."
+            },
+            {
+                "group": "Works",
+                "question": "Which works has WAAO Culture made?",
+                "answer": "Featured works include the short dramas Rosa & Tigris and The Tenth Loop. The Tenth Loop has 6.33 million saves and 65.9K likes on an overseas short drama platform. More overseas cases are on the Works page."
+            },
+            {
+                "group": "Works",
+                "question": "Which platforms does WAAO Culture work with?",
+                "answer": "WAAO Culture has partnerships with NetShort, TikTok, Dreamwave, Tencent WeTV, Fantawild, iReader Technology and more."
+            },
+            {
+                "group": "Working together",
+                "question": "How can we work with WAAO Culture?",
+                "answer": "There are four ways: IP production, AI adaptation of film and TV IP, AI short drama co-creation and brand AI MCN."
+            },
+            {
+                "group": "Working together",
+                "question": "What does brand AI MCN include?",
+                "answer": "Account positioning, topic planning, production, operations and data review, plus IP development, account matrix, content series and monetization. The goal is to turn one-off content delivery into a service that is repeatable, measurable and sustainable to operate."
+            },
+            {
+                "group": "Working together",
+                "question": "Do you work with universities?",
+                "answer": "Yes. WAAO Culture works with Guangzhou College of Commerce, Zhujiang College of South China Agricultural University, the Guangzhou Academy of Fine Arts and others, through founder lectures, AIGC training, AI filmmaking workshops and training bases, and industry projects in the curriculum."
+            },
+            {
+                "group": "Working together",
+                "question": "How do I contact WAAO Culture?",
+                "answer": "For business, email zhangweiqing@waaostudio.cn or message us on WeCom. The QR code is at the bottom of this page."
+            },
+            {
+                "group": "Waao Studio",
+                "question": "What is Waao Studio?",
+                "answer": "Waao Studio is WAAO Culture's in-house AI video creation platform. Its node-based workflow keeps script, storyboard and finished film on one canvas, and it can generate shot videos from reference images and prompts. It lives at www.waao.studio."
+            },
+            {
+                "group": "Waao Studio",
+                "question": "Is Waao Studio open to everyone, and what does it cost?",
+                "answer": ""
+            }
+        ]
+    }
+}
