@@ -41,6 +41,10 @@ const zhHans = {
         copied: "已复制",
         wecomQr: "企业微信咨询二维码"
     },
+    works: {
+        view: "查看作品",
+        synopsis: "剧情"
+    },
     articles: {
         title: "文章",
         description: "哇奥文化的公司新闻、活动与获奖、行业观点。",

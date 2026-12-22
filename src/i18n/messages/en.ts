@@ -41,6 +41,10 @@ const en: Messages = {
         copied: "Copied",
         wecomQr: "WeCom consultation QR code"
     },
+    works: {
+        view: "View project",
+        synopsis: "Synopsis"
+    },
     articles: {
         title: "Articles",
         description: "Company news, events and awards, and industry views from WAAO.",

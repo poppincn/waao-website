@@ -41,6 +41,10 @@ const ja: Messages = {
         copied: "コピーしました",
         wecomQr: "WeCom相談用QRコード"
     },
+    works: {
+        view: "作品を見る",
+        synopsis: "あらすじ"
+    },
     articles: {
         title: "記事",
         description: "哇奥文化の会社ニュース、イベントと受賞、業界の視点。",
