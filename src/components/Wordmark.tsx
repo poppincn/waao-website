@@ -1,4 +1,4 @@
-import { motion, type Variants } from "motion/react";
+import type { CSSProperties } from "react";
 
 /** 「waao」字标的各笔画，按从左到右的书写顺序排列，入场动画逐笔出现 */
 const strokes = [
@@ -15,27 +15,21 @@ const strokes = [
     "M822.13,73.42c2.38,16.35,6.66,61.73-21.58,99.29-5.48,7.29-11.45,13.31-17.39,18.27,47.19.24,86.57-36.79,91.21-85.47,5.3-55.65-36.5-102.88-90.83-104.25,6.76,5.15,17.95,15.05,26.7,31.01,9.25,16.9,11.36,32.55,11.89,41.16Z"
 ];
 
-const stroke: Variants = {
-    hidden: { opacity: 0, y: 60, filter: "blur(12px)" },
-    shown: (index: number) => ({
-        opacity: 1,
-        y: 0,
-        filter: "blur(0px)",
-        transition: { delay: 0.15 + index * 0.06, duration: 0.9, ease: [0.16, 1, 0.3, 1] }
-    })
-};
+const entrance = (index: number) =>
+    ({ "--delay": `${0.15 + index * 0.06}s`, "--from": "60px", "--blur": "blur(12px)" }) as CSSProperties;
 
 export default function Wordmark({ title, animate = false }: { title: string; animate?: boolean }) {
     return (
         <svg viewBox="0 0 874.82 194.76" role="img" aria-label={title} fill="currentColor" className="wordmark">
             <title>{title}</title>
-            {strokes.map((d, index) =>
-                animate ? (
-                    <motion.path key={d} d={d} custom={index} variants={stroke} initial="hidden" animate="shown" />
-                ) : (
-                    <path key={d} d={d} />
-                )
-            )}
+            {strokes.map((d, index) => (
+                <path
+                    key={d}
+                    d={d}
+                    className={animate ? "rise" : undefined}
+                    style={animate ? entrance(index) : undefined}
+                />
+            ))}
         </svg>
     );
 }

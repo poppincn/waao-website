@@ -69,7 +69,7 @@
     font-family: var(--font-display);
     font-size: 12px;
     letter-spacing: 0.16em;
-    color: var(--accent);
+    color: var(--accent-on-ink);
 }
 
 .meta strong {
@@ -99,6 +99,9 @@
 }
 
 .kicker {
+    --delay: 0.2s;
+    --from: 12px;
+
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.32em;
@@ -115,8 +118,16 @@
     overflow: visible;
 }
 
+@keyframes gather {
+    from {
+        opacity: 0;
+        letter-spacing: 1.4em;
+    }
+}
+
 .name {
     padding-left: 0.62em;
+    animation: gather 1.3s 0.85s var(--ease-out) backwards;
     font-family: var(--cjk);
     font-weight: 700;
     font-size: clamp(16px, 1.7vw, 24px);
@@ -124,6 +135,8 @@
 }
 
 .pillars {
+    --delay: 1.15s;
+
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -227,6 +240,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .name,
     .hint span {
         animation: none;
     }

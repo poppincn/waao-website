@@ -404,6 +404,33 @@ html[data-custom-cursor] dialog {
     transform-origin: 0 100%;
 }
 
+.reveal-opening {
+    display: block;
+}
+
+.reveal-opening .reveal-piece {
+    animation: reveal-up 0.9s calc(var(--order) * 30ms) var(--ease-out) backwards;
+}
+
+@keyframes reveal-up {
+    from {
+        transform: translateY(110%) rotate(4deg);
+    }
+}
+
+/* 首屏的字标与几行小字也是打开就看得到的，同样不等脚本 */
+.rise {
+    animation: rise 0.8s var(--delay, 0s) var(--ease-out) backwards;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--from, 16px));
+        filter: var(--blur, none);
+    }
+}
+
 /* 脚本没有运行时，入场动画的初始状态不能把内容藏起来 */
 .no-js [data-reveal] {
     opacity: 1 !important;
@@ -415,6 +442,11 @@ html[data-custom-cursor] dialog {
 @media (prefers-reduced-motion: reduce) {
     .site {
         --tone-speed: 0s;
+    }
+
+    .rise,
+    .reveal-opening .reveal-piece {
+        animation: none;
     }
 }
 
