@@ -50,7 +50,8 @@
 .log a:focus-visible,
 .waiting a:focus-visible,
 .switch:focus-visible,
-:is(.checks, .files) a:focus-visible,
+:is(.checks, .files, .ranking) a:focus-visible,
+.details summary:focus-visible,
 .field :is(textarea, input):focus-visible {
     outline: 2px solid var(--color-kumo-brand);
     outline-offset: 1px;
@@ -165,7 +166,7 @@
     cursor: pointer;
 }
 
-.tabs button[aria-selected="true"] {
+.tabs button:is([aria-selected="true"], [aria-pressed="true"]) {
     background: var(--color-kumo-base);
     box-shadow: 0 1px 2px #0000001a;
     color: var(--text-color-kumo-default);
@@ -1070,4 +1071,199 @@
     .loading {
         animation: none;
     }
+}
+
+/* ---- 访问统计 ---- */
+
+.ranges {
+    grid-template-columns: repeat(3, auto);
+    margin-bottom: 0;
+}
+
+.visits {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.figure {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.chart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+    /* 下面这一行放日期 */
+    padding-bottom: 24px;
+    color: var(--text-color-kumo-subtle);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    line-height: 16px;
+}
+
+.scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* 数字的中线对着横线 */
+    margin-block: -8px;
+    text-align: end;
+}
+
+.bars {
+    position: relative;
+    display: grid;
+    height: 200px;
+    border-radius: 4px;
+    background:
+        linear-gradient(var(--color-kumo-line) 0 0) 0 0 / 100% 1px no-repeat,
+        linear-gradient(var(--color-kumo-line) 0 0) 0 50% / 100% 1px no-repeat,
+        linear-gradient(var(--color-kumo-line) 0 0) 0 100% / 100% 1px no-repeat;
+}
+
+.bars:focus-visible {
+    outline: 2px solid var(--color-kumo-brand);
+    outline-offset: 4px;
+}
+
+/* 整列都能指，不用对准柱子 */
+.slot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-inline: 1px;
+}
+
+.slot i {
+    width: 100%;
+    max-width: 24px;
+    border-radius: 4px 4px 0 0;
+    background: var(--color-kumo-brand);
+}
+
+.bars:has([data-active]) .slot:not([data-active]) i {
+    opacity: 0.4;
+}
+
+.slot span {
+    position: absolute;
+    top: calc(100% + 8px);
+    white-space: nowrap;
+}
+
+.slot:last-child span {
+    right: 0;
+}
+
+.tip {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    display: grid;
+    padding: 6px 10px;
+    border: 1px solid var(--color-kumo-line);
+    border-radius: 8px;
+    background: var(--color-kumo-base);
+    box-shadow: 0 4px 12px #0000001a;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.tip b {
+    color: var(--text-color-kumo-default);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.spoken {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+.details summary {
+    width: fit-content;
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.details table {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.details :is(th, td) {
+    padding: 6px 0;
+    border-top: 1px solid var(--color-kumo-hairline);
+    font-weight: 400;
+    text-align: end;
+}
+
+.details thead th {
+    border-top: 0;
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+}
+
+.details th:first-child {
+    text-align: start;
+}
+
+.rankings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.ranking {
+    margin-top: 8px;
+}
+
+.ranking li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 16px;
+    padding: 8px 0;
+}
+
+.ranking li > * {
+    overflow-wrap: anywhere;
+}
+
+.ranking b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ranking a:hover {
+    text-decoration: underline;
+}
+
+.ranking li > :is(.meta, i) {
+    grid-column: 1 / -1;
+}
+
+.ranking i {
+    min-width: 4px;
+    height: 4px;
+    margin-top: 6px;
+    border-radius: 2px;
+    background: var(--color-kumo-brand);
 }

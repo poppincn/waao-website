@@ -28,7 +28,8 @@ export const tools: Record<Level, readonly string[]> = {
         "settings_get",
         "review__list",
         "review__activity",
-        "review__search_checks"
+        "review__search_checks",
+        "review__visits"
     ],
     draft: [
         "content_create",

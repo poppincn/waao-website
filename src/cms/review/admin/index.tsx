@@ -5,9 +5,16 @@ import EntryActivity from "./EntryActivity";
 import Review from "./Review";
 import Search from "./Search";
 import { t } from "./strings";
+import Visits from "./Visits";
 import Waiting from "./Waiting";
 
-export const pages = { "/submissions": Review, "/activity": Activity, "/agents": Agents, "/search": Search };
+export const pages = {
+    "/submissions": Review,
+    "/activity": Activity,
+    "/agents": Agents,
+    "/search": Search,
+    "/visits": Visits
+};
 
 export const widgets = { waiting: Waiting };
 

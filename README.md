@@ -40,6 +40,13 @@ The official website of WAAO (Guangzhou Waao Culture Co., Ltd.), built with Astr
 
 以下都从页面内容生成，不用另外维护：结构化数据（公司、作品、常见问题、文章、面包屑，`src/cms/structured.ts`）、`/sitemap.xml`、`/robots.txt`、`/llms.txt`、文章订阅（`/rss.xml`，其余语言在 `/en/rss.xml` 等）。分享到微信、领英等处的图，没有在后台单独选的话，用这一页第一张横图裁成 1200×630（`src/cms/share-image.ts`）。
 
+### 访问统计
+
+后台「访问统计」页看每天的浏览量、从哪里来（包括从 ChatGPT、豆包等 AI 应用）、哪些搜索引擎和 AI 的爬虫读过哪些页面。只累计次数：不写 Cookie，不存 IP，不区分是谁。登录过后台的同事不算访客。代码在 `src/cms/visits/`：
+
+- 访客由页面上的一小段脚本报给 `/api/view`，只认网站上真实存在的地址。
+- 爬虫不运行脚本，在页面缓存外面数（`page-cache.ts`），因为大部分请求由缓存直接回答，走不到别处。
+
 ### 让 AI 代理来改
 
 支持 MCP 的代理（例如 Claude）连接 `<站点>/_emdash/api/mcp`，用自己的出圈账号授权后就能读取和修改页面与文章，两类用的是同一组工具。后台「代理」页有连接步骤，也在那里调整级别或断开。
@@ -88,7 +95,7 @@ pnpm dev          # http://127.0.0.1:5180/
 cms/             内容结构，以及第一次部署时导入的首页、独立页面、导航与分类（四种语言）
 patches/         对依赖的补丁，原因写在 pnpm-workspace.yaml
 src/
-  cms/           区块定义、读取内容、对象存储；agents/ 管代理能做什么，discover/ 管搜索与 AI，review/ 是后台里自己加的几页
+  cms/           区块定义、读取内容、对象存储；agents/ 管代理能做什么，discover/ 管搜索与 AI，visits/ 是访问统计，review/ 是后台里自己加的几页
   auth/          后台登录：出圈账号
   pages/         地址：页面、文章列表、文章正文、站点地图、robots.txt、llms.txt
   layouts/       页面外框：标题、描述、分享卡片、多语言标记、字体

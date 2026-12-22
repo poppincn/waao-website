@@ -26,6 +26,8 @@ export interface OwnTables {
         version: Generated<number>;
         card: Generated<boolean>;
     };
+    // 每天每一页的次数，见 visits/visits.ts
+    waao_visits: { day: string; kind: string; source: string; path: string; count: number };
 }
 
 /** 和 EmDash 共用一个连接池，只是换成这几张表的类型 */
@@ -56,6 +58,16 @@ export async function createOwnTables(shared: unknown) {
         )
     `.execute(db);
     await sql`alter table waao_image_sizes add column if not exists card boolean not null default false`.execute(db);
+    await sql`
+        create table if not exists waao_visits (
+            day date not null,
+            kind text not null,
+            source text not null,
+            path text not null,
+            count integer not null,
+            primary key (day, kind, source, path)
+        )
+    `.execute(db);
     await sql`create table if not exists waao_signed_out (key text primary key, at timestamptz not null)`.execute(db);
     await sql`create index if not exists waao_activity_entry on waao_activity (entry_id, id)`.execute(db);
     await sql`create index if not exists waao_activity_user on waao_activity (user_id, id)`.execute(db);
