@@ -9,7 +9,7 @@ import { join } from "node:path";
 import subsetFont from "subset-font";
 import { brandName, icp } from "../src/content/brand.ts";
 import { content, homes } from "../cms/content.ts";
-import type { Locale } from "../src/i18n/locales.ts";
+import { localeInfo, type Locale } from "../src/i18n/locales.ts";
 import en from "../src/i18n/messages/en.ts";
 import ja from "../src/i18n/messages/ja.ts";
 import zhHans from "../src/i18n/messages/zh-Hans.ts";
@@ -108,7 +108,8 @@ const contentOf = (locale: Locale) =>
         content.menus.filter(menu => menu.locale === locale),
         content.taxonomies.filter(taxonomy => taxonomy.locale === locale)
     ]);
-const shared = collect([brandName, icp.number]);
+// 每种语言的页面都会列出四种语言的名称；▶ 是播放按钮
+const shared = collect([brandName, icp.number, localeInfo, "▶"]);
 // 标题拉丁字体覆盖基本拉丁与常用标点
 const latin =
     Array.from({ length: 0x7e - 0x20 + 1 }, (_, index) => String.fromCodePoint(0x20 + index)).join("") +
