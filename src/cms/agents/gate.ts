@@ -3,10 +3,11 @@ import type { APIContext, MiddlewareNext } from "astro";
 import { record } from "../activity";
 import { adminAction, subjectOf, toolAction } from "../activity-routes";
 import { editOf, memberRefusal } from "../review/member-policy";
+import { fileReplaced, mediaTag } from "../images";
 import { needsReview } from "../review/members";
 import { levelOf } from "./grants";
 import { identity } from "./identity";
-import { allows, allowsRest, entryTools, instructions, refusal, type EntryState, type Level } from "./policy";
+import { allows, allowsRest, entryTools, instructions, refusal, slugOnly, type EntryState, type Level } from "./policy";
 
 type Emdash = App.Locals["emdash"];
 type Json = Record<string, unknown>;
@@ -126,11 +127,19 @@ async function nameOf(emdash: Emdash, path: string): Promise<string> {
 }
 
 /** 人用浏览器登录后台的写操作：先看能不能做，做成了再记一笔 */
-async function person(request: Request, path: string, emdash: Emdash, reviewed: boolean, next: MiddlewareNext) {
+async function person(
+    { request, cache }: Pick<APIContext, "request" | "cache">,
+    path: string,
+    emdash: Emdash,
+    reviewed: boolean,
+    next: MiddlewareNext
+) {
     const { method } = request;
     const body = await jsonOf(request);
+    const edit = editOf(method, path);
+    const skipsDraft = edit && slugOnly(edit.tool, body);
+    if (skipsDraft) return refuse("SKIPS_DRAFT", skipsDraft);
     if (reviewed) {
-        const edit = editOf(method, path);
         const reason = memberRefusal(
             method,
             path,
@@ -142,11 +151,19 @@ async function person(request: Request, path: string, emdash: Emdash, reviewed: 
     const done = adminAction(method, path, body);
     const title = done ? await nameOf(emdash, path) : "";
     const response = await next();
-    if (done && response.ok) await record(done.action, { ...(title ? { title } : {}), ...done.target });
+    if (response.status >= 400 && method === "DELETE" && (await response.clone().text()).includes("DELETE_BLOCKED"))
+        return refuse("DELETE_BLOCKED", "首页不能删除，删掉后网站会打不开。");
+    if (!done || !response.ok) return response;
+    if (done.action === "media-replace") {
+        await fileReplaced(subjectOf(path)!.id);
+        if (cache.enabled) await cache.invalidate({ tags: [mediaTag] });
+    }
+    await record(done.action, { ...(title ? { title } : {}), ...done.target });
     return response;
 }
 
-export async function agentGate({ locals, request, url }: APIContext, next: MiddlewareNext): Promise<Response> {
+export async function agentGate(context: APIContext, next: MiddlewareNext): Promise<Response> {
+    const { locals, request, url } = context;
     const { emdash, user, tokenScopes, tokenId } = locals;
     if (!emdash?.db || !user) return next();
     const me = { id: user.id, name: user.name, role: user.role };
@@ -155,7 +172,7 @@ export async function agentGate({ locals, request, url }: APIContext, next: Midd
     const reviewed = isApi && (await needsReview(emdash.db, user.id));
     if (!tokenScopes)
         return identity.run({ emdash, user: me, reviewed }, () =>
-            isApi && isWrite ? person(request, url.pathname.slice(api.length), emdash, reviewed, next) : next()
+            isApi && isWrite ? person(context, url.pathname.slice(api.length), emdash, reviewed, next) : next()
         );
 
     const id = tokenId ?? "";

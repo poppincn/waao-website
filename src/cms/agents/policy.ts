@@ -97,6 +97,15 @@ export function riskOf(tool: string, args: Record<string, unknown>, entry: Entry
 
 const askColleague = "请让同事在后台处理，或由管理员在「代理」页把这个代理改成「可直接发布」。";
 
+/**
+ * 只改地址、不带 data 时，EmDash 跳过草稿直接改线上的地址，也就不会经过审核和发布时的检查，所以谁都不行。
+ * 后台的编辑器每次都带着 data
+ */
+export const slugOnly = (tool: string, args: Record<string, unknown>): string | null =>
+    tool === "content_update" && args.slug !== undefined && args.data === undefined
+        ? "改 slug 时请同时带上 data（可以是空对象 {}），这样会先存成草稿；不带的话会直接改动线上的地址。"
+        : null;
+
 /** 不允许时返回说给代理听的原因，允许时返回 null */
 export function refusal(level: Level, tool: unknown, args: Record<string, unknown>, entry?: EntryState): string | null {
     if (!allows(level, tool)) {
@@ -107,6 +116,8 @@ export function refusal(level: Level, tool: unknown, args: Record<string, unknow
             ? "这个代理只能起草。改完请用 review__submit 提交审核，同事通过后上线。"
             : `这个操作会直接改动线上网站，这个代理只能起草。${askColleague}`;
     }
+    const skipsDraft = slugOnly(String(tool), args);
+    if (skipsDraft) return skipsDraft;
     if (level !== "draft") return null;
 
     const status = tool === "content_create" || tool === "content_update" ? args.status : undefined;

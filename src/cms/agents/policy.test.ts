@@ -39,6 +39,7 @@ describe("只能起草的代理", () => {
         expect(check("content_create", { status: "draft" })).toBeNull();
         expect(check("content_update", { data: {}, taxonomies: {}, status: "draft" }, draft)).toBeNull();
         expect(check("content_update", { data: {}, slug: "x" }, live)).toBeNull();
+        expect(check("content_update", { slug: "x" }, live)).toContain("data");
         expect(check("revision_restore", {}, live)).toBeNull();
         expect(check("content_delete", {}, draft)).toBeNull();
         // 查询工具也有叫 status 的参数，那是筛选条件
