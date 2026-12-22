@@ -103,6 +103,7 @@ describe("逐页检查", () => {
         const content = [
             { _type: "image", _key: "a", alt: "" },
             { _type: "image", _key: "b", alt: "说明" },
+            { _type: "image", _key: "d", asset: { alt: "媒体库里写的说明" } },
             { _type: "block", _key: "c", children: [] }
         ];
         expect(check({ ...base, content })).toEqual([{ kind: "alt", count: 1 }]);

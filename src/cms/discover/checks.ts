@@ -55,8 +55,8 @@ export interface Checked {
 export function check({ title, description, noindex, blocks, content }: Checked): Issue[] {
     const issues: Issue[] = [];
     const found = { pictures: new Set<string>(), unfilled: [] as string[] };
-    for (const { _type, _key, alt } of content as { _type: string; _key: string; alt?: string }[])
-        if (_type === "image" && !alt?.trim()) found.pictures.add(_key);
+    for (const node of content as { _type: string; _key: string; alt?: string; asset?: { alt?: string } }[])
+        if (node._type === "image" && !(node.alt || node.asset?.alt)?.trim()) found.pictures.add(node._key);
     for (const block of blocks) {
         walk(block.data, found);
         if (block.type === "faq")
