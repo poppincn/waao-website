@@ -113,7 +113,9 @@ deploy/          线上的编排与 Caddy 配置
 
 站点由 Dokploy 从本仓库构建发布：推送 `main` 发布正式环境 https://www.waao.com.cn ，推送 `develop` 发布开发环境 https://dev.waao.com.cn （仅限开发人员）。
 
-一套有两个容器（`Dockerfile`、`deploy/docker-compose.yml`）：`web` 是 Caddy，在 8080 端口提供静态文件、压缩与缓存头（`deploy/Caddyfile`），其余转给 `app`；`app` 渲染页面并提供后台，启动前先升级数据库（`scripts/cms.ts`），初始内容分批导入，每批只导入一次（`cms/content.ts`），图片从本环境的桶里取，所以新图片要先 `pnpm media:push` 再部署。TLS 与域名在外层的共享入口。
+一套有三个常驻容器（`Dockerfile`、`deploy/docker-compose.yml`）：`web` 与 `web-standby` 是一样的 Caddy，在 8080 端口提供静态文件、压缩与缓存头（`deploy/Caddyfile`），其余转给 `app`；`app` 渲染页面并提供后台，启动前先升级数据库（`scripts/cms.ts`），初始内容分批导入，每批只导入一次（`cms/content.ts`），图片从本环境的桶里取，所以新图片要先 `pnpm media:push` 再部署。TLS 与域名在外层的共享入口。
+
+发布时访客不会断线，前提是部署命令分两步：先 `up -d --wait app`，再 `up -d --wait` 其余。第一步换 `web-standby` 与 `app`，`app` 停的几秒由旧的 `web` 等着；第二步换 `web`，请求走 `web-standby`。新旧版本的脚本、样式都留在 `assets` 卷里，每次发布由一次性的 `assets` 容器放进去。
 
 两个环境共用同一份编排，差异在 Dokploy 写入的 `deploy/.env`：
 

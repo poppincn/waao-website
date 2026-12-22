@@ -19,24 +19,56 @@
 		-Server
 	}
 
-	# 带哈希的构建产物（脚本、样式、字体）内容一变文件名就变，可以长期缓存；
-	# public/ 里的固定文件名与页面每次都向服务器确认，发布后马上生效。
-	@hashed path /assets/*
-	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	# public/ 里的固定文件名与页面每次都向服务器确认，发布后马上生效
 	header ?Cache-Control "no-cache"
+
+	# 带哈希的构建产物（脚本、样式、字体）内容一变文件名就变，可以长期缓存。本镜像里没有的到共用的卷里找，那里新旧版本都有
+	# （见 docker-compose.yml 的 assets）：发布途中新旧页面各要各的文件，都要得到。真没有时回 404 且不许缓存，不要让它渲染一遍首页。
+	handle /assets/* {
+		@own file
+		@shared file {
+			root /shared
+		}
+		handle @own {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle @shared {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server {
+				root /shared
+			}
+		}
+		handle {
+			header Cache-Control "no-store"
+			respond 404
+		}
+	}
 
 	@file file
 	handle @file {
 		file_server
 	}
-	# 旧版本的资源文件已经没有时直接回 404，不要让它渲染一遍首页
-	handle @hashed {
-		respond 404
-	}
 	handle {
 		reverse_proxy app:4321 {
 			# 后台按来源地址限制登录等操作的频率
 			header_up X-Real-IP {client_ip}
+			# 发布时 app 要停几秒（换容器、导入内容）：连不上就等它起来再转发，访客只觉得慢一下。连不上时请求还没发出去，
+			# 重试不会重复提交；已经发出去又断掉的，只有 GET 会重试。app 真挂了，最多等这么久就回下面的 503。
+			lb_try_duration 20s
+			lb_try_interval 250ms
+			transport http {
+				dial_timeout 2s
+				# 连上了却一直不回应，也不让访客无限等下去
+				response_header_timeout 60s
+			}
 		}
+	}
+
+	handle_errors 502 503 504 {
+		header Cache-Control "no-store"
+		header Content-Type "text/plain; charset=utf-8"
+		header Retry-After "10"
+		respond "哇奥文化官网正在更新，请稍后再试。" 503
 	}
 }

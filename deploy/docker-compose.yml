@@ -4,29 +4,64 @@
 # 公网入口是 poppin-infra 的共享 Caddy：web 加入本环境的入口网络，用「环境名-web」别名暴露。
 name: ${APP_NAME:?}
 
+# 发布时不断线，靠分两步换容器（Dokploy 里的部署命令：先 up app，再 up 其余）。Compose 在一次 up 里会先把要换的容器全停掉再逐个
+# 启动，所以两个 web 不能在同一步里换：
+#   第一步  assets 把新版本的资源文件放进共用的卷，换 web-standby 与 app。请求走旧的 web，app 停的几秒由它等着（Caddyfile 的 lb_try_duration）
+#   第二步  换 web，请求走 web-standby
+# app 依赖 web-standby 只是为了让它跟着第一步换，不要改成反过来。
+
+x-web: &web
+    image: ${WEB_IMAGE:?}
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    volumes:
+        - assets:/shared/assets:ro
+    healthcheck:
+        test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/favicon.svg"]
+        interval: 10s
+        timeout: 5s
+        retries: 6
+        start_period: 5s
+        start_interval: 1s
+    networks:
+        default: {}
+        # 两个 web 用同一个别名，入口连不上其中一个就连另一个
+        edge:
+            aliases: ["${WEBSITE_ENV:?}-web"]
+
 services:
     web:
-        image: ${WEB_IMAGE:?}
+        <<: *web
         build:
             context: ..
             dockerfile: Dockerfile
             target: web
-        restart: unless-stopped
         depends_on:
             app:
                 condition: service_healthy
-        mem_limit: 128m
-        cpus: 0.5
-        healthcheck:
-            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/favicon.svg"]
-            interval: 10s
-            timeout: 5s
-            retries: 6
-            start_period: 5s
-        networks:
-            default: {}
-            edge:
-                aliases: ["${WEBSITE_ENV:?}-web"]
+
+    web-standby:
+        <<: *web
+
+    # 每次发布跑一遍就退出：把本版本的资源文件放进共用的卷，删掉 30 天没再用到的旧文件。留着旧文件，发布前就打开着页面的访客
+    # 才能继续加载脚本。先拷到旁边再改名过去，正在下载的不受影响，中途断掉也不会留下半个文件。
+    assets:
+        image: ${WEB_IMAGE:?}
+        user: root
+        network_mode: none
+        command:
+            - sh
+            - -euc
+            - |
+                cd /shared/assets
+                rm -rf .new && mkdir .new
+                cp /srv/assets/* .new/
+                mv -f .new/* .
+                rmdir .new
+                find . -type f -mtime +30 -delete
+        volumes:
+            - assets:/shared/assets
 
     app:
         image: ${APP_IMAGE:?}
@@ -35,6 +70,11 @@ services:
             dockerfile: Dockerfile
             target: app
         restart: unless-stopped
+        depends_on:
+            assets:
+                condition: service_completed_successfully
+            web-standby:
+                condition: service_started
         env_file: /etc/poppin/env/${WEBSITE_ENV:?}.env
         environment:
             SITE_URL: ${SITE_URL:?}
@@ -56,6 +96,7 @@ services:
 
 volumes:
     data:
+    assets:
 
 networks:
     # 由 poppin-infra 的 edge/networks.sh 创建；本栈 down 时不会连带删掉入口网络。
