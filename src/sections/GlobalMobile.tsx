@@ -9,7 +9,7 @@ import { useHydrated } from "../lib/hooks";
 import { photo } from "../lib/picture";
 import { Kicker } from "../lib/tone";
 import { useVariantId } from "../lib/variant-context";
-import { supportsWebGL, whenIdle } from "../lib/webgl";
+import { supportsWebGL } from "../lib/webgl";
 import styles from "./GlobalMobile.module.css";
 
 const loadRing = () => import("./MobileRing");
@@ -34,11 +34,11 @@ export default function GlobalMobile() {
     const [failed, setFailed] = useState(false);
     const use3d = hydrated && webgl && !reduce && !failed;
 
-    // 三维环的脚本（three.js）在浏览器空闲时先下载好，滚到这里不用再等；贴图仍是快到这一屏才加载
+    // 三维环的脚本（three.js，约 900 KB）还差三屏时先下载，滚到这里不用再等；没往下看的人不替他下载。贴图仍是快到这一屏才加载
+    const soon = useInView(host, { margin: "300% 0px", once: true });
     useEffect(() => {
-        if (!use3d) return;
-        return whenIdle(() => void loadRing().catch(() => {}));
-    }, [use3d]);
+        if (use3d && soon) void loadRing().catch(() => {});
+    }, [use3d, soon]);
 
     const onReady = useCallback(() => setReady(true), []);
     const onLost = useCallback(() => setFailed(true), []);
