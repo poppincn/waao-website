@@ -222,7 +222,7 @@ export function createPlugin() {
                     const { user } = current();
                     const all = user.role >= editor;
                     const [page, people] = await Promise.all([
-                        // 投稿者和作者只看自己的；看某一篇的记录时不限
+                        // 贡献者和作者只看自己的；看某一篇的记录时不限
                         listActivity(all || ctx.input.entryId ? ctx.input : { ...ctx.input, userId: user.id }),
                         all && !ctx.input.before && !ctx.input.entryId ? peopleInActivity() : []
                     ]);
@@ -420,7 +420,7 @@ export function createPlugin() {
                 },
                 search_checks: {
                     description:
-                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、打不开的站内链接（links-broken）、指向旧地址的链接（links-moved）、和别的页面重复的标题或描述、简体中文改过之后没跟上的译文（outdated）、缺少的语言。clean 是没有问题的篇数，blocked 是现在被拦下的 AI 爬虫。",
+                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文本、还没填的项目（unfilled，网站上不显示）、打不开的站内链接（links-broken）、指向旧地址的链接（links-moved）、和别的页面重复的标题或描述、简体中文改过之后没跟上的译文（outdated）、缺少的语言。clean 是没有问题的篇数，blocked 是现在被拦下的 AI 爬虫。",
                     route: "search",
                     input: z.object({})
                 },

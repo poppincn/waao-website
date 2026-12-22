@@ -5,7 +5,7 @@ import css from "./admin.module.css";
 import { t } from "./strings";
 import { Dialog, Failed, Loading } from "./ui";
 
-// 投稿者本来就不能发布，管理员的改动不用审核，要设的只有作者和编辑
+// 贡献者本来就不能发布，管理员的改动不用审核，要设的只有作者和编辑
 const [author, administrator] = [30, 50];
 
 export default function Members({ onClose }: { onClose: () => void }) {

@@ -27,7 +27,7 @@ describe("页面上看到的内容对应哪个字段", () => {
 
     it("前面带斜杠的栏目名也对得上", () => expect(at("/ PLATFORM")).toEqual([["code"]]));
 
-    it("图片按媒体库的键找，替代文字显示成图注时也能点", () => {
+    it("图片按媒体库的键找，替代文本显示成图注时也能点", () => {
         expect(leaves.find(({ media }) => media === "k.webp")?.path).toEqual(["screens", 0, "image"]);
         expect(at("截图")).toEqual([["screens", 0, "image"]]);
     });

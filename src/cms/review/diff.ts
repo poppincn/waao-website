@@ -36,7 +36,7 @@ const rowsOf = (value: unknown) => (Array.isArray(value) ? (value as unknown[]).
 /** 栏目名后面括号里的是填写说明，这里用不着 */
 export const shortLabel = (label: string) => label.replace(/（.*）$/, "");
 
-/** 图片和视频存的是一整条媒体信息，只看是哪个文件、替代文字是什么 */
+/** 图片和视频存的是一整条媒体信息，只看是哪个文件、替代文本是什么 */
 export function mediaOf(value: unknown): { key: string; src: string; alt: string } | null {
     if (!isRow(value)) return null;
     const key = isRow(value.meta) && typeof value.meta.storageKey === "string" ? value.meta.storageKey : "";
