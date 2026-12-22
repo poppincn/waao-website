@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import type { ArticleCard as Card } from "../cms/content";
+import { photo } from "../lib/picture";
 import styles from "./Articles.module.css";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -21,9 +22,7 @@ function Cover({ article, eager }: { article: Card; eager: boolean }) {
         <div className={styles.cover}>
             {cover ? (
                 <img
-                    src={cover.src}
-                    width={cover.width}
-                    height={cover.height}
+                    {...photo(cover, "(width < 820px) 90vw, 45vw")}
                     alt=""
                     loading={eager ? "eager" : "lazy"}
                     decoding="async"

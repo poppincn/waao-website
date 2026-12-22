@@ -10,6 +10,7 @@ import {
 import { useState, type ReactNode } from "react";
 import type { Picture } from "../cms/fields";
 import { useI18n } from "../i18n";
+import { photo } from "../lib/picture";
 import { buzz, tiltX, tiltY, useTap } from "../lib/sense";
 import styles from "./Deck.module.css";
 import { useViewer, type ViewerItem } from "./viewer-context";
@@ -93,9 +94,7 @@ function Card({ card, depth, total, onFling }: CardProps) {
                 {...tap}
             >
                 <img
-                    src={card.picture.src}
-                    width={card.picture.width}
-                    height={card.picture.height}
+                    {...photo(card.picture, "(width < 820px) 90vw, 480px")}
                     alt=""
                     loading="lazy"
                     decoding="async"

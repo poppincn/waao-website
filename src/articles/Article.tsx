@@ -4,6 +4,7 @@ import Shell from "../components/Shell";
 import { RevealText } from "../components/Text";
 import { messages } from "../i18n";
 import type { Locale } from "../i18n/locales";
+import { photo } from "../lib/picture";
 import type { Site } from "../lib/site-context";
 import ArticleCard, { ArticleMeta } from "./ArticleCard";
 import styles from "./Articles.module.css";
@@ -34,9 +35,7 @@ export default function Article({ locale, site, path, article, tags, latest, chi
                 {cover && (
                     <img
                         className={styles.articleCover}
-                        src={cover.src}
-                        width={cover.width}
-                        height={cover.height}
+                        {...photo(cover, "(width < 1200px) 100vw, 1200px")}
                         alt={cover.alt}
                         fetchPriority="high"
                     />

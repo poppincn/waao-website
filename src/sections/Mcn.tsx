@@ -6,6 +6,7 @@ import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
 import { format, useI18n } from "../i18n";
 import { useNarrow } from "../lib/hooks";
+import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
 import styles from "./Mcn.module.css";
@@ -128,9 +129,7 @@ function McnHand() {
                         onBlur={() => setFocused(null)}
                     >
                         <img
-                            src={image.src}
-                            width={image.width}
-                            height={image.height}
+                            {...photo(image, "(width < 820px) 45vw, 20vw")}
                             alt={image.alt || title}
                             loading="lazy"
                             decoding="async"

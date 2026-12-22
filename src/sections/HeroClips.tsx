@@ -16,6 +16,7 @@ import Wordmark from "../components/Wordmark";
 import { useViewer } from "../components/viewer-context";
 import { brandName } from "../content/brand";
 import { format, useI18n } from "../i18n";
+import { atWidth } from "../lib/picture";
 import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
 import { buzz, enableTilt, tiltX, tiltY, useTap, useTiltState } from "../lib/sense";
@@ -160,7 +161,8 @@ export default function HeroClips() {
     };
 
     const film = films[index];
-    const playFull = () => open([{ kind: "video", src: film.video, poster: film.poster.src, title: film.title }]);
+    const playFull = () =>
+        open([{ kind: "video", src: film.video, poster: atWidth(film.poster, 960), title: film.title }]);
     const tap = useTap(playFull);
 
     return (
@@ -197,7 +199,7 @@ export default function HeroClips() {
                                             ? item.loop || undefined
                                             : undefined
                                     }
-                                    poster={item.loopPoster.src}
+                                    poster={atWidth(item.loopPoster, 960)}
                                     {...videoGuard}
                                     {...wechatInline}
                                     muted

@@ -18,6 +18,8 @@ export interface OwnTables {
     };
     // 出圈账号那边退出或停用了的登录。key 是 sid:会话号 或 sub:账号号
     waao_signed_out: { key: string; at: Date };
+    // 每张图缩好了哪几种宽度，widths 为空还没处理过。文件被替换一次 version 加一，写在地址后面让浏览器重新下载
+    waao_image_sizes: { storage_key: string; widths: number[] | null; version: Generated<number> };
 }
 
 /** 和 EmDash 共用一个连接池，只是换成这几张表的类型 */
@@ -38,6 +40,13 @@ export async function createOwnTables(shared: unknown) {
             locale text,
             title text not null default '',
             detail text not null default ''
+        )
+    `.execute(db);
+    await sql`
+        create table if not exists waao_image_sizes (
+            storage_key text primary key,
+            widths integer[],
+            version integer not null default 0
         )
     `.execute(db);
     await sql`create table if not exists waao_signed_out (key text primary key, at timestamptz not null)`.execute(db);

@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import type { Picture } from "../cms/fields";
 import { format, useI18n } from "../i18n";
+import { photo } from "../lib/picture";
 import styles from "./PhotoCards.module.css";
 import { useViewer } from "./viewer-context";
 
@@ -48,9 +49,7 @@ export default function PhotoCards({ cards }: { cards: PhotoCard[] }) {
                                 {pictures.slice(0, 2).map((picture, pictureIndex) => (
                                     <img
                                         key={pictureIndex}
-                                        src={picture.src}
-                                        width={picture.width}
-                                        height={picture.height}
+                                        {...photo(picture, "(width < 820px) 110vw, 45vw")}
                                         alt=""
                                         loading="lazy"
                                         decoding="async"

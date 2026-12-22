@@ -6,6 +6,7 @@ import { RevealText } from "../components/Text";
 import { useViewer, type ViewerItem } from "../components/viewer-context";
 import { format, useI18n } from "../i18n";
 import { useHydrated } from "../lib/hooks";
+import { photo } from "../lib/picture";
 import { Kicker } from "../lib/tone";
 import { useVariantId } from "../lib/variant-context";
 import { supportsWebGL, whenIdle } from "../lib/webgl";
@@ -90,7 +91,7 @@ export default function GlobalMobile() {
                                     aria-label={format(t.a11y.viewPoster, { title: poster.title })}
                                     onClick={() => open(gallery, index)}
                                 >
-                                    <img src={poster.image.src} alt="" loading="lazy" decoding="async" />
+                                    <img {...photo(poster.image, "60vw")} alt="" loading="lazy" decoding="async" />
                                 </button>
                             </li>
                         ))}

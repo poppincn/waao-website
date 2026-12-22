@@ -6,6 +6,7 @@ import { RevealText } from "../components/Text";
 import { useViewer, type ViewerItem } from "../components/viewer-context";
 import { format, useI18n } from "../i18n";
 import { useHydrated } from "../lib/hooks";
+import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
 import { useVariantId } from "../lib/variant-context";
@@ -44,7 +45,9 @@ function GlobalRing() {
         return whenIdle(() => {
             // 预载失败不要紧，挂载时会照常再加载
             void loadRing().catch(() => {});
-            void import("./poster-textures").then(textures => textures.warmPosterTextures(posters)).catch(() => {});
+            void import("./poster-textures")
+                .then(({ maxTexture, warmPosterTextures }) => warmPosterTextures(posters, maxTexture.desktop))
+                .catch(() => {});
         });
     }, [use3d, posters]);
 
@@ -97,9 +100,7 @@ function GlobalRing() {
                                 onClick={() => open(gallery, index)}
                             >
                                 <img
-                                    src={poster.image.src}
-                                    width={poster.image.width}
-                                    height={poster.image.height}
+                                    {...photo(poster.image, "(width < 820px) 45vw, 200px")}
                                     alt=""
                                     loading="lazy"
                                     decoding="async"

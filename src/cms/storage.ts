@@ -29,9 +29,15 @@ export function createStorage(): Storage {
     // 服务器自己读写走内网地址；浏览器直传的地址要用公网能打开的那个来签
     const signer = connect(process.env.S3_PUBLIC_ENDPOINT).storage;
     const upload = storage.upload.bind(storage);
+    const remove = storage.delete.bind(storage);
     return Object.assign(storage, {
         getSignedUploadUrl: signer.getSignedUploadUrl.bind(signer),
         upload: (options: Parameters<typeof upload>[0]) => upload({ cacheControl, ...options }),
+        // 删掉一张图时，缩小的几份也不能再打开（名字见 src/cms/images.ts）
+        delete: async (key: string) => {
+            const { files } = await storage.list({ prefix: `${key}.w` });
+            await Promise.all([key, ...files.map(file => file.key)].map(remove));
+        },
         // 浏览器直传的文件由 EmDash 复制成正式文件，它的复制不能带缓存头
         copy: async ({ sourceKey, key, contentType }: { sourceKey: string; key: string; contentType: string }) => {
             await client.send(

@@ -4,6 +4,7 @@ import { useBlock, useBlockNumber } from "../cms/block-context";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
 import { useFinePointer } from "../lib/hooks";
+import { cover, photo } from "../lib/picture";
 import { tiltX, tiltY } from "../lib/sense";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
@@ -29,9 +30,7 @@ function Portal() {
             <div className={styles.portalStage}>
                 <motion.div className={styles.portal} style={{ clipPath }}>
                     <motion.img
-                        src={block.portal.src}
-                        width={block.portal.width}
-                        height={block.portal.height}
+                        {...cover(block.portal, "100vw", "100vh")}
                         alt={block.portal.alt}
                         style={{ scale: imageScale }}
                         loading="lazy"
@@ -97,9 +96,7 @@ function Character({ index }: { index: number }) {
                 onClick={() => open([{ kind: "image", picture, alt: picture.alt, caption: character.name }])}
             >
                 <img
-                    src={picture.src}
-                    width={picture.width}
-                    height={picture.height}
+                    {...photo(picture, "(width < 820px) 90vw, 45vw")}
                     alt={picture.alt || character.name}
                     loading="lazy"
                     decoding="async"
@@ -125,9 +122,7 @@ function KingdomParallax() {
     return (
         <figure ref={ref} className={styles.kingdom}>
             <motion.img
-                src={block.kingdom.src}
-                width={block.kingdom.width}
-                height={block.kingdom.height}
+                {...cover(block.kingdom, "100vw", "87vh")}
                 alt={block.kingdom.alt}
                 style={{ y }}
                 loading="lazy"

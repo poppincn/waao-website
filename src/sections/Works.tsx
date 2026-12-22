@@ -6,6 +6,7 @@ import type { Picture } from "../cms/fields";
 import { RevealText } from "../components/Text";
 import { useViewer } from "../components/viewer-context";
 import { format, useI18n } from "../i18n";
+import { cover, photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import styles from "./Works.module.css";
 
@@ -55,9 +56,7 @@ function FeatureItem({ feature }: { feature: Feature }) {
         <>
             <div className={styles.picture}>
                 <motion.img
-                    src={image.src}
-                    width={image.width}
-                    height={image.height}
+                    {...(wide ? cover(image, "100vw", "100vh") : photo(image, "(width < 820px) 72vw, 460px"))}
                     alt={image.alt || feature.title}
                     style={wide ? { y } : undefined}
                     loading="lazy"
@@ -112,9 +111,7 @@ export default function Works() {
                         {block.posters.map(({ title, image, href }, index) => {
                             const picture = (
                                 <img
-                                    src={image.src}
-                                    width={image.width}
-                                    height={image.height}
+                                    {...photo(image, "(width < 820px) 64vw, 33vw")}
                                     alt={format(t.global.poster, { title })}
                                     loading="lazy"
                                     decoding="async"

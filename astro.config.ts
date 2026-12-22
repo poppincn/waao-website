@@ -12,8 +12,9 @@ export default defineConfig({
     adapter: node({ mode: "standalone" }),
     server: { host: "127.0.0.1", port: 5180 },
     i18n: { defaultLocale, locales: [...locales] },
-    // 页面渲染一次后放在内存里，后台改了内容再失效；访客看到的速度接近静态文件
-    cache: { provider: memoryCache() },
+    // 页面渲染一次后放在内存里，后台改了内容再失效；访客看到的速度接近静态文件。
+    // 只认网站用到的参数：在地址后面随便加参数，不会每种都渲染、都存一份（一份二百多 KB）
+    cache: { provider: memoryCache({ max: 200, query: { include: ["page", "_preview", "_edit"] } }) },
     // 后台的登录会话放在运行目录的 .data 里，线上挂成数据卷；七天没用就要重新登录
     session: { driver: sessionDrivers.fsLite({ base: ".data/sessions" }), ttl: 7 * 24 * 60 * 60 },
     build: { assets: "assets" },
