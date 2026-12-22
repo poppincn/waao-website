@@ -25,8 +25,22 @@ export default defineConfig({
             storage: { entrypoint: fileURLToPath(new URL("./src/cms/storage.ts", import.meta.url)), config: {} },
             // 首屏短片的完整版有几十 MB
             maxUploadSize: 300 * 1024 * 1024,
-            // 代理接口先关着：等「代理只能起草、由人审核」的把关做好再打开，不能先给出直接发布的能力
-            mcp: false,
+            // 外部代理的接口。代理能做什么由 src/cms/agents 把关：默认只能起草，由人审核后上线
+            mcp: true,
+            plugins: [
+                {
+                    id: "review",
+                    version: "1.0.0",
+                    displayName: "审核与代理",
+                    description: "审核同事和代理提交的改动，管理接入的代理",
+                    entrypoint: fileURLToPath(new URL("./src/cms/review/plugin.ts", import.meta.url)),
+                    adminEntry: fileURLToPath(new URL("./src/cms/review/admin/index.tsx", import.meta.url)),
+                    adminPages: [
+                        { path: "/submissions", label: "审核", icon: "list-checks" },
+                        { path: "/agents", label: "代理", icon: "robot" }
+                    ]
+                }
+            ],
             authProviders: [poppinAccount],
             // 表结构由发布时的 scripts/cms.ts 升级，网站进程只检查、不改表
             migrations: { runtime: "check" },
