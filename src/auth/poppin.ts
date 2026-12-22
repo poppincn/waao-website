@@ -10,6 +10,8 @@ export interface PoppinIdentity {
     name: string;
     // 出圈账号核实过的手机号，E.164 格式
     phone: string | null;
+    // 在出圈账号那边的会话号，那边退出时按它结束这里的登录
+    sessionId: string | null;
 }
 
 interface Metadata {
@@ -27,6 +29,9 @@ interface Config {
 
 const timeout = 10_000;
 export const callbackPath = "/_emdash/api/auth/poppin/callback";
+// 下面两个由出圈账号的服务器直接调用，地址登记在它的产品配置里（deploy/README.md）
+export const logoutPath = "/_emdash/api/auth/poppin/backchannel-logout";
+export const accountChangedPath = "/_emdash/api/auth/poppin/account-changed";
 
 export function poppinConfig(): Config | null {
     const { POPPIN_ISSUER, POPPIN_CLIENT_ID, POPPIN_CLIENT_SECRET } = process.env;
@@ -94,6 +99,10 @@ export async function startLogin(config: Config, redirectUri: string): Promise<{
 
 // RFC 6749 第 2.3.1 节：客户端号与密钥先做表单编码，再拼进 HTTP Basic
 const formEncode = (value: string) => new URLSearchParams({ v: value }).toString().slice(2);
+const basicOf = ({ clientId, clientSecret }: Config) =>
+    `Basic ${Buffer.from(`${formEncode(clientId)}:${formEncode(clientSecret)}`).toString("base64")}`;
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 export async function finishLogin(
     config: Config,
@@ -102,10 +111,9 @@ export async function finishLogin(
     { nonce, verifier }: PendingLogin
 ): Promise<PoppinIdentity> {
     const { metadata, keys } = await discover(config);
-    const basic = Buffer.from(`${formEncode(config.clientId)}:${formEncode(config.clientSecret)}`).toString("base64");
     const response = await get(metadata.token_endpoint, {
         method: "POST",
-        headers: { authorization: `Basic ${basic}`, accept: "application/json" },
+        headers: { authorization: basicOf(config), accept: "application/json" },
         body: new URLSearchParams({
             grant_type: "authorization_code",
             code,
@@ -132,10 +140,61 @@ export async function finishLogin(
     }
     if (claims.nonce !== nonce) throw new PoppinError("nonce 对不上");
     if (claims.azp !== undefined && claims.azp !== config.clientId) throw new PoppinError("令牌不是发给本站的");
-    const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
     return {
         accountId: claims.sub!,
         name: text(claims.name) || text(claims.nickname),
-        phone: claims.phone_number_verified === true ? text(claims.phone_number) || null : null
+        phone: claims.phone_number_verified === true ? text(claims.phone_number) || null : null,
+        sessionId: text(claims.sid) || null
     };
+}
+
+/** 出圈账号的服务器推来的令牌：签名、签发方、受众和类型都要对，签发超过十分钟的当作重放 */
+async function verifyPushed(config: Config, token: string, typ: string): Promise<Record<string, unknown>> {
+    const { keys } = await discover(config);
+    try {
+        const { payload } = await jwtVerify(token.trim(), keys, {
+            issuer: config.issuer,
+            audience: config.clientId,
+            algorithms: ["RS256"],
+            typ,
+            clockTolerance: 30,
+            maxTokenAge: 600,
+            requiredClaims: ["jti"]
+        });
+        return payload;
+    } catch (error) {
+        throw new PoppinError("推送的令牌验不过", { cause: error });
+    }
+}
+
+const has = (events: unknown, name: string) => typeof events === "object" && events !== null && name in events;
+
+/** 后端登出通知（OIDC Back-Channel Logout）。带会话号时只结束那一次登录，没有时结束这个人的全部登录 */
+export async function verifyLogout(config: Config, token: string) {
+    const { events, nonce, sub, sid } = await verifyPushed(config, token, "logout+jwt");
+    if (!has(events, "http://schemas.openid.net/event/backchannel-logout") || nonce !== undefined)
+        throw new PoppinError("不是登出令牌");
+    if (!text(sub) && !text(sid)) throw new PoppinError("登出令牌里没有说是谁");
+    return { accountId: text(sub) || null, sessionId: text(sid) || null };
+}
+
+/** 账号通知（RFC 8935 推送的安全事件）：资料变了，或者账号注销了。通知不带资料，变了什么要另外去取 */
+export async function verifyAccountEvent(config: Config, token: string) {
+    const { events, sub } = await verifyPushed(config, token, "secevent+jwt");
+    const deleted = has(events, "urn:poppin:event:account-deleted");
+    if (!deleted && !has(events, "urn:poppin:event:account-changed")) throw new PoppinError("不认识的账号事件");
+    if (!text(sub)) throw new PoppinError("账号通知里没有说是谁");
+    return { accountId: text(sub), deleted };
+}
+
+/** 这个账号在出圈账号里还能不能用 */
+export async function isAccountActive(config: Config, accountId: string): Promise<boolean> {
+    const response = await get(`${config.issuer}/api/product/accounts/${encodeURIComponent(accountId)}`, {
+        headers: { authorization: basicOf(config), accept: "application/json" }
+    });
+    const body = (await response.json().catch(() => null)) as { code?: unknown; disabled?: unknown } | null;
+    if (response.status === 404 && body?.code === "account_not_found") return false;
+    if (!response.ok || typeof body?.disabled !== "boolean")
+        throw new PoppinError(`取账号资料失败（${response.status}）`);
+    return !body.disabled;
 }

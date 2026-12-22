@@ -18,4 +18,8 @@ declare namespace App {
         tokenScopes?: string[];
         tokenId?: string;
     }
+    interface SessionData {
+        // 用出圈账号登录时记下：哪个账号、那边的哪次登录、什么时候
+        poppin?: { accountId: string; sessionId: string | null; at: number };
+    }
 }
