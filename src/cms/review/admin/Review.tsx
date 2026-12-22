@@ -1,15 +1,13 @@
 import { useMemo, useState } from "react";
-import { localeInfo, locales, type Locale } from "../../../i18n/locales";
 import { compare, without, type Group, type Row } from "../diff";
 import type { StoredSubmission } from "../submissions";
-import { call, messageOf, review, useLoad } from "./api";
+import { call, loadSubmissions, messageOf, review, useLoad } from "./api";
 import css from "./admin.module.css";
+import { authorOf, batchesOf, languageOf, type Batch } from "./batches";
 import ChangeCard from "./ChangeCard";
+import Members from "./Members";
 import { ago, formatTime, t } from "./strings";
 import { Button, Dialog, Failed, Loading, Notice, PageHeader } from "./ui";
-
-// EmDash 的角色：编辑及以上可以发布任何人的内容
-const editor = 40;
 
 interface Item {
     id: string;
@@ -23,21 +21,6 @@ interface Entry {
     submission: StoredSubmission;
     // 内容已经删除时为空
     current: { item: Item; rev: string; draft: Row; groups: Group[]; fresh: boolean } | null;
-}
-
-type Batch = [StoredSubmission, ...StoredSubmission[]];
-
-function batchesOf(submissions: StoredSubmission[]): Batch[] {
-    const batches = new Map<string, Batch>();
-    for (const submission of submissions) {
-        const batch = batches.get(submission.batch);
-        if (batch) batch.push(submission);
-        else batches.set(submission.batch, [submission]);
-    }
-    // 几种语言一起提交时，按网站的语言顺序排
-    for (const batch of batches.values())
-        batch.sort((a, b) => locales.indexOf(a.locale as Locale) - locales.indexOf(b.locale as Locale));
-    return [...batches.values()];
 }
 
 async function loadEntry(submission: StoredSubmission): Promise<Entry> {
@@ -65,9 +48,6 @@ async function loadEntry(submission: StoredSubmission): Promise<Entry> {
         return { submission, current: null };
     }
 }
-
-const authorOf = ({ agent, by }: StoredSubmission) => (agent ? t.via(agent.name || t.unnamed, by.name) : by.name);
-const languageOf = (submission: StoredSubmission) => localeInfo[submission.locale as Locale]?.name ?? submission.locale;
 
 /** 没有要去掉的就直接发布；有的话先把草稿改成剩下的内容 */
 async function publish({ submission, current }: Entry, rejected: ReadonlySet<string>, scheduledAt?: string) {
@@ -329,12 +309,10 @@ const batchInUrl = () => new URLSearchParams(window.location.search).get("batch"
 
 export default function Review() {
     const { data, error, reload } = useLoad("review", async () => {
-        const [me, { submissions }] = await Promise.all([
-            call<{ id: string; role: number }>("GET", "auth/me"),
-            review<{ submissions: StoredSubmission[] }>("list", {})
-        ]);
-        return { me, batches: batchesOf(submissions) };
+        const { submissions, ...rest } = await loadSubmissions();
+        return { ...rest, batches: batchesOf(submissions) };
     });
+    const [settingMembers, setSettingMembers] = useState(false);
     const [tab, setTab] = useState<"pending" | "done">();
     const [chosen, setChosen] = useState(batchInUrl);
     const batches = useMemo(() => {
@@ -362,7 +340,10 @@ export default function Review() {
     };
     return (
         <div className={css.page}>
-            <PageHeader title={t.review} hint={t.reviewHint} />
+            <PageHeader title={t.review} hint={t.reviewHint}>
+                {data.isAdmin && <Button onClick={() => setSettingMembers(true)}>{t.members}</Button>}
+            </PageHeader>
+            {settingMembers && <Members onClose={() => setSettingMembers(false)} />}
             <div className={css.columns} data-open={current !== undefined}>
                 <div className={css.list}>
                     <div className={css.tabs} role="tablist">
@@ -417,8 +398,8 @@ export default function Review() {
                                 <Pending
                                     key={current[0].batch}
                                     batch={current}
-                                    canPublish={data.me.role >= editor}
-                                    me={data.me.id}
+                                    canPublish={data.canPublish}
+                                    me={data.me}
                                     onDone={() => {
                                         choose(null);
                                         void reload();

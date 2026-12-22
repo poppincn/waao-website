@@ -1,5 +1,9 @@
-// 代理令牌的每个请求都从这里过。人用浏览器登录的请求不受影响
+// 后台的每个请求都从这里过：带代理令牌的按代理的级别放行，改动要先审核的同事只能起草，其余的人不受影响
 import type { APIContext, MiddlewareNext } from "astro";
+import { record } from "../activity";
+import { adminAction, subjectOf, toolAction } from "../activity-routes";
+import { editOf, memberRefusal } from "../review/member-policy";
+import { needsReview } from "../review/members";
 import { levelOf } from "./grants";
 import { identity } from "./identity";
 import { allows, allowsRest, entryTools, instructions, refusal, type EntryState, type Level } from "./policy";
@@ -7,7 +11,8 @@ import { allows, allowsRest, entryTools, instructions, refusal, type EntryState,
 type Emdash = App.Locals["emdash"];
 type Json = Record<string, unknown>;
 
-const mcpPath = "/_emdash/api/mcp";
+const api = "/_emdash/api/";
+const mcpPath = `${api}mcp`;
 
 const isObject = (value: unknown): value is Json =>
     typeof value === "object" && value !== null && !Array.isArray(value);
@@ -79,6 +84,12 @@ async function mcp(request: Request, emdash: Emdash, level: Level, next: Middlew
     await reviewTools;
 
     const response = await next();
+    if (message.method === "tools/call") {
+        const { name, arguments: input } = message.params as Json;
+        const done = toolAction(String(name), isObject(input) ? input : {});
+        if (done && response.ok && !(await response.clone().text()).includes('"isError":true'))
+            await record(done.action, done.target);
+    }
     if (message.method === "tools/list")
         return amend(response, result => ({
             ...result,
@@ -89,25 +100,71 @@ async function mcp(request: Request, emdash: Emdash, level: Level, next: Middlew
     return response;
 }
 
+const refuse = (code: string, message: string) => Response.json({ error: { code, message } }, { status: 403 });
+
+const jsonOf = async (request: Request): Promise<Json> => {
+    if (!request.headers.get("content-type")?.includes("json")) return {};
+    const body: unknown = await request
+        .clone()
+        .json()
+        .catch(() => null);
+    return isObject(body) ? body : {};
+};
+
+async function nameOf(emdash: Emdash, path: string): Promise<string> {
+    const subject = subjectOf(path);
+    if (!subject) return "";
+    const row =
+        subject.table === "media"
+            ? await emdash.db
+                  .selectFrom("media")
+                  .select("filename as name")
+                  .where("id", "=", subject.id)
+                  .executeTakeFirst()
+            : await emdash.db.selectFrom("users").select("name").where("id", "=", subject.id).executeTakeFirst();
+    return row?.name ?? "";
+}
+
+/** 人用浏览器登录后台的写操作：先看能不能做，做成了再记一笔 */
+async function person(request: Request, path: string, emdash: Emdash, reviewed: boolean, next: MiddlewareNext) {
+    const { method } = request;
+    const body = await jsonOf(request);
+    if (reviewed) {
+        const edit = editOf(method, path);
+        const reason = memberRefusal(
+            method,
+            path,
+            body,
+            edit ? await entryState(emdash, edit.tool, edit.args) : undefined
+        );
+        if (reason) return refuse("NEEDS_REVIEW", reason);
+    }
+    const done = adminAction(method, path, body);
+    const title = done ? await nameOf(emdash, path) : "";
+    const response = await next();
+    if (done && response.ok) await record(done.action, { ...(title ? { title } : {}), ...done.target });
+    return response;
+}
+
 export async function agentGate({ locals, request, url }: APIContext, next: MiddlewareNext): Promise<Response> {
     const { emdash, user, tokenScopes, tokenId } = locals;
     if (!emdash?.db || !user) return next();
-    const person = { id: user.id, name: user.name, role: user.role };
-    if (!tokenScopes) return identity.run({ emdash, user: person }, () => next());
+    const me = { id: user.id, name: user.name, role: user.role };
+    const isApi = url.pathname.startsWith(api);
+    const isWrite = request.method !== "GET" && request.method !== "HEAD";
+    const reviewed = isApi && (await needsReview(emdash.db, user.id));
+    if (!tokenScopes)
+        return identity.run({ emdash, user: me, reviewed }, () =>
+            isApi && isWrite ? person(request, url.pathname.slice(api.length), emdash, reviewed, next) : next()
+        );
 
     const id = tokenId ?? "";
-    const agent = { id, level: await levelOf(emdash.db, id, tokenScopes) };
-    return identity.run({ emdash, user: person, agent }, () => {
+    const granted = await levelOf(emdash.db, id, tokenScopes);
+    // 代理能做的不超过授权的那个人
+    const agent = { id, level: reviewed && granted === "publish" ? "draft" : granted } as const;
+    return identity.run({ emdash, user: me, reviewed, agent }, () => {
         if (url.pathname === mcpPath) return mcp(request, emdash, agent.level, next);
         if (allowsRest(agent.level, request.method, url.pathname)) return next();
-        return Response.json(
-            {
-                error: {
-                    code: "AGENT_NOT_ALLOWED",
-                    message: `代理请通过 MCP（${mcpPath}）操作，这个接口不向代理开放。`
-                }
-            },
-            { status: 403 }
-        );
+        return refuse("AGENT_NOT_ALLOWED", `代理请通过 MCP（${mcpPath}）操作，这个接口不向代理开放。`);
     });
 }

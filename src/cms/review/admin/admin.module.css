@@ -19,6 +19,11 @@
 }
 
 .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
     margin-bottom: 24px;
 }
 
@@ -40,7 +45,10 @@
 .button:focus-visible,
 .item:focus-visible,
 .tabs button:focus-visible,
-.agentList select:focus-visible,
+:is(.agentList, .filters) select:focus-visible,
+.link:focus-visible,
+.log a:focus-visible,
+.waiting a:focus-visible,
 .switch:focus-visible,
 :is(.checks, .files) a:focus-visible,
 .field :is(textarea, input):focus-visible {
@@ -525,7 +533,7 @@
 }
 
 .field :is(textarea, input),
-.agentList select {
+:is(.agentList, .filters) select {
     width: 100%;
     padding: 8px 12px;
     border-radius: 8px;
@@ -533,6 +541,204 @@
     box-shadow: inset 0 0 0 1px var(--color-kumo-line);
     color: inherit;
     font-weight: 400;
+}
+
+.link {
+    justify-self: start;
+    color: var(--text-color-kumo-link, var(--color-kumo-brand));
+    font-size: 13px;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.members {
+    display: grid;
+    margin-block: 8px;
+}
+
+.members li {
+    border-top: 1px solid var(--color-kumo-hairline);
+}
+
+.members li:first-child {
+    border-top: 0;
+}
+
+.members label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+.members small {
+    margin-inline-start: 8px;
+    color: var(--text-color-kumo-subtle);
+    font-size: 12px;
+}
+
+/* ---- 编辑页右侧与仪表盘 ---- */
+
+.side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.side blockquote {
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--color-kumo-line);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.side .field {
+    margin-top: 0;
+}
+
+.sideActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.together {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.together legend {
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.together label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.waiting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.waiting h3 {
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+}
+
+.waiting li a {
+    display: grid;
+    margin-inline: -8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+.waiting li a:hover {
+    background: var(--color-kumo-tint);
+}
+
+.waiting strong {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.waiting span {
+    color: var(--text-color-kumo-subtle);
+    font-size: 12px;
+}
+
+/* ---- 操作记录 ---- */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.days {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 24px;
+    max-width: 896px;
+}
+
+.days section {
+    width: 100%;
+}
+
+.days h2 {
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-color-kumo-subtle);
+}
+
+.log li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-kumo-hairline);
+}
+
+.log time {
+    color: var(--text-color-kumo-subtle);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 22px;
+}
+
+.log p {
+    overflow-wrap: anywhere;
+}
+
+.log :is(strong, b, a) {
+    font-weight: 500;
+}
+
+.log a:hover {
+    text-decoration: underline;
+}
+
+.log .badge {
+    margin-inline-start: 6px;
+    white-space: nowrap;
+}
+
+.compact {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.compact li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 8px 0;
+}
+
+.compact li:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.compact time {
+    font-size: 12px;
 }
 
 /* ---- 代理 ---- */
@@ -615,7 +821,7 @@
     font-weight: 500;
 }
 
-.agentList select {
+:is(.agentList, .filters) select {
     width: auto;
     height: 36px;
     padding-block: 6px;

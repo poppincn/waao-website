@@ -11,11 +11,14 @@ export function Button({
     return <button type="button" {...props} className={`${css.button} ${css[variant]}`} />;
 }
 
-export function PageHeader({ title, hint }: { title: string; hint: string }) {
+export function PageHeader({ title, hint, children }: { title: string; hint: string; children?: ReactNode }) {
     return (
         <header className={css.header}>
-            <h1>{title}</h1>
-            <p>{hint}</p>
+            <div>
+                <h1>{title}</h1>
+                <p>{hint}</p>
+            </div>
+            {children}
         </header>
     );
 }
@@ -38,10 +41,11 @@ export const Loading = () => <div className={css.loading} role="status" aria-lab
 interface DialogProps {
     title: string;
     hint: string;
-    confirm: string;
+    // 没有要确认的，就只有「关闭」
+    confirm?: string;
     // 填好才能点确定
     ready?: boolean;
-    onConfirm: () => Promise<unknown>;
+    onConfirm?: () => Promise<unknown>;
     onClose: () => void;
     children?: ReactNode;
 }
@@ -56,6 +60,7 @@ export function Dialog({ title, hint, confirm, ready = true, onConfirm, onClose,
             <form
                 onSubmit={event => {
                     event.preventDefault();
+                    if (!onConfirm) return;
                     setBusy(true);
                     onConfirm()
                         .then(() => ref.current?.close())
@@ -74,10 +79,12 @@ export function Dialog({ title, hint, confirm, ready = true, onConfirm, onClose,
                     </p>
                 )}
                 <div className={css.dialogActions}>
-                    <Button onClick={() => ref.current?.close()}>{t.cancel}</Button>
-                    <Button type="submit" variant="primary" disabled={!ready || busy}>
-                        {confirm}
-                    </Button>
+                    <Button onClick={() => ref.current?.close()}>{confirm ? t.cancel : t.close}</Button>
+                    {confirm && (
+                        <Button type="submit" variant="primary" disabled={!ready || busy}>
+                            {confirm}
+                        </Button>
+                    )}
                 </div>
             </form>
         </dialog>
