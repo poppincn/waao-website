@@ -10,7 +10,7 @@ import { photo } from "../lib/picture";
 import { Kicker, Section } from "../lib/tone";
 import { Variant } from "../lib/variant";
 import { useVariantId } from "../lib/variant-context";
-import { supportsWebGL, whenIdle } from "../lib/webgl";
+import { supportsWebGL } from "../lib/webgl";
 import styles from "./Global.module.css";
 import GlobalMobile from "./GlobalMobile";
 
@@ -40,16 +40,16 @@ function GlobalRing() {
     const use3d = hydrated && webgl && !reduce && !failed;
     const onLost = useCallback(() => setFailed(true), []);
 
+    // 脚本与贴图还差几屏时先准备好，滚到这里不用再等；没往下看的人不替他下载
+    const soon = useInView(track, { margin: "500% 0px", once: true });
     useEffect(() => {
-        if (!use3d) return;
-        return whenIdle(() => {
-            // 预载失败不要紧，挂载时会照常再加载
-            void loadRing().catch(() => {});
-            void import("./poster-textures")
-                .then(({ maxTexture, warmPosterTextures }) => warmPosterTextures(posters, maxTexture.desktop))
-                .catch(() => {});
-        });
-    }, [use3d, posters]);
+        if (!use3d || !soon) return;
+        // 预载失败不要紧，挂载时会照常再加载
+        void loadRing().catch(() => {});
+        void import("./poster-textures")
+            .then(({ maxTexture, warmPosterTextures }) => warmPosterTextures(posters, maxTexture.desktop))
+            .catch(() => {});
+    }, [use3d, soon, posters]);
 
     const gallery: ViewerItem[] = posters.map(poster => ({
         kind: "image",
