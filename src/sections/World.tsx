@@ -100,7 +100,7 @@ function Character({ index }: { index: number }) {
                     src={picture.src}
                     width={picture.width}
                     height={picture.height}
-                    alt={picture.alt}
+                    alt={picture.alt || character.name}
                     loading="lazy"
                     decoding="async"
                 />

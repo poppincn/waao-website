@@ -113,7 +113,7 @@ function JourneyRow() {
                                                     src={picture.src}
                                                     width={picture.width}
                                                     height={picture.height}
-                                                    alt={picture.alt}
+                                                    alt={picture.alt || step.title}
                                                     loading="lazy"
                                                     decoding="async"
                                                 />
