@@ -1,4 +1,5 @@
 import type { Action } from "../../activity";
+import type { Reason } from "../../outbound/refusal";
 
 // 中文夹着英文名字时两边留空格
 const spaced = (name: string) => (/[\u2e80-\uffff]/.test(name) ? name : ` ${name} `);
@@ -97,6 +98,7 @@ const zh = {
         people: "同事与代理"
     },
     automatic: "到时间自动",
+    justNow: "刚刚",
     today: "今天",
     yesterday: "昨天",
     byAgent: (agent: string) => `用${spaced(agent || "代理")}`,
@@ -193,6 +195,76 @@ const zh = {
             `链接还是旧地址，建议直接换成新的：${links.map(({ from, to }) => `${from} 换成 ${to}`).join("、")}`,
         "title-duplicate": (titles: string[]) => `标题和别的页面一样，搜索引擎分不清：${titles.join("、")}`,
         "description-duplicate": (titles: string[]) => `描述和别的页面一样，建议各写各的：${titles.join("、")}`
+    },
+    settingsChanged: {
+        "wecom-on": "设置了企业微信通知",
+        "wecom-off": "停用了企业微信通知",
+        "baidu-on": "设置了百度推送",
+        "baidu-off": "停用了百度推送"
+    } as Record<string, string>,
+    reasons: {
+        unreachable: () => "连不上对方的服务器",
+        refused: detail => `对方没有接受（${detail}）`,
+        "too-often": () => "发送得太频繁，稍后再试",
+        "no-key": () => "服务器还没有配置加密密钥，暂时不能保存，请联系开发",
+        "wecom-format": () => "请粘贴完整的 Webhook 地址，以 https://qyapi.weixin.qq.com/ 开头",
+        "wecom-gone": () => "地址不对，或者这个消息推送已经从群里移除",
+        "indexnow-key": () => "必应没有核对上网站的密钥文件",
+        "baidu-format": () => "请粘贴完整的接口调用地址，以 http://data.zz.baidu.com/urls 开头",
+        "baidu-site": () => "官网还没有在百度搜索资源平台验证",
+        "baidu-token": () => "接口调用地址已经失效，请到百度搜索资源平台重新复制",
+        "other-site": detail => `这是 ${detail} 的接口调用地址，和官网不是同一个网站`
+    } as Record<Reason, (detail: string) => string>,
+    connection: {
+        kept: "已保存，不再显示。粘贴新的地址可以更换",
+        stop: "停用",
+        stopped: "已停用，保存的地址已经删除。",
+        failed: (time: string, reason: string) => `${time}没有成功：${reason}`
+    },
+    wecom: {
+        title: "企业微信通知",
+        hint: "有改动等待审核时，发一张卡片到企业微信群，点开就是审核页。",
+        steps: [
+            "在电脑上打开要接收通知的内部群，点右上角的「…」，选择「消息推送」。",
+            "点「添加」，再选「自定义消息推送」，填写名称后保存。",
+            "复制它的 Webhook 地址，粘贴到这里。"
+        ],
+        address: "Webhook 地址",
+        note: "拿到这个地址的人都能往群里发消息，请不要转发给别人。保存后加密存放。",
+        save: "保存并测试",
+        saved: "已保存，测试消息已经发到群里。",
+        test: "再发一条测试",
+        tested: "测试消息已经发到群里。",
+        last: (time: string) => `最近一次通知：${time}`
+    },
+    baidu: {
+        title: "百度推送",
+        hint: "填写百度给的接口调用地址后，新页面和新文章上线时会自动推送。",
+        steps: [
+            "用公司的百度账号登录百度搜索资源平台（ziyuan.baidu.com），添加并验证官网。",
+            "在「普通收录」或「资源提交」里找到「API 提交」，复制「接口调用地址」。",
+            "粘贴到这里保存。保存后会把现有的中文页面推送一次。"
+        ],
+        address: "接口调用地址",
+        note: "地址里的 token 保存后加密存放。百度的这个接口不支持加密传输，token 只能用来推送官网的地址，不能做别的。",
+        save: "保存",
+        saved: "已保存。推送结果在「推送给搜索引擎」里查看。"
+    },
+    push: {
+        title: "推送给搜索引擎",
+        hint: "内容发布或下线后，一分钟左右自动告诉搜索引擎。是否收录、什么时候收录由对方决定。Google 没有这样的接口，它会定期读取站点地图。",
+        off: "这个网站是开发站，不推送。正式站发布后自动推送。",
+        engines: {
+            indexnow: ["必应等", "通过 IndexNow 同时告诉必应、Yandex 和 Naver，不用设置。"],
+            baidu: ["百度", "推送简体和繁体中文的新地址。百度不接受重复推送，修改过的页面由它自己再来读取。"]
+        } as Record<"indexnow" | "baidu", [string, string]>,
+        set: "设置",
+        unset: "还没有设置接口调用地址，由管理员填写后开始推送。",
+        last: (time: string, count: number) => `${time}推送了 ${count} 个地址。`,
+        waiting: (count: number) => `${count} 个地址等待推送。`,
+        tomorrow: (count: number) => `今天的名额用完了，其余 ${count} 个明天自动继续。`,
+        nothing: "没有要推送的地址。",
+        now: "现在推送"
     },
     crawlers: "AI 爬虫",
     crawlersHint: "关掉后，网站会在 robots.txt 里要求它不要访问。改动马上写进网站，对方一般要过一天左右才照做。",
@@ -408,6 +480,7 @@ const en: typeof zh = {
         people: "People and agents"
     },
     automatic: "Scheduled",
+    justNow: "just now",
     today: "Today",
     yesterday: "Yesterday",
     byAgent: agent => `with ${agent || "an agent"}`,
@@ -505,6 +578,82 @@ const en: typeof zh = {
             `Links to old addresses: ${links.map(({ from, to }) => `${from} is now ${to}`).join(", ")}`,
         "title-duplicate": titles => `Same title as another page: ${titles.join(", ")}`,
         "description-duplicate": titles => `Same description as another page: ${titles.join(", ")}`
+    },
+    settingsChanged: {
+        "wecom-on": "Set up WeCom notifications",
+        "wecom-off": "Turned off WeCom notifications",
+        "baidu-on": "Set up Baidu submission",
+        "baidu-off": "Turned off Baidu submission"
+    },
+    reasons: {
+        unreachable: () => "the server could not be reached",
+        refused: detail => `the other side did not accept it (${detail})`,
+        "too-often": () => "sent too often, try again later",
+        "no-key": () => "The server has no encryption key yet, so this cannot be saved. Please contact a developer.",
+        "wecom-format": () => "Paste the full Webhook address. It starts with https://qyapi.weixin.qq.com/",
+        "wecom-gone": () => "the address is wrong, or it was removed from the group",
+        "indexnow-key": () => "Bing could not verify the key file of the website",
+        "baidu-format": () => "Paste the full API address. It starts with http://data.zz.baidu.com/urls",
+        "baidu-site": () => "the website is not verified on Baidu Search Resource Platform",
+        "baidu-token": () => "the API address has expired, copy a new one from Baidu Search Resource Platform",
+        "other-site": detail => `the API address belongs to ${detail}, not this website`
+    },
+    connection: {
+        kept: "Saved. Paste a new address to replace it",
+        stop: "Turn off",
+        stopped: "Turned off. The saved address was deleted.",
+        failed: (time, reason) => `Failed ${time}: ${reason}`
+    },
+    wecom: {
+        title: "WeCom notifications",
+        hint: "When changes are waiting for review, a card is sent to a WeCom group. It opens the review page.",
+        steps: [
+            "On a computer, open the internal group that should receive notifications. Select “…” in the upper right corner, then “消息推送”.",
+            "Select “添加”, then “自定义消息推送”. Enter a name and save.",
+            "Copy its Webhook address and paste it here."
+        ],
+        address: "Webhook address",
+        note: "Anyone with this address can post to the group, so do not forward it. It is stored encrypted.",
+        save: "Save and test",
+        saved: "Saved. A test message was sent to the group.",
+        test: "Send another test",
+        tested: "A test message was sent to the group.",
+        last: time => `Last notification: ${time}`
+    },
+    baidu: {
+        title: "Baidu submission",
+        hint: "Once the API address from Baidu is filled in, new pages and articles are submitted when they go live.",
+        steps: [
+            "Sign in to Baidu Search Resource Platform (ziyuan.baidu.com) with the company account. Add the website and verify it.",
+            "Find “API 提交” under “普通收录” or “资源提交”, and copy the “接口调用地址”.",
+            "Paste it here and save. The existing Chinese pages are then submitted once."
+        ],
+        address: "API address",
+        note: "The token in the address is stored encrypted. This Baidu API does not support encrypted transfer. The token can only submit addresses of this website and nothing else.",
+        save: "Save",
+        saved: "Saved. See the result under “Submit to search engines”."
+    },
+    push: {
+        title: "Submit to search engines",
+        hint: "Search engines are told about a minute after content is published or taken down. Whether and when they index it is up to them. Google has no such interface. It reads the sitemap regularly.",
+        off: "This is the development website, so nothing is submitted. The live website submits after publishing.",
+        engines: {
+            indexnow: [
+                "Bing and others",
+                "Told through IndexNow, which also reaches Yandex and Naver. No setup needed."
+            ],
+            baidu: [
+                "Baidu",
+                "Submits new Simplified and Traditional Chinese addresses. Baidu does not accept repeats and reads edited pages again by itself."
+            ]
+        },
+        set: "Set up",
+        unset: "No API address yet. Submission starts after an administrator fills it in.",
+        last: (time, count) => `${count} address${count === 1 ? "" : "es"} submitted ${time}.`,
+        waiting: count => `${count} address${count === 1 ? "" : "es"} waiting.`,
+        tomorrow: count => `Today’s quota is used up. The other ${count} will be submitted tomorrow.`,
+        nothing: "Nothing to submit.",
+        now: "Submit now"
     },
     crawlers: "AI crawlers",
     crawlersHint:
@@ -671,6 +820,7 @@ export function dayOf(value: string): string {
 /** 一周内说「3 小时前」，更早的写日期 */
 export function ago(value: string): string {
     const seconds = (new Date(value).getTime() - Date.now()) / 1000;
+    if (Math.abs(seconds) < 60) return t.justNow;
     for (const [unit, size, limit] of steps)
         if (Math.abs(seconds) < size * limit) return relative.format(Math.trunc(seconds / size), unit);
     return formatTime(value);

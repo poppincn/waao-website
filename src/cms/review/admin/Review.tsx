@@ -8,6 +8,7 @@ import ChangeCard from "./ChangeCard";
 import Members from "./Members";
 import { ago, formatTime, t } from "./strings";
 import { Button, Dialog, Failed, Loading, Notice, PageHeader } from "./ui";
+import Wecom from "./Wecom";
 
 interface Item {
     id: string;
@@ -312,7 +313,8 @@ export default function Review() {
         const { submissions, ...rest } = await loadSubmissions();
         return { ...rest, batches: batchesOf(submissions) };
     });
-    const [settingMembers, setSettingMembers] = useState(false);
+    const [setting, setSetting] = useState<"members" | "wecom">();
+    const closeSetting = () => setSetting(undefined);
     const [tab, setTab] = useState<"pending" | "done">();
     const [chosen, setChosen] = useState(batchInUrl);
     const batches = useMemo(() => {
@@ -341,9 +343,15 @@ export default function Review() {
     return (
         <div className={css.page}>
             <PageHeader title={t.review} hint={t.reviewHint}>
-                {data.isAdmin && <Button onClick={() => setSettingMembers(true)}>{t.members}</Button>}
+                {data.isAdmin && (
+                    <div className={css.sideActions}>
+                        <Button onClick={() => setSetting("wecom")}>{t.wecom.title}</Button>
+                        <Button onClick={() => setSetting("members")}>{t.members}</Button>
+                    </div>
+                )}
             </PageHeader>
-            {settingMembers && <Members onClose={() => setSettingMembers(false)} />}
+            {setting === "members" && <Members onClose={closeSetting} />}
+            {setting === "wecom" && <Wecom onClose={closeSetting} />}
             <div className={css.columns} data-open={current !== undefined}>
                 <div className={css.list}>
                     <div className={css.tabs} role="tablist">

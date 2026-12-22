@@ -40,11 +40,15 @@ The official website of WAAO (Guangzhou Waao Culture Co., Ltd.), built with Astr
 
 管理员在「审核」页点「谁要先审核」，可以让某位同事的改动先经过审核。这样的同事能写草稿、传图片、提交审核，不能直接改动线上。贡献者（EmDash 的角色）本来就不能发布，也走同样的流程。
 
+有改动等待审核时，可以往企业微信群里发一张卡片。管理员在「审核」页的「企业微信通知」里填写群的 Webhook 地址，保存前会先发一条测试。
+
 「操作记录」列出谁在什么时候改了、提交了、发布了什么，包括代理做的；每篇内容的编辑页右侧也有这一篇的记录。编辑以上能看全部，其余的人只看自己的。
 
 ### 搜索引擎与 AI
 
 后台「搜索与 AI」页逐页检查已上线的内容（缺描述、标题过长、图片缺替代文本、还没填的项目、打不开的站内链接、重复的标题、简体中文改过之后没跟上的译文、缺少的语言），并决定哪些 AI 爬虫可以访问网站。默认全部允许；爬虫名单与依据在 `src/cms/discover/crawlers.ts`。
+
+内容发布、下线或改地址后，一分钟左右自动告诉搜索引擎，结果在「搜索与 AI」页的「推送给搜索引擎」里：必应等走 IndexNow，不用设置；百度要由管理员填写一次「API 提交」的接口调用地址，每个中文地址只推送一次。只在正式环境推送。往外发的都在 `src/cms/outbound/`，由 EmDash 的定时任务执行，没成功会重试；两个地址加密存在数据库里，换掉 `EMDASH_ENCRYPTION_KEY` 之后要重新填写。
 
 以下都从页面内容生成，不用另外维护：结构化数据（公司、作品、常见问题、文章、面包屑，`src/cms/structured.ts`）、`/sitemap.xml`、`/robots.txt`、`/llms.txt`、文章订阅（`/rss.xml`，其余语言在 `/en/rss.xml` 等）。分享到微信、领英等处的图，没有在后台单独选的话，用这一页第一张横图裁成 1200×630（`src/cms/share-image.ts`）。
 
@@ -103,7 +107,7 @@ pnpm dev          # http://127.0.0.1:5180/
 cms/             内容结构，以及第一次部署时导入的首页、独立页面、导航与分类（四种语言）
 patches/         对依赖的补丁，原因写在 pnpm-workspace.yaml
 src/
-  cms/           区块定义、读取内容、对象存储；edit/ 是在页面上编辑时的页面，agents/ 管代理能做什么，discover/ 管搜索与 AI，visits/ 是访问统计，review/ 是后台里自己加的几页
+  cms/           区块定义、读取内容、对象存储；edit/ 是在页面上编辑时的页面，agents/ 管代理能做什么，discover/ 管搜索与 AI，visits/ 是访问统计，outbound/ 往企业微信和搜索引擎发消息，review/ 是后台里自己加的几页
   auth/          后台登录：出圈账号
   pages/         地址：页面、文章列表、文章正文、站点地图、robots.txt、llms.txt
   layouts/       页面外框：标题、描述、分享卡片、多语言标记、字体
@@ -149,6 +153,7 @@ deploy/          线上的编排与 Caddy 配置
 | `S3_ACCESS_KEY_ID`、`S3_SECRET_ACCESS_KEY`                  | 只能读写这个桶的访问密钥                                                                                   |
 | `POPPIN_ISSUER`、`POPPIN_CLIENT_ID`、`POPPIN_CLIENT_SECRET` | 在出圈账号登记的客户端，回调地址是 `<SITE_URL>/_emdash/api/auth/poppin/callback`。没有配置时后台一律进不去 |
 | `ADMIN_PHONES`                                              | 管理员在出圈账号里的手机号，逗号隔开。其他同事由管理员在后台「用户」里邀请                                 |
+| `EMDASH_ENCRYPTION_KEY`                                     | 加密后台里填的企业微信与百度地址，`emdash_enc_v1_` 加 32 字节随机数的 base64url（不带等号）                |
 
 后台要能上传，桶的跨域规则得允许本环境站点的 `PUT`（`node scripts/tos.ts setup <桶>`）。
 

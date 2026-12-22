@@ -519,6 +519,10 @@
     color: var(--text-color-kumo-subtle);
 }
 
+.dialog p.done {
+    color: var(--text-color-kumo-success);
+}
+
 .modal[data-wide] {
     width: min(880px, 100vw - 32px);
 }
@@ -851,6 +855,27 @@
     min-width: 0;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.engines li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-kumo-hairline);
+}
+
+.engines li:first-child {
+    margin-top: 8px;
+}
+
+.engines h3 {
+    font-weight: 500;
+}
+
+.engines p {
     overflow-wrap: anywhere;
 }
 
