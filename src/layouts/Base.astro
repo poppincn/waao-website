@@ -22,9 +22,11 @@ interface Props {
     path: string;
     paths: Partial<Record<Locale, string>>;
     type?: "website" | "article";
+    // 结构化数据（schema.org），见 src/cms/structured.ts
+    structured?: object;
 }
 
-const { locale, head, path, paths, type = "website" } = Astro.props;
+const { locale, head, path, paths, type = "website", structured } = Astro.props;
 const fonts: Record<Locale, string[]> = {
     "zh-Hans": [anton, inter, sc],
     "zh-Hant": [anton, inter, tc],
@@ -81,7 +83,13 @@ const fallback = paths[defaultLocale] ?? alternates[0]?.path;
             </>
         )}
         <meta name="twitter:card" content="summary_large_image" />
-        <slot name="head" />
+        {structured && (
+            <script
+                type="application/ld+json"
+                is:inline
+                set:html={JSON.stringify(structured).replace(/</g, "\\u003c")}
+            />
+        )}
     </head>
     <body>
         <div id="root">

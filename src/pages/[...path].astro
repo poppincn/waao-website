@@ -4,6 +4,7 @@
 import Base from "../layouts/Base.astro";
 import App from "../App";
 import { homeSlug, loadPage, loadSite, mergeHints, pagePath, splitPath } from "../cms/content";
+import { structuredPage } from "../cms/structured";
 import { cacheRule } from "../lib/cache";
 
 const { emdash } = Astro.locals;
@@ -22,9 +23,16 @@ if (!page) {
 }
 
 const { site, cacheHint } = await loadSite(locale, emdash, { path, paths: page.paths, blocks: page.blocks });
-if (Astro.response.status !== 404) Astro.cache.set({ ...cacheRule, ...mergeHints(page.cacheHint, cacheHint) });
+const found = Astro.response.status !== 404;
+if (found) Astro.cache.set({ ...cacheRule, ...mergeHints(page.cacheHint, cacheHint) });
 ---
 
-<Base locale={locale} head={page.head} path={path} paths={page.paths}>
+<Base
+    locale={locale}
+    head={page.head}
+    path={path}
+    paths={page.paths}
+    structured={found ? structuredPage(locale, path, page) : undefined}
+>
     <App client:load locale={locale} site={site} blocks={page.blocks} />
 </Base>
