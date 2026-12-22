@@ -115,3 +115,13 @@ export async function consent(context: APIContext, next: MiddlewareNext): Promis
     const html = translate(await response.text(), texts, await clientOf(context, texts));
     return new Response(html, { status: response.status, headers });
 }
+
+/** 公布给代理看的权限清单。EmDash 列的是全部，官网只开放上面这几项，多列的会让代理去申请拿不到的权限 */
+export async function metadata(next: MiddlewareNext): Promise<Response> {
+    const response = await next();
+    if (!response.ok) return response;
+    const body = (await response.json()) as Record<string, unknown>;
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    return Response.json({ ...body, scopes_supported: [...always, ...optional] }, { headers });
+}
