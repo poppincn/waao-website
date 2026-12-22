@@ -183,7 +183,7 @@
 
 .menu nav small {
     font-size: 13px;
-    color: var(--accent);
+    color: var(--accent-on-ink);
 }
 
 .menuLocales {
@@ -193,7 +193,7 @@
 }
 
 .menuLocales a[aria-current] {
-    color: var(--accent);
+    color: var(--accent-on-ink);
 }
 
 @media (width < 960px) {
