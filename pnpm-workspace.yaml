@@ -3,4 +3,4 @@ minimumReleaseAge: 20160
 # 页面地址里可以有斜杠（/works/rosa-and-tigris）。EmDash 会把斜杠写成 %2F，预览和改地址后的自动跳转都打不开；
 # 补丁让它逐段编码。升级 EmDash 时要重新确认，补丁对不上版本时 pnpm 会报错
 patchedDependencies:
-  emdash@1.7.1: patches/emdash@1.7.1.patch
+    emdash@1.7.1: patches/emdash@1.7.1.patch
