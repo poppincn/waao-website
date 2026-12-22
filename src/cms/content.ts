@@ -10,15 +10,15 @@ import {
     type PortableTextBlock
 } from "emdash";
 import QRCode from "qrcode";
-import { defaultLocale, localeInfo, localePath, locales, type Locale } from "../i18n/locales";
+import { localeInfo, localePath, locales, type Locale } from "../i18n/locales";
 import { messages } from "../i18n";
 import type { Site } from "../lib/site-context";
-import { blocks as blockTypes, type BlockName, type PageBlock } from "./blocks";
-import { decode, toPicture, type Context, type Picture } from "./fields";
+import type { PageBlock } from "./blocks";
+import { toPicture, type Context, type Picture } from "./fields";
 import { loadSizes, mediaTag, type Sizes } from "./images";
+import { inheritContact, toPageBlocks } from "./page-blocks";
+import { articlePath, articlesPath, homeSlug, pagePath } from "./paths";
 import { picturesIn, shareImage, type ShareImage } from "./share-image";
-
-export const homeSlug = "home";
 
 type Row = Record<string, unknown>;
 const rowOf = (entry: { data: object }) => entry.data as Row;
@@ -58,19 +58,6 @@ async function mediaContext(
     };
 }
 
-/** 后台存的区块换成页面数据，并按顺序编号 */
-export function toPageBlocks(value: unknown, context: Context): PageBlock[] {
-    let next = 1;
-    return (Array.isArray(value) ? (value as Record<string, unknown>[]) : []).flatMap(row => {
-        const type = row._type as BlockName;
-        const definition = blockTypes[type];
-        if (!definition) return [];
-        const number = next;
-        next += definition.numbers;
-        return [{ key: String(row._key), type, number, data: decode(definition.shape, row, context) } as PageBlock];
-    });
-}
-
 /** 合并几次查询的缓存标签：其中任何一项内容更新，页面缓存都会失效 */
 export function mergeHints(...hints: (CacheHint | undefined)[]): CacheHint {
     const dates = hints.flatMap(hint => hint?.lastModified ?? []);
@@ -81,19 +68,6 @@ export function mergeHints(...hints: (CacheHint | undefined)[]): CacheHint {
         ...(dates.length ? { lastModified: new Date(Math.max(...dates.map(Number))) } : {})
     };
 }
-
-// 地址里的前缀：/ 是简体中文，/en/ 等是其余语言。认不出的第一段当成页面自己的地址
-export function splitPath(path: string | undefined): { locale: Locale; slug: string } {
-    const parts = (path ?? "").split("/").filter(Boolean);
-    const locale = locales.find(item => item !== defaultLocale && item === parts[0]);
-    return { locale: locale ?? defaultLocale, slug: parts.slice(locale ? 1 : 0).join("/") };
-}
-
-export const pagePath = (locale: Locale, slug: string) =>
-    slug === homeSlug ? localePath(locale) : `${localePath(locale)}${slug}`;
-export const articlesPath = (locale: Locale) => `${localePath(locale)}articles`;
-export const articlePath = (locale: Locale, slug: string) => `${articlesPath(locale)}/${slug}`;
-export const feedPath = (locale: Locale) => `${localePath(locale)}rss.xml`;
 
 async function translatedPaths(
     collection: "pages" | "posts",
@@ -166,17 +140,6 @@ export async function loadSite(
         },
         cacheHint: mergeHints(menu.cacheHint, front.cacheHint)
     };
-}
-
-/** 首页以外的「合作洽谈」留空的栏目沿用首页的，联系方式改一处就够 */
-export function inheritContact(blocks: PageBlock[], front: PageBlock[]): PageBlock[] {
-    const source = front.find(block => block.type === "contact")?.data;
-    if (!source) return blocks;
-    return blocks.map(block => {
-        if (block.type !== "contact") return block;
-        const own = Object.entries(block.data).filter(([, value]) => value.length);
-        return { ...block, data: { ...source, ...Object.fromEntries(own) } };
-    });
 }
 
 export interface Crumb {

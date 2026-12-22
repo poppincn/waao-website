@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
-import { articlesPath, groupTranslations, loadAll } from "../cms/content";
+import { groupTranslations, loadAll } from "../cms/content";
+import { articlesPath } from "../cms/paths";
 import { localeInfo, locales } from "../i18n/locales";
 import { siteUrl } from "../lib/site-env";
 

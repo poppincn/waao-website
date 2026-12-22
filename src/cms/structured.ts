@@ -5,7 +5,8 @@ import { messages } from "../i18n";
 import { localeInfo, localePath, type Locale } from "../i18n/locales";
 import { siteUrl } from "../lib/site-env";
 import type { BlockData, BlockName, PageBlock } from "./blocks";
-import { articlesPath, type loadArticle, type loadPage, type Crumb } from "./content";
+import { type loadArticle, type loadPage, type Crumb } from "./content";
+import { articlesPath } from "./paths";
 import { answered } from "./faq";
 import { blank } from "./fields";
 

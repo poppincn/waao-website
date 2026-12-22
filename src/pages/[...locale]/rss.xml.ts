@@ -1,6 +1,7 @@
 // 文章订阅：/rss.xml 是简体中文，/en/rss.xml 等是其余语言
 import type { APIRoute } from "astro";
-import { articlesPath, feedPath, loadArticles, splitPath } from "../../cms/content";
+import { loadArticles } from "../../cms/content";
+import { articlesPath, feedPath, splitPath } from "../../cms/paths";
 import { messages } from "../../i18n";
 import { localeInfo } from "../../i18n/locales";
 import { siteUrl } from "../../lib/site-env";

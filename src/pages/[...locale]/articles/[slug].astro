@@ -5,15 +5,8 @@ import { PortableText } from "emdash/ui";
 import Article from "../../../articles/Article";
 import BodyGallery from "../../../articles/BodyGallery.astro";
 import BodyImage from "../../../articles/BodyImage.astro";
-import {
-    articlePath,
-    articlesPath,
-    loadArticle,
-    loadArticles,
-    loadSite,
-    mergeHints,
-    splitPath
-} from "../../../cms/content";
+import { loadArticle, loadArticles, loadSite, mergeHints } from "../../../cms/content";
+import { articlePath, articlesPath, splitPath } from "../../../cms/paths";
 import { structuredArticle } from "../../../cms/structured";
 import { localePath } from "../../../i18n/locales";
 import { cacheRule } from "../../../lib/cache";
