@@ -21,9 +21,12 @@ export function photo(picture: Picture, sizes: string) {
     return { src, srcSet, sizes, width, height };
 }
 
-/** 铺满一块区域、多出来的裁掉：竖屏上放横图时，图比屏幕宽得多 */
+/** 铺满一块区域、多出来的裁掉时，图有多宽：竖屏上放横图，图比屏幕宽得多 */
+export const covering = ({ width: x, height: y }: Picture, width: string, height: string) =>
+    `max(${width}, calc(${height} * ${(x / y).toFixed(3)}))`;
+
 export const cover = (picture: Picture, width: string, height: string) =>
-    photo(picture, `max(${width}, calc(${height} * ${(picture.width / picture.height).toFixed(3)}))`);
+    photo(picture, covering(picture, width, height));
 
 /** 只能给一个地址的地方（视频封面、三维贴图）用：够宽的里面最小的一张 */
 export function atWidth(picture: Picture, width: number): string {
