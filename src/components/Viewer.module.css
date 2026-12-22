@@ -54,7 +54,7 @@
 
 .caption span {
     font-family: var(--font-display);
-    color: var(--accent);
+    color: var(--accent-on-ink);
 }
 
 .close,

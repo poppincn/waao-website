@@ -33,7 +33,7 @@
 }
 
 .locales a[aria-current] {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .top {
@@ -41,7 +41,7 @@
 }
 
 .top:hover {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .mark {

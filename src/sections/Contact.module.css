@@ -57,7 +57,7 @@
     margin-left: 12px;
     font-size: 13px;
     letter-spacing: 0.12em;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .company dd {
