@@ -11,3 +11,11 @@ declare module "virtual:wecom-qr" {
     const svg: string;
     export default svg;
 }
+
+// EmDash 的登录中间件放进来的，它的类型声明里没有：带代理令牌的请求才有
+declare namespace App {
+    interface Locals {
+        tokenScopes?: string[];
+        tokenId?: string;
+    }
+}
