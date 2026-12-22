@@ -18,4 +18,5 @@ export type ToCanvas =
 export type FromCanvas =
     { type: "ready" } | { type: "select"; selection: Selection } | { type: "undo" } | { type: "redo" };
 
-export const canvasPath = "/_emdash/canvas";
+// 不能放在 /_emdash 下面：EmDash 禁止那里的页面被嵌进 iframe，同一个网站也不行。退出登录的检查在 src/middleware.ts
+export const canvasPath = "/_canvas";

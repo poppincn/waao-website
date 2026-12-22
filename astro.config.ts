@@ -71,7 +71,7 @@ export default defineConfig({
             fonts: false
         }),
         {
-            // 编辑页面时嵌在后台里的那一页。地址要在 /_emdash 下面：登录和角色由那里统一把关
+            // 编辑页面时嵌在后台里的那一页，没登录打不开
             name: "canvas",
             hooks: {
                 "astro:config:setup": ({ injectRoute }) =>
