@@ -117,7 +117,8 @@ export function createPlugin() {
                 { path: "/activity", label: "操作记录", icon: "clock-counter-clockwise" },
                 { path: "/agents", label: "代理", icon: "robot" },
                 { path: "/search", label: "搜索与 AI", icon: "globe" },
-                { path: "/visits", label: "访问统计", icon: "chart-bar" }
+                { path: "/visits", label: "访问统计", icon: "chart-bar" },
+                { path: "/guide", label: "使用说明", icon: "question" }
             ],
             widgets: [{ id: "waiting", title: "审核", size: "third" }]
         },

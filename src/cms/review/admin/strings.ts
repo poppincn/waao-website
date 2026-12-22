@@ -249,6 +249,9 @@ const zh = {
     pagesRead: (count: number) => `读过 ${count} 页`,
     noVisits: "这段时间还没有访问记录。",
     noRobots: "这段时间还没有爬虫来过。",
+    guide: "使用说明",
+    guideHint: "修改官网、写文章、审核，以及让 AI 代理帮忙的做法。",
+    goTo: (page: string) => `打开「${page}」`,
     onPage: "在页面上编辑",
     onPageHint: "左边是真实的页面，点哪里改哪里。",
     editor: {
@@ -564,6 +567,9 @@ const en: typeof zh = {
     pagesRead: count => `${count} page${count === 1 ? "" : "s"} read`,
     noVisits: "No visits in this period yet.",
     noRobots: "No crawlers in this period yet.",
+    guide: "Guide",
+    guideHint: "How to edit the website, write articles, review changes and work with AI agents.",
+    goTo: page => `Open ${page}`,
     onPage: "Edit on the page",
     onPageHint: "The real page is on the left. Click anything to change it.",
     editor: {

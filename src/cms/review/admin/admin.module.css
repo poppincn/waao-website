@@ -753,6 +753,65 @@
     font-size: 12px;
 }
 
+/* ---- 使用说明 ---- */
+
+.guide {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 720px);
+    gap: 32px;
+    align-items: start;
+}
+
+.guide > div {
+    display: grid;
+    gap: 16px;
+}
+
+.guide nav {
+    position: sticky;
+    top: 16px;
+}
+
+.guide nav a {
+    display: block;
+    padding: 6px 0;
+    color: var(--text-color-kumo-subtle);
+}
+
+.guide nav a:hover {
+    color: var(--text-color-kumo-default);
+}
+
+.guide .panel {
+    gap: 8px;
+    scroll-margin-top: 16px;
+    line-height: 1.7;
+}
+
+.guide .panel > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+}
+
+.guide .panel > header h2 {
+    flex: 1;
+}
+
+.guide .panel > header a {
+    font-weight: 500;
+    color: var(--text-color-kumo-link);
+}
+
+.guide .panel > header a:hover {
+    text-decoration: underline;
+}
+
+.guide .steps {
+    margin-top: 0;
+}
+
 /* ---- 代理 ---- */
 
 .agents {
@@ -1008,6 +1067,21 @@
 
     .list {
         position: static;
+    }
+
+    .guide {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .guide nav {
+        position: static;
+    }
+
+    .guide nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 20px;
     }
 
     .columns[data-open="true"] .list {
