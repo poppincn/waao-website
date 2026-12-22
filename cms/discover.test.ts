@@ -26,6 +26,7 @@ const listed = [...content.content.pages, ...pages.content.pages].map(({ id, loc
             ),
             context
         ),
+        content: [],
         updatedAt: "2026-12-22T00:00:00.000Z"
     };
 });
@@ -56,7 +57,7 @@ describe("robots.txt", () => {
 });
 
 describe("逐页检查", () => {
-    const base = { title: "标题", description: "描述", noindex: false, blocks: [] as PageBlock[] };
+    const base = { title: "标题", description: "描述", noindex: false, blocks: [] as PageBlock[], content: [] };
 
     it("都写好了就没有问题", () => expect(check(base)).toEqual([]));
 
@@ -96,6 +97,15 @@ describe("逐页检查", () => {
         const [profile] = pageAt("/about").blocks;
         const blocks = [{ ...profile, data: { ...profile.data, facts: [], picture } } as PageBlock];
         expect(check({ ...base, blocks })).toEqual([{ kind: "alt", count: 1 }]);
+    });
+
+    it("文章正文里的图片也看", () => {
+        const content = [
+            { _type: "image", _key: "a", alt: "" },
+            { _type: "image", _key: "b", alt: "说明" },
+            { _type: "block", _key: "c", children: [] }
+        ];
+        expect(check({ ...base, content })).toEqual([{ kind: "alt", count: 1 }]);
     });
 
     it("报出缺的语言", () => expect(missingLocales(["zh-Hans", "en"])).toEqual(["zh-Hant", "ja"]));

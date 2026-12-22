@@ -303,6 +303,8 @@ export interface Listed {
     title: string;
     head: Head;
     blocks: PageBlock[];
+    // 文章的正文
+    content: PortableTextBlock[];
     updatedAt: string;
 }
 
@@ -329,6 +331,7 @@ export async function loadAll(emdash: Emdash | undefined): Promise<Listed[]> {
                         title,
                         head: head(data, title, data[description]),
                         blocks: toPageBlocks(data.blocks, context),
+                        content: (data.content as PortableTextBlock[] | null | undefined) ?? [],
                         updatedAt: new Date(data.updatedAt as string | Date).toISOString()
                     };
                 });

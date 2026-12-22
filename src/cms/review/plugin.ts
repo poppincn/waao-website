@@ -96,14 +96,14 @@ export interface CheckedEntry {
 async function searchChecks(emdash: App.Locals["emdash"]): Promise<{ groups: CheckedEntry[][]; clean: number }> {
     const all = groupTranslations(await loadAll(emdash)).map(group => {
         const missing = missingLocales(group.map(({ locale }) => locale));
-        return group.map(({ collection, id, locale, title, path, head, blocks }, index) => ({
+        return group.map(({ collection, id, locale, title, path, head, blocks, content }, index) => ({
             collection,
             id,
             locale,
             title,
             path,
             issues: [
-                ...check({ title: head.title, description: head.description, noindex: head.noindex, blocks }),
+                ...check({ title: head.title, description: head.description, noindex: head.noindex, blocks, content }),
                 ...(index === 0 && missing.length ? [{ kind: "untranslated" as const, locales: missing }] : [])
             ]
         }));
