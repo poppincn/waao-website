@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fakePoppin } from "./fake-poppin";
+import { backTo } from "./flow";
 import { finishLogin, PoppinError, startLogin } from "./poppin";
 
 const redirectUri = "https://site.test/_emdash/api/auth/poppin/callback";
@@ -50,5 +51,23 @@ describe("出圈账号登录", () => {
     ])("拒绝%s", async (_, claims) => {
         const { finish } = await login({ ...member, ...claims });
         await expect(finish()).rejects.toThrow(PoppinError);
+    });
+});
+
+describe("登录后回到哪一页", () => {
+    it("只回本站后台和授权页", () => {
+        expect(backTo("/_emdash/admin/content/posts?locale=en")).toBe("/_emdash/admin/content/posts?locale=en");
+        expect(backTo("/_emdash/oauth/authorize?client_id=a%20b")).toBe("/_emdash/oauth/authorize?client_id=a%20b");
+        for (const value of [
+            null,
+            "https://evil.example/_emdash/admin",
+            "//evil.example/_emdash/admin",
+            "/\\evil.example/_emdash/admin",
+            "/_emdash/admin/../../articles",
+            "/_emdash/administrator",
+            "/_emdash/api/auth/logout",
+            `/_emdash/admin?${"x".repeat(2000)}`
+        ])
+            expect(backTo(value), String(value).slice(0, 60)).toBeUndefined();
     });
 });
