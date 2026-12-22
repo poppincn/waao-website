@@ -357,6 +357,13 @@ html[data-custom-cursor] dialog {
     text-wrap: balance;
 }
 
+/* 日文在词组之间换行，不把片假名的词从中间断开；放不下的长词组仍可以断，不把版面撑宽。
+   逐字入场的标题另由 tokenize 把片假名的词连成一块 */
+:root:lang(ja) body {
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+}
+
 :root:lang(en) .display {
     line-height: 1;
     letter-spacing: 0;
