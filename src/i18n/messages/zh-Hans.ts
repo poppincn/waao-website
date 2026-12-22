@@ -21,6 +21,11 @@ const zhHans = {
         works: "作品",
         contact: "合作洽谈"
     },
+    missing: {
+        title: "找不到这一页",
+        text: "地址可能改过，或者这一页已经下线。",
+        home: "回到首页"
+    },
     hero: {
         scroll: "向下滚动"
     },

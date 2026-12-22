@@ -1,0 +1,35 @@
+/* 顶栏固定在最上面，首屏要让开它 */
+.missing {
+    display: grid;
+    align-content: center;
+    gap: clamp(24px, 4vh, 40px);
+    min-height: 88svh;
+    padding: clamp(128px, 20vh, 220px) var(--gutter) clamp(72px, 12vh, 140px);
+}
+
+.title {
+    font-size: clamp(40px, 9vw, 152px);
+    line-height: 1.04;
+}
+
+:root:lang(ja) .title {
+    font-size: clamp(30px, 7.6vw, 128px);
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: 8px;
+}
+
+.links a:not(:global(.pill)) {
+    padding-block: 10px;
+    color: var(--muted);
+    transition: color 0.25s;
+}
+
+.links a:not(:global(.pill)):hover {
+    color: var(--fg);
+}
