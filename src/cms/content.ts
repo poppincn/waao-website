@@ -306,7 +306,7 @@ export interface Listed {
     updatedAt: string;
 }
 
-/** 全部已发布的页面与文章，每种语言各一条 */
+/** 全部已发布的页面与文章，每种语言各一条，按地址排：首页最前，下级页面跟在上级后面 */
 export async function loadAll(emdash: Emdash | undefined): Promise<Listed[]> {
     const context = mediaContext(emdash);
     const sources = [
@@ -335,7 +335,7 @@ export async function loadAll(emdash: Emdash | undefined): Promise<Listed[]> {
             })
         )
     );
-    return lists.flat();
+    return lists.map(list => list.sort((a, b) => (a.path < b.path ? -1 : 1))).flat();
 }
 
 /** 同一内容的几种语言归到一起，顺序按第一次出现的来 */

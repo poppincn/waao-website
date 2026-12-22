@@ -76,7 +76,10 @@ const zh = {
     levels: {
         read: ["只读", "查看页面、文章、媒体和历史版本。"],
         draft: ["起草", "改文字、换图、调整区块、写文章，提交审核。线上网站不变，同事通过后才上线。"],
-        publish: ["可直接发布", "起草的全部，加上发布、定时、下线，以及修改导航、分类和站点设置。只有管理员能放开。"]
+        publish: [
+            "可直接发布",
+            "起草的全部，加上发布、定时、下线，以及修改导航、分类、站点设置和 AI 爬虫开关。只有管理员能放开。"
+        ]
     },
     levelsTitle: "三个级别",
     never: "任何级别都不能改内容结构、管理账号或彻底删除内容。",
@@ -96,8 +99,10 @@ const zh = {
     issues: {
         noindex: () => "设成了不让搜索引擎收录",
         "description-missing": () => "没有描述，搜索结果里显示什么由搜索引擎自己挑",
-        "title-long": (limit: number) => `标题偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字`,
-        "description-long": (limit: number) => `描述偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字`,
+        "title-long": (limit: number) =>
+            `标题偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字或 ${limit} 个字母`,
+        "description-long": (limit: number) =>
+            `描述偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字或 ${limit} 个字母`,
         alt: (count: number) => `${count} 张图片没有替代文字`,
         unfilled: (items: string[]) => `还没填，网站上不显示：${items.join("、")}`,
         untranslated: (languages: string[]) => `还没有这些语言：${languages.join("、")}`
@@ -204,7 +209,7 @@ const en: typeof zh = {
         ],
         publish: [
             "Publish",
-            "Everything in Draft, plus publishing, scheduling, unpublishing, and changing menus, categories and site settings. Only administrators can grant it."
+            "Everything in Draft, plus publishing, scheduling, unpublishing, and changing menus, categories, site settings and AI crawlers. Only administrators can grant it."
         ]
     },
     levelsTitle: "Three levels",

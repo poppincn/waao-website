@@ -26,15 +26,20 @@ const isPicture = (value: object): value is Picture => "src" in value && "alt" i
 const isPair = (value: object): value is Pair =>
     "label" in value && "value" in value && Object.keys(value).length === 2;
 
+// 列表里的一项写了名称、标题或图注时，图片旁边就有这段文字，替代文字可以不写
+const isNamed = (value: object) =>
+    (["title", "name", "caption"] as const).some(key => (value as Record<string, unknown>)[key]);
+
 /** 走一遍区块里的每个值，数没有说明的图片，收集还没填的项目 */
-function walk(value: unknown, found: { pictures: Set<string>; unfilled: string[] }) {
-    if (Array.isArray(value)) value.forEach(item => walk(item, found));
+function walk(value: unknown, found: { pictures: Set<string>; unfilled: string[] }, named = false) {
+    if (Array.isArray(value))
+        value.forEach(item => walk(item, found, named || (item && typeof item === "object" && isNamed(item))));
     else if (value && typeof value === "object") {
         if (isPicture(value)) {
-            if (value.src !== blank.src && !value.alt.trim()) found.pictures.add(value.src);
+            if (!named && value.src !== blank.src && !value.alt.trim()) found.pictures.add(value.src);
         } else if (isPair(value)) {
             if (value.label && !value.value) found.unfilled.push(value.label);
-        } else Object.values(value).forEach(item => walk(item, found));
+        } else Object.values(value).forEach(item => walk(item, found, named));
     }
 }
 

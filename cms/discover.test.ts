@@ -89,6 +89,15 @@ describe("逐页检查", () => {
         expect(check({ ...base, blocks: [{ ...block, data } as PageBlock] })[0]).toEqual({ kind: "alt", count: 1 });
     });
 
+    it("旁边有名称的图片不用替代文字，单独放的要", () => {
+        const picture = { src: "a.webp", alt: "", width: 1, height: 1 };
+        const [works] = pageAt("/works").blocks;
+        expect(check({ ...base, blocks: [works] })).toEqual([]);
+        const [profile] = pageAt("/about").blocks;
+        const blocks = [{ ...profile, data: { ...profile.data, facts: [], picture } } as PageBlock];
+        expect(check({ ...base, blocks })).toEqual([{ kind: "alt", count: 1 }]);
+    });
+
     it("报出缺的语言", () => expect(missingLocales(["zh-Hans", "en"])).toEqual(["zh-Hant", "ja"]));
 });
 

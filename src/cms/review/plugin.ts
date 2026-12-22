@@ -92,9 +92,9 @@ export interface CheckedEntry {
     issues: Issue[];
 }
 
-/** 逐页检查已经上线的内容。同一内容的几种语言放在一组，缺的语言记在这一组第一条上 */
-async function searchChecks(emdash: App.Locals["emdash"]): Promise<CheckedEntry[][]> {
-    return groupTranslations(await loadAll(emdash)).map(group => {
+/** 逐页检查已经上线的内容。同一内容的几种语言放在一组，缺的语言记在这一组第一条上；没有问题的只报个数 */
+async function searchChecks(emdash: App.Locals["emdash"]): Promise<{ groups: CheckedEntry[][]; clean: number }> {
+    const all = groupTranslations(await loadAll(emdash)).map(group => {
         const missing = missingLocales(group.map(({ locale }) => locale));
         return group.map(({ collection, id, locale, title, path, head, blocks }, index) => ({
             collection,
@@ -108,6 +108,8 @@ async function searchChecks(emdash: App.Locals["emdash"]): Promise<CheckedEntry[
             ]
         }));
     });
+    const groups = all.filter(entries => entries.some(({ issues }) => issues.length));
+    return { groups, clean: all.length - groups.length };
 }
 
 const withdrawInput = z.object({ id: z.string().describe("review__list 返回的提交 ID") });
@@ -226,8 +228,8 @@ export function createPlugin() {
                 permission: "content:read_drafts",
                 handler: async () => {
                     const { emdash, user } = current();
-                    const [blocked, groups] = await Promise.all([blockedCrawlers(emdash.db), searchChecks(emdash)]);
-                    return { canEdit: user.role >= editor, indexable: production, blocked, groups };
+                    const [blocked, checks] = await Promise.all([blockedCrawlers(emdash.db), searchChecks(emdash)]);
+                    return { canEdit: user.role >= editor, indexable: production, blocked, ...checks };
                 }
             },
             crawlers: {
@@ -317,7 +319,7 @@ export function createPlugin() {
                 },
                 search_checks: {
                     description:
-                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、缺少的语言。blocked 是现在被拦下的 AI 爬虫。",
+                        "逐页检查已上线的内容：缺描述、标题或描述过长、图片没有替代文字、还没填的项目（unfilled，网站上不显示）、缺少的语言。clean 是没有问题的篇数，blocked 是现在被拦下的 AI 爬虫。",
                     route: "search",
                     input: z.object({})
                 },
