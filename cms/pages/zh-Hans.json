@@ -1,0 +1,175 @@
+{
+    "nav": {
+        "works": "作品",
+        "platform": "平台",
+        "about": "关于我们",
+        "faq": "常见问题"
+    },
+    "works": {
+        "title": "短剧作品",
+        "description": "哇奥文化的短剧作品：《Rosa & Tigris》《The Tenth Loop》，以及十二部海外短剧案例。",
+        "heading": "作品",
+        "tenthLoop": "十次死亡，一位新娘。这一次，她是猎人。"
+    },
+    "rosa": {
+        "title": "《Rosa & Tigris》",
+        "description": "穿书题材短剧《Rosa & Tigris》：现代编剧 Caroline Green 被迫进入自己写下的性别反转世界，成为恶名昭著的公主。",
+        "label": "作品",
+        "line": "现代编剧走进自己写下的世界，成了那里恶名昭著的公主。",
+        "facts": [
+            {
+                "label": "题材",
+                "value": "穿书、性别反转、轻奇幻"
+            },
+            {
+                "label": "形式",
+                "value": "短剧"
+            },
+            {
+                "label": "制作",
+                "value": "哇奥文化"
+            },
+            {
+                "label": "集数与时长",
+                "value": ""
+            },
+            {
+                "label": "上线平台",
+                "value": ""
+            },
+            {
+                "label": "上线时间",
+                "value": ""
+            }
+        ],
+        "synopsis": [
+            "Caroline Green 是一名现代都市编剧。她被迫进入自己写下的性别反转世界，成为恶名昭著的贵族公主 Caroline Rosa。",
+            "故事的另一端是 Arthur Tigris：战败家族 House Tigris 唯一的继承人，背负着家族失败后的羞辱与复仇压力。Caroline 则从逃命者，一步步成长为真正能改变这个世界的人。"
+        ]
+    },
+    "about": {
+        "title": "关于我们",
+        "description": "广州哇奥文化有限公司专注于短剧内容制作与数字内容运营，业务包括 AI 工具平台、精品短剧创作和全球化发行。",
+        "label": "关于我们",
+        "heading": "关于哇奥文化",
+        "factsTitle": "公司档案",
+        "facts": [
+            {
+                "label": "公司全称",
+                "value": "广州哇奥文化有限公司"
+            },
+            {
+                "label": "英文名",
+                "value": "Guangzhou Waao Culture Co., Ltd."
+            },
+            {
+                "label": "品牌名",
+                "value": "哇奥文化、WAAO"
+            },
+            {
+                "label": "所在地",
+                "value": "广州"
+            },
+            {
+                "label": "业务",
+                "value": "AI 工具平台、精品短剧创作、全球化发行"
+            },
+            {
+                "label": "自研平台",
+                "value": "Waao Studio"
+            },
+            {
+                "label": "成立时间",
+                "value": ""
+            },
+            {
+                "label": "团队规模",
+                "value": ""
+            },
+            {
+                "label": "办公地址",
+                "value": ""
+            }
+        ],
+        "honoursTitle": "荣誉与认可",
+        "honours": [
+            {
+                "year": "2026",
+                "title": "第十五届中国创新创业大赛（广东 · 广州赛区）初赛第 6 名，进入决赛",
+                "note": "暨 2026 年广州科技创新大赛行业赛"
+            },
+            {
+                "year": "2025",
+                "title": "初心榜年度 AIGC 引领机构",
+                "note": ""
+            },
+            {
+                "year": "",
+                "title": "作品获国家广播电视总局、央视等官方认可",
+                "note": ""
+            }
+        ]
+    },
+    "faq": {
+        "title": "常见问题",
+        "description": "哇奥文化是做什么的、有哪些作品、可以怎么合作、Waao Studio 是什么，以及怎么联系我们。",
+        "lead": "关于公司、作品和合作，最常被问到的事。",
+        "items": [
+            {
+                "group": "公司",
+                "question": "哇奥文化是做什么的？",
+                "answer": "哇奥文化全称广州哇奥文化有限公司，专注于短剧内容制作与数字内容运营。业务有三项：AI 工具平台、精品短剧创作和全球化发行，具备从内容策划、剧本开发、拍摄制作到后期包装及多平台分发的全流程执行能力。"
+            },
+            {
+                "group": "公司",
+                "question": "哇奥文化的团队有什么背景？",
+                "answer": "核心成员来自中央戏剧学院和广州美术学院，团队具备短剧制作与海外内容发行经验。"
+            },
+            {
+                "group": "公司",
+                "question": "哇奥文化获得过哪些荣誉？",
+                "answer": "2025 年，哇奥文化获评初心榜年度 AIGC 引领机构。2026 年，哇奥文化在第十五届中国创新创业大赛（广东 · 广州赛区）暨 2026 年广州科技创新大赛行业赛中获得初赛第 6 名，进入决赛。"
+            },
+            {
+                "group": "作品",
+                "question": "哇奥文化有哪些作品？",
+                "answer": "代表作品包括穿书题材短剧《Rosa & Tigris》和《The Tenth Loop》。《The Tenth Loop》在海外短剧平台获得 633.4 万收藏和 6.59 万点赞。更多海外短剧案例见「作品」页。"
+            },
+            {
+                "group": "作品",
+                "question": "哇奥文化和哪些平台合作？",
+                "answer": "哇奥文化与 NetShort、TikTok、Dreamwave、腾讯 WeTV、华强方特、掌阅科技等建立了合作。"
+            },
+            {
+                "group": "合作",
+                "question": "可以和哇奥文化怎样合作？",
+                "answer": "合作方向有四个：IP 制作承接、影视 IP AI 化、AI 短剧共创和品牌 AI MCN。"
+            },
+            {
+                "group": "合作",
+                "question": "品牌 AI MCN 包括哪些服务？",
+                "answer": "包括账号定位、选题、生产、运营和数据复盘，以及 IP 设定、矩阵账号、内容栏目和商业转化。目标是把单次内容交付，升级为可复购、可量化、可持续运营的内容服务。"
+            },
+            {
+                "group": "合作",
+                "question": "高校可以和哇奥文化合作吗？",
+                "answer": "可以。哇奥文化已与广州商学院、华南农业大学珠江学院、广州美术学院等高校合作，内容包括创始人公开课、AIGC 培训、AI 影视工作坊与实训基地，以及把行业项目课题带进课程。"
+            },
+            {
+                "group": "合作",
+                "question": "怎么联系哇奥文化？",
+                "answer": "商务合作请发邮件到 zhangweiqing@waaostudio.cn，或通过企业微信客服咨询，二维码在本页底部。"
+            },
+            {
+                "group": "Waao Studio",
+                "question": "Waao Studio 是什么？",
+                "answer": "Waao Studio 是哇奥文化自研的 AI 视频创作平台。它用节点式工作流，把剧本、分镜到成片放在同一张画布上，也可以用参考图和提示词生成分镜视频。网址是 www.waao.studio。"
+            },
+            {
+                "group": "Waao Studio",
+                "question": "Waao Studio 对外开放吗？怎么收费？",
+                "answer": ""
+            }
+        ]
+    }
+}

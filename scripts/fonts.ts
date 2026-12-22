@@ -8,7 +8,9 @@ import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import subsetFont from "subset-font";
 import { brandName, icp } from "../src/content/brand.ts";
-import { content, homes } from "../cms/content.ts";
+import { content } from "../cms/content.ts";
+import { homes } from "../cms/home.ts";
+import { texts } from "../cms/pages.ts";
 import { localeInfo, type Locale } from "../src/i18n/locales.ts";
 import en from "../src/i18n/messages/en.ts";
 import ja from "../src/i18n/messages/ja.ts";
@@ -101,10 +103,11 @@ function wideChars(texts: string[]): string {
     return [...chars].sort().join("");
 }
 
-// 首页内容（含图片说明）、导航与分类；之后在后台新写的字由完整字体补上，见 src/layouts/Base.astro
+// 初始内容（含图片说明）、导航与分类；之后在后台新写的字由完整字体补上，见 src/layouts/Base.astro
 const contentOf = (locale: Locale) =>
     collect([
         homes[locale],
+        texts[locale],
         content.menus.filter(menu => menu.locale === locale),
         content.taxonomies.filter(taxonomy => taxonomy.locale === locale)
     ]);
