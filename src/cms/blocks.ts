@@ -30,7 +30,7 @@ interface BlockType<S extends Shape> {
 
 const block = <S extends Shape>(definition: BlockType<S>) => definition;
 
-// 首页的十种区块。字段有增减时把 version 加一，后台会为旧内容保留旧版表单
+// 页面能用的区块：前十种来自首页，其余给作品、关于我们、常见问题这些独立页面用。字段有增减时把 version 加一，后台会为旧内容保留旧版表单
 export const version = 1;
 
 export const blocks = {
@@ -190,6 +190,74 @@ export const blocks = {
                 name: string("名称"),
                 image: image("标志（透明底）"),
                 scale: number("缩放，默认 1", 1)
+            })
+        }
+    }),
+    works: block({
+        label: "作品列表",
+        description: "重点作品放大展示，其余排成海报墙。有介绍页的作品填上地址就能点进去",
+        numbers: 1,
+        shape: {
+            ...heading,
+            lead: text("导语"),
+            features: list(
+                "重点作品",
+                {
+                    title: string("片名"),
+                    line: text("一句话介绍"),
+                    image: image("横图铺满整行，竖版海报与数据左右并排"),
+                    stats: pairs("数据，可留空"),
+                    href: url("介绍页的地址，如 /works/rosa-and-tigris，可留空")
+                },
+                { max: 3 }
+            ),
+            wallTitle: string("海报墙的标题"),
+            posters: list("海报", {
+                title: string("片名"),
+                image: image("海报"),
+                href: url("介绍页的地址，可留空")
+            })
+        }
+    }),
+    work: block({
+        label: "作品档案",
+        description: "作品介绍页的第一屏：主视觉、片名、基本信息和剧情",
+        numbers: 1,
+        shape: {
+            code: string("英文代号"),
+            label: string("栏目名"),
+            title: string("片名"),
+            line: text("一句话介绍"),
+            pictures: images("主视觉：一张铺满，两张左右并排", 2),
+            facts: pairs("基本信息，如「题材：穿书」"),
+            synopsis: lines("剧情，每段")
+        }
+    }),
+    profile: block({
+        label: "公司档案",
+        description: "一句话说清公司是做什么的，加上基本信息与荣誉",
+        numbers: 1,
+        shape: {
+            ...heading,
+            statement: text("公司介绍，一两句话"),
+            picture: image("照片"),
+            factsTitle: string("基本信息的标题"),
+            facts: pairs("基本信息，如「所在地：广州」"),
+            honoursTitle: string("荣誉的标题"),
+            honours: list("荣誉", { year: string("年份"), title: string("名称"), note: text("补充说明，可留空") })
+        }
+    }),
+    faq: block({
+        label: "常见问题",
+        description: "一问一答，按分组排列。每个回答要能单独读懂",
+        numbers: 1,
+        shape: {
+            ...heading,
+            lead: text("导语"),
+            items: list("问答", {
+                group: string("分组，如「合作」；同一组写一样的字"),
+                question: string("问题"),
+                answer: text("回答")
             })
         }
     }),

@@ -8,12 +8,16 @@ import type { Site } from "./lib/site-context";
 import Contact from "./sections/Contact";
 import Culture from "./sections/Culture";
 import Education from "./sections/Education";
+import Faq from "./sections/Faq";
 import Global from "./sections/Global";
 import Hero from "./sections/Hero";
 import Impact from "./sections/Impact";
 import Journey from "./sections/Journey";
 import Mcn from "./sections/Mcn";
 import Platform from "./sections/Platform";
+import Profile from "./sections/Profile";
+import Work from "./sections/Work";
+import Works from "./sections/Works";
 import World from "./sections/World";
 
 const sections: Record<BlockName, ComponentType> = {
@@ -26,6 +30,10 @@ const sections: Record<BlockName, ComponentType> = {
     mcn: Mcn,
     culture: Culture,
     education: Education,
+    works: Works,
+    work: Work,
+    profile: Profile,
+    faq: Faq,
     contact: Contact
 };
 
@@ -33,12 +41,12 @@ const sections: Record<BlockName, ComponentType> = {
 export default function App({ locale, site, blocks }: { locale: Locale; site: Site; blocks: PageBlock[] }) {
     return (
         <Shell locale={locale} site={site}>
-            {blocks.map(block => {
+            {blocks.map((block, index) => {
                 const Section = sections[block.type];
                 // 各区块单独兜底：一块渲染出错只让这一块消失，不会把整页卸掉、只剩黑色底色（曾发生在 3D 海报环）
                 return (
                     <ErrorBoundary key={block.key} fallback={null}>
-                        <BlockContext.Provider value={block}>
+                        <BlockContext.Provider value={{ ...block, first: index === 0 }}>
                             <Section />
                         </BlockContext.Provider>
                     </ErrorBoundary>

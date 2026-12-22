@@ -41,6 +41,10 @@ const zhHant: Messages = {
         copied: "已複製",
         wecomQr: "企業微信諮詢 QR Code"
     },
+    works: {
+        view: "查看作品",
+        synopsis: "劇情"
+    },
     articles: {
         title: "文章",
         description: "哇奥文化的公司新聞、活動與獲獎、產業觀點。",

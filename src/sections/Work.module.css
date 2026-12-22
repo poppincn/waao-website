@@ -1,0 +1,146 @@
+.work {
+    display: grid;
+    gap: clamp(56px, 10vh, 120px);
+    padding-top: 0;
+}
+
+.stage {
+    position: relative;
+    display: grid;
+    align-items: end;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    max-height: 1100px;
+    margin-inline: calc(var(--gutter) * -1);
+    overflow: hidden;
+}
+
+.half {
+    position: absolute;
+    inset: 0;
+}
+
+.stage[data-pair] .half {
+    right: 50%;
+    overflow: hidden;
+}
+
+.stage[data-pair] .half + .half {
+    right: 0;
+    left: 50%;
+}
+
+.half img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+}
+
+/* 上下各压一层暗，画面再亮也看得清导航和片名 */
+.stage::before,
+.stage::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.stage::before {
+    inset: 0 0 auto;
+    height: 220px;
+    background: linear-gradient(#0d0b10cc, #0d0b1066 45%, transparent);
+}
+
+.stage::after {
+    inset: 35% 0 0;
+    background: linear-gradient(transparent, #0d0b10b3 55%, var(--ink));
+}
+
+.caption {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 20px;
+    padding: 0 var(--gutter) clamp(20px, 4vh, 48px);
+    color: var(--paper);
+}
+
+.title {
+    font-size: clamp(56px, 13vw, 220px);
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+/* 三栏两侧等宽，中间的 & 就在屏幕正中的接缝上 */
+.title[data-seam] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.14em;
+    font-size: min(15.4vw, 280px);
+}
+
+.title[data-seam] span:first-child {
+    text-align: right;
+}
+
+.title i {
+    font-style: normal;
+    color: var(--accent);
+}
+
+.sheet {
+    display: grid;
+    gap: clamp(32px, 6vh, 64px);
+}
+
+.line {
+    max-width: 28em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(24px, 2.8vw, 48px);
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.synopsis {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 24px clamp(32px, 6vw, 112px);
+}
+
+.synopsis h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(24px, 2.4vw, 40px);
+    line-height: 1.3;
+}
+
+.synopsis > div {
+    display: grid;
+    gap: 1.2em;
+    font-size: clamp(16px, 1.35vw, 21px);
+    line-height: 1.9;
+}
+
+.synopsis p + p {
+    color: var(--muted);
+}
+
+@media (width < 820px) {
+    /* 竖屏上片名拆成两行，& 跟着第一行 */
+    .title[data-seam] {
+        display: block;
+        font-size: 25vw;
+        line-height: 0.92;
+    }
+
+    .title[data-seam] span:last-child {
+        display: block;
+    }
+
+    .synopsis {
+        grid-template-columns: 1fr;
+    }
+}
