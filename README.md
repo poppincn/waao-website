@@ -2,75 +2,106 @@
 
 广州哇奥文化有限公司（WAAO）的官方网站：AI 工具平台、精品短剧创作与全球化发行。
 
-The official website of WAAO (Guangzhou Waao Culture Co., Ltd.), built with React, Vite and Motion, in Simplified Chinese, Traditional Chinese, English and Japanese.
+The official website of WAAO (Guangzhou Waao Culture Co., Ltd.), built with Astro, React and EmDash, in Simplified Chinese, Traditional Chinese, English and Japanese.
 
 ## 技术栈
 
-- React 19 + Vite 8 + TypeScript，构建时按语言预渲染成静态 HTML（Vite SSR，无路由库、无 i18n 库）
+- [Astro](https://astro.build) 7 在服务器上渲染页面，React 19 组件负责交互与动效；渲染结果放在内存里，内容改了再失效，访客看到的速度接近静态文件
+- [EmDash](https://github.com/emdash-cms/emdash) 提供后台：内容存在 PostgreSQL，图片与视频存在火山引擎 TOS（本地开发用兼容 S3 的 SeaweedFS）
+- 后台只能用出圈账号登录（`src/auth/`）
 - [Motion](https://motion.dev) 做入场、滚动叙事与交互动效，[Lenis](https://lenis.darkroom.engineering) 做平滑滚动
 - three.js + React Three Fiber 做「海外案例」的 3D 海报环（按需加载，没有 WebGL 或开启「减少动态效果」时退回普通海报墙）
-- 字体全部自托管：Anton、Inter、思源黑体（Noto Sans SC / TC / JP），按文案实际用字裁剪，见 `scripts/fonts.ts`
-- 图片与视频放在火山引擎 TOS，不进仓库
+- 字体全部自托管：Anton、Inter、思源黑体（Noto Sans SC / TC / JP）。建站内容用到的字裁剪成小文件先加载（`scripts/fonts.ts`），后台新写的字由按字分片的完整字体补上
 - 图片与视频不让人轻易另存：页面里屏蔽右键、拖拽、手机长按与 Ctrl/⌘+S，视频隐藏下载与投屏，打印时不带出图片（`src/lib/protect.ts`）；TOS 桶开了防盗链，只认本环境站点发出的请求（`scripts/tos.ts` 的 `referers`）。截屏录屏与伪造 Referer 的抓取工具挡不住
+
+## 内容在后台编辑
+
+后台地址是 `/_emdash/admin`。内容分两类：
+
+- **页面**：由区块组成，区块种类就是首页上的十个板块（首屏、平台、爆款案例……）。标识是 `home` 的页面是首页，其余页面的地址是 `/标识`
+- **文章**：标题、摘要、封面、正文、分类与标签，列表在 `/articles`，正文在 `/articles/标识`
+
+顶栏导航在「菜单」里改，文章分类在「分类」里改。每条内容按语言分别编辑和发布。
+
+页面上的按钮、提示这类界面文字不在后台，在 `src/i18n/`；公司名称、备案号在 `src/content/brand.ts`。
 
 ## 本地开发
 
-需要 Node.js 24 与 pnpm 12。
+需要 Node.js 24、pnpm 12 与 Docker。
 
 ```sh
 pnpm install
-pnpm media:pull   # 把图片与视频从 TOS 拉到本地 media/（只需一次）
+cp .env.example .env
+pnpm media:pull   # 把建站用的图片与视频从 TOS 拉到本地 media/（只需一次）
+pnpm dev:infra    # 启动本地的 PostgreSQL 与对象存储
+pnpm cms:sync     # 建表、写入内容结构、导入现有内容
 pnpm dev          # http://127.0.0.1:5180/
 ```
 
-四种语言的地址：`/`（简体）、`/zh-Hant/`、`/en/`、`/ja/`。
+四种语言的地址：`/`（简体）、`/zh-Hant/`、`/en/`、`/ja/`。本地没有配置出圈账号，打开 http://127.0.0.1:5180/_emdash/admin/login 点「进入本机后台」即可。
 
 ## 常用命令
 
-| 命令                   | 作用                                                              |
-| ---------------------- | ----------------------------------------------------------------- |
-| `pnpm check`           | 格式、lint、类型检查、单元测试与构建，提交前跑一遍                |
-| `pnpm build`           | 构建并预渲染到 `dist/client`                                      |
-| `pnpm fonts`           | 文案出现新字时重新裁剪字体（`pnpm test` 缺字会提示）              |
-| `pnpm films`           | 换首屏短片后重新截循环片段与封面（需要 ffmpeg，用法见脚本开头）   |
-| `pnpm media:push <桶>` | 把本地 `media/` 同步到 TOS 桶（密钥从标准输入读取，仅维护者使用） |
+| 命令                   | 作用                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `pnpm check`           | 格式、lint、类型检查、单元测试与构建，提交前跑一遍                               |
+| `pnpm build`           | 构建到 `dist/`，`pnpm preview` 运行构建结果（登录要先在 `.env` 里配置出圈账号）  |
+| `pnpm cms:sync`        | 改了 `cms/schema.ts` 或 `src/cms/blocks.ts` 后重新写入内容结构；可重复，不动内容 |
+| `pnpm fonts`           | 界面文字出现新字时重新裁剪字体（`pnpm test` 缺字会提示）                         |
+| `pnpm films`           | 从原片截首屏短片的循环片段与封面（需要 ffmpeg，用法见脚本开头）                  |
+| `pnpm media:push <桶>` | 把本地 `media/` 同步到 TOS 桶（密钥从标准输入读取，仅维护者使用）                |
 
 ## 目录
 
 ```
+cms/             内容结构，以及建站时导入的四种语言首页、导航与分类
 src/
-  sections/      页面各区块（首屏、平台、爆款案例、业务路径、世界观、海外案例、MCN、团队、校企、合作洽谈）
+  cms/           区块定义、读取内容、对象存储
+  auth/          后台登录：出圈账号
+  pages/         地址：页面、文章列表、文章正文、站点地图、robots.txt
+  layouts/       页面外框：标题、描述、分享卡片、多语言标记、字体
+  sections/      首页各区块（首屏、平台、爆款案例、业务路径、世界观、海外案例、MCN、团队、校企、合作洽谈）
+  articles/      文章列表与正文
   components/    通用组件（顶栏、光标跟随、文字动效、看图与播放器）
-  i18n/          四种语言的文案；简体中文是原文，其余按同一结构翻译
-  content/       图片清单与公司信息
+  i18n/          四种语言的界面文字；简体中文是原文，其余按同一结构翻译
   assets/fonts/  裁剪后的字体与授权文件
-scripts/         预渲染、字体裁剪、媒体同步
+scripts/         写入内容结构与导入内容、字体裁剪、媒体同步
+infra/           本地开发用的数据库与对象存储
+deploy/          线上的编排与 Caddy 配置
 ```
-
-## 构建参数
-
-| 变量              | 说明                                                  |
-| ----------------- | ----------------------------------------------------- |
-| `VITE_MEDIA_BASE` | 媒体根地址（TOS 桶或 CDN），开发时默认是本地 `/media` |
-| `VITE_SITE_URL`   | 站点地址，用于 canonical、hreflang 与站点地图         |
-| `VITE_SITE_ENV`   | `production` 时允许搜索引擎收录，其余环境一律 noindex |
 
 ## 部署
 
 站点由 Dokploy 从本仓库构建发布：推送 `main` 发布正式环境 https://www.waao.com.cn ，推送 `develop` 发布开发环境 https://dev.waao.com.cn （仅限开发人员）。
 
-- `Dockerfile`：构建并预渲染，再由 Caddy 在 8080 端口提供静态文件（`deploy/Caddyfile`）；TLS 与域名在外层的共享入口
-- `deploy/docker-compose.yml`：运行栈，两个环境共用，差异全在 Dokploy 写入的 `deploy/.env`：
+一套有两个容器（`Dockerfile`、`deploy/docker-compose.yml`）：`web` 是 Caddy，在 8080 端口提供静态文件、压缩与缓存头（`deploy/Caddyfile`），其余转给 `app`；`app` 渲染页面并提供后台，启动前先升级数据库（`scripts/cms.ts`），新的数据库还会从本环境的桶里取图片、导入现有内容。TLS 与域名在外层的共享入口。
 
-| 变量              | 正式环境                                                      | 开发环境                                                       |
-| ----------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
-| `WEBSITE_ENV`     | `waao-website-production`                                     | `waao-website-development`                                     |
-| `WEB_IMAGE`       | `waao-website:production`                                     | `waao-website:development`                                     |
-| `VITE_MEDIA_BASE` | `https://waao-website-production.tos-cn-guangzhou.volces.com` | `https://waao-website-development.tos-cn-guangzhou.volces.com` |
-| `VITE_SITE_URL`   | `https://www.waao.com.cn`                                     | `https://dev.waao.com.cn`                                      |
-| `VITE_SITE_ENV`   | `production`                                                  | `development`                                                  |
+两个环境共用同一份编排，差异在 Dokploy 写入的 `deploy/.env`：
 
-换了图片或视频要先 `pnpm media:push` 到对应环境的桶，再发布代码。
+| 变量          | 正式环境                      | 开发环境                       |
+| ------------- | ----------------------------- | ------------------------------ |
+| `WEBSITE_ENV` | `waao-website-production`     | `waao-website-development`     |
+| `WEB_IMAGE`   | `waao-website:production`     | `waao-website:development`     |
+| `APP_IMAGE`   | `waao-website-app:production` | `waao-website-app:development` |
+| `SITE_URL`    | `https://www.waao.com.cn`     | `https://dev.waao.com.cn`      |
+| `SITE_ENV`    | `production`                  | `development`                  |
+
+`SITE_ENV` 是 `production` 时允许搜索引擎收录，其余一律 noindex。
+
+连接信息与密钥在主机的 `/etc/poppin/env/<WEBSITE_ENV>.env`，不进 Dokploy、仓库与镜像：
+
+| 变量                                                        | 说明                                                                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `PGHOST`、`PGPORT`、`PGUSER`、`PGPASSWORD`、`PGDATABASE`    | 火山引擎云数据库 PostgreSQL 版，每个环境一个库、一个账号                                                   |
+| `S3_ENDPOINT`                                               | `https://tos-s3-cn-guangzhou.ivolces.com`，内网地址，服务器自己读写用                                      |
+| `S3_PUBLIC_ENDPOINT`                                        | `https://tos-s3-cn-guangzhou.volces.com`，后台从浏览器直接上传用                                           |
+| `S3_REGION`、`S3_BUCKET`                                    | `cn-guangzhou`；`waao-website-production` 或 `waao-website-development`                                    |
+| `S3_PUBLIC_URL`                                             | `https://<桶>.tos-cn-guangzhou.volces.com`，访客的图片与视频直接从桶里取，不经过服务器                     |
+| `S3_ACCESS_KEY_ID`、`S3_SECRET_ACCESS_KEY`                  | 只能读写这个桶的访问密钥                                                                                   |
+| `POPPIN_ISSUER`、`POPPIN_CLIENT_ID`、`POPPIN_CLIENT_SECRET` | 在出圈账号登记的客户端，回调地址是 `<SITE_URL>/_emdash/api/auth/poppin/callback`。没有配置时后台一律进不去 |
+| `ADMIN_PHONES`                                              | 管理员在出圈账号里的手机号，逗号隔开。其他同事由管理员在后台「用户」里邀请                                 |
+
+后台要能上传，桶的跨域规则得允许本环境站点的 `PUT`（`node scripts/tos.ts setup <桶>`）。
 
 ## 授权
 
