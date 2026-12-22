@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
+import { blockedCrawlers, robotsTxt } from "../cms/discover/crawlers";
 import { production, siteUrl } from "../lib/site-env";
 
-export const GET: APIRoute = () =>
+export const GET: APIRoute = async ({ locals }) =>
     new Response(
-        production
-            ? `User-agent: *\nAllow: /\nDisallow: /_emdash/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
-            : "User-agent: *\nDisallow: /\n"
+        production ? robotsTxt(await blockedCrawlers(locals.emdash.db), siteUrl) : "User-agent: *\nDisallow: /\n"
     );

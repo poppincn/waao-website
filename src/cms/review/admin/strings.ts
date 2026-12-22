@@ -85,7 +85,43 @@ const zh = {
     allow: "允许",
     disconnect: "断开",
     disconnectTitle: (name: string) => `断开「${name}」？`,
-    disconnectHint: "它会立刻失去访问权限。已经写好的草稿和提交会保留。"
+    disconnectHint: "它会立刻失去访问权限。已经写好的草稿和提交会保留。",
+    search: "搜索与 AI",
+    searchHint: "检查搜索引擎和 AI 读到的内容，决定哪些 AI 爬虫可以访问网站。",
+    checks: "页面检查",
+    checksHint: "只检查已经上线的内容，发布后刷新这一页就是最新结果。",
+    checksDone: (count: number) => `${count} 篇内容都没有要处理的。`,
+    checksRest: (count: number) => `其余 ${count} 篇没有要处理的。`,
+    editIn: (title: string, language: string) => `编辑《${title}》的${language}版本`,
+    issues: {
+        noindex: () => "设成了不让搜索引擎收录",
+        "description-missing": () => "没有描述，搜索结果里显示什么由搜索引擎自己挑",
+        "title-long": (limit: number) => `标题偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字`,
+        "description-long": (limit: number) => `描述偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字`,
+        alt: (count: number) => `${count} 张图片没有替代文字`,
+        unfilled: (items: string[]) => `还没填，网站上不显示：${items.join("、")}`,
+        untranslated: (languages: string[]) => `还没有这些语言：${languages.join("、")}`
+    },
+    crawlers: "AI 爬虫",
+    crawlersHint: "关掉后，网站会在 robots.txt 里要求它不要访问。改动马上写进网站，对方一般要过一天左右才照做。",
+    notIndexable: "这个网站是开发站，对所有爬虫都关着。这里的开关只在正式站起作用。",
+    uses: {
+        cite: ["用来搜索和引用", "有人向 AI 提问时，官网能作为来源出现，并附上链接。"],
+        train: ["用来训练模型", "内容会进入训练数据，回答里通常不附来源。关掉不影响搜索和引用。"],
+        unknown: ["没有说明用途", "字节跳动没有公布它抓取的内容用在哪里，可能和豆包有关。"]
+    },
+    crawlersNote:
+        "Google、必应和百度的搜索爬虫始终允许，关掉会让网站从搜索结果里消失。DeepSeek、元宝等没有公布爬虫名称，无法单独控制。",
+    block: (agent: string) => `不让 ${agent} 访问？`,
+    blockHint: "对应的 AI 搜索会逐渐不再引用官网。重新打开后，恢复也需要时间。",
+    blockConfirm: "不让访问",
+    files: "给搜索引擎和 AI 看的文件",
+    filesHint: "由已经上线的内容自动生成，不用维护。",
+    fileList: {
+        "sitemap.xml": "站点地图，列出全部页面和各语言版本",
+        "robots.txt": "爬虫规则，由上面的开关生成",
+        "llms.txt": "给 AI 的网站目录。Google 说明它的 AI 搜索不看这个文件，留给会读它的工具"
+    }
 };
 
 const en: typeof zh = {
@@ -178,7 +214,48 @@ const en: typeof zh = {
     allow: "Allow",
     disconnect: "Disconnect",
     disconnectTitle: name => `Disconnect “${name}”?`,
-    disconnectHint: "It loses access immediately. Existing drafts and submissions stay."
+    disconnectHint: "It loses access immediately. Existing drafts and submissions stay.",
+    search: "Search and AI",
+    searchHint: "Check what search engines and AI read, and choose which AI crawlers may visit.",
+    checks: "Page checks",
+    checksHint: "Only live content is checked. Refresh after publishing to see the latest result.",
+    checksDone: count => `Nothing to fix in ${count} entries.`,
+    checksRest: count => `Nothing to fix in the other ${count}.`,
+    editIn: (title, language) => `Edit “${title}” in ${language}`,
+    issues: {
+        noindex: () => "Hidden from search engines",
+        "description-missing": () => "No description. Search engines will pick their own text",
+        "title-long": limit => `Long title. Results may cut it off after about ${limit} characters`,
+        "description-long": limit => `Long description. Results may cut it off after about ${limit} characters`,
+        alt: count => `${count} image${count > 1 ? "s" : ""} without alternative text`,
+        unfilled: items => `Not filled in, so not shown on the site: ${items.join(", ")}`,
+        untranslated: languages => `Not available in ${languages.join(", ")}`
+    },
+    crawlers: "AI crawlers",
+    crawlersHint:
+        "Turning one off asks it in robots.txt to stay away. The site changes at once. Crawlers usually follow within about a day.",
+    notIndexable: "This is the development site, closed to every crawler. These switches only matter on the live site.",
+    uses: {
+        cite: ["For search and citations", "When someone asks an AI, the site can appear as a source with a link."],
+        train: [
+            "For training models",
+            "Content enters training data, usually without credit. Turning these off does not affect search or citations."
+        ],
+        unknown: ["Purpose not stated", "ByteDance has not said what it uses this for. It may be related to Doubao."]
+    },
+    crawlersNote:
+        "Google, Bing and Baidu search crawlers are always allowed, because blocking them would remove the site from search. DeepSeek, Yuanbao and others have not published crawler names, so they cannot be controlled here.",
+    block: agent => `Block ${agent}?`,
+    blockHint: "Its AI search will gradually stop citing the site. Recovery also takes time after you turn it back on.",
+    blockConfirm: "Block",
+    files: "Files for search engines and AI",
+    filesHint: "Generated from live content. Nothing to maintain.",
+    fileList: {
+        "sitemap.xml": "Every page and its language versions",
+        "robots.txt": "Crawler rules, generated from the switches above",
+        "llms.txt":
+            "A site guide for AI. Google says its AI search does not use this file. It is here for tools that do"
+    }
 };
 
 // 后台把当前语言写在 <html lang> 上，换语言会重新加载页面
