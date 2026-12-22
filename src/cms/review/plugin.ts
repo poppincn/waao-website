@@ -11,6 +11,19 @@ import { locales } from "../../i18n/locales";
 import { production } from "../../lib/site-env";
 import { audit } from "../discover/audit";
 import { agents, blockCrawlers, blockedCrawlers, type Agent } from "../discover/crawlers";
+import {
+    askForReview,
+    contentChanged,
+    deliver,
+    push,
+    pushStatus,
+    saveBaidu,
+    saveWecom,
+    testWecom,
+    wecomStatus
+} from "../outbound/outbox";
+import { Refusal } from "../outbound/refusal";
+import { engines } from "../outbound/search-engines";
 import { loadVisits, ranges } from "../visits/visits";
 import {
     noteChanges,
@@ -101,6 +114,20 @@ interface Translation {
     status: string;
 }
 
+// 粘贴来的地址；null 是停用
+const addressInput = z.object({ address: z.string().trim().min(1).max(500).nullable() });
+type AddressInput = z.infer<typeof addressInput>;
+
+/** 对方没有接受时，把原因告诉正在操作的人 */
+async function attempt<T>(work: () => Promise<T>): Promise<T> {
+    try {
+        return await work();
+    } catch (error) {
+        if (error instanceof Refusal) throw new PluginRouteError(error.reason, error.detail, 422);
+        throw error;
+    }
+}
+
 const withdrawInput = z.object({ id: z.string().describe("review__list 返回的提交 ID") });
 
 export function createPlugin() {
@@ -120,7 +147,21 @@ export function createPlugin() {
                 { path: "/visits", label: "访问统计", icon: "chart-bar" },
                 { path: "/guide", label: "使用说明", icon: "question" }
             ],
-            widgets: [{ id: "waiting", title: "审核", size: "third" }]
+            widgets: [{ id: "waiting", title: "审核", size: "third" }],
+            // 写在这里，存进数据库时才会加密。EmDash 会按它自动生成一页设置，那一页不检查填的对不对，所以指到自己的页面去填
+            settingsSchema: {
+                wecomKey: {
+                    type: "secret",
+                    label: "企业微信通知",
+                    description: "请在「审核」页的「企业微信通知」里设置"
+                },
+                baiduToken: {
+                    type: "secret",
+                    label: "百度推送",
+                    description: "请在「搜索与 AI」页的「推送给搜索引擎」里设置"
+                },
+                baiduSite: { type: "string", label: "百度推送的网站", description: "随百度推送一起设置" }
+            }
         },
         storage: { submissions: { indexes: ["status", "createdAt", ["status", "createdAt"], ["status", "entryId"]] } },
         hooks: {
@@ -133,6 +174,7 @@ export function createPlugin() {
                 await settle(ctx, event.collection, String(event.content.id), "approved");
                 await record("publish", { ...targetOf(event), detail: takeChanges(event) });
                 await moved(event);
+                await contentChanged(ctx);
             },
             "content:afterSchedule": async (event, ctx) => {
                 const at = String(event.content.scheduledAt ?? "");
@@ -140,13 +182,18 @@ export function createPlugin() {
                 await record("schedule", { ...targetOf(event), detail: takeChanges(event) });
             },
             "content:afterUnschedule": async event => record("unschedule", targetOf(event)),
-            "content:afterUnpublish": async event => record("unpublish", targetOf(event)),
+            "content:afterUnpublish": async (event, ctx) => {
+                await record("unpublish", targetOf(event));
+                await contentChanged(ctx);
+            },
             "content:afterRestore": async event => record("restore", targetOf(event)),
             "content:afterDelete": async ({ collection, id, permanent }, ctx) => {
                 await settle(ctx, collection, id, "withdrawn");
                 await recordDelete(collection, id, permanent);
+                await contentChanged(ctx);
             },
-            "media:afterUpload": async ({ media }) => record("media-add", { title: media.filename })
+            "media:afterUpload": async ({ media }) => record("media-add", { title: media.filename }),
+            cron: { handler: deliver, timeout: 60_000 }
         },
         routes: {
             submit: {
@@ -190,6 +237,10 @@ export function createPlugin() {
                         await store.put(id, row);
                         await record("submit", { ...row, detail: row.note });
                     }
+                    await askForReview(
+                        ctx,
+                        rows.map(({ id }) => id)
+                    );
                     return {
                         submissions: rows.map(({ id, title, locale }) => ({ id, title, locale })),
                         // 代理可以把这个地址发给要审核的同事
@@ -379,6 +430,53 @@ export function createPlugin() {
                     await record("agent-level", { title: target.name, detail: level });
                     return { id, level };
                 }
+            },
+            wecom: { permission: "plugins:manage", handler: wecomStatus },
+            "wecom/save": {
+                permission: "plugins:manage",
+                input: addressInput,
+                handler: (ctx: RouteContext<AddressInput>) =>
+                    attempt(async () => {
+                        await saveWecom(ctx, ctx.input.address);
+                        await record("settings", { detail: ctx.input.address ? "wecom-on" : "wecom-off" });
+                        return wecomStatus(ctx);
+                    })
+            },
+            "wecom/test": {
+                permission: "plugins:manage",
+                input: z.object({}),
+                handler: ctx =>
+                    attempt(async () => {
+                        await testWecom(ctx);
+                        return wecomStatus(ctx);
+                    })
+            },
+            push: {
+                permission: "content:read_drafts",
+                handler: async ctx => {
+                    const { user, canPublish } = current();
+                    return { ...(await pushStatus(ctx)), canPublish, isAdmin: user.role >= admin };
+                }
+            },
+            "push/now": {
+                permission: "content:publish_any",
+                input: z.object({}),
+                handler: async ctx => {
+                    publisher();
+                    // 没成功的原因记在各自的结果里
+                    await Promise.allSettled(engines.map(engine => push(ctx, engine)));
+                    return {};
+                }
+            },
+            "push/baidu": {
+                permission: "plugins:manage",
+                input: addressInput,
+                handler: (ctx: RouteContext<AddressInput>) =>
+                    attempt(async () => {
+                        await saveBaidu(ctx, ctx.input.address);
+                        await record("settings", { detail: ctx.input.address ? "baidu-on" : "baidu-off" });
+                        return {};
+                    })
             },
             "agents/revoke": {
                 permission: "content:read_drafts",

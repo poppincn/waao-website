@@ -65,7 +65,10 @@ const zh: Chapter[] = [
             "审核的同事在「审核」页逐处对照改前和改后，去掉不需要的，再选择通过、定时上线或退回。",
             "退回时写明原因。提交的同事会在仪表板看到，修改后可以重新提交。"
         ],
-        notes: ["哪些同事的改动需要先审核，由管理员在「审核」页的「谁要先审核」里设置。"]
+        notes: [
+            "哪些同事的改动需要先审核，由管理员在「审核」页的「谁要先审核」里设置。",
+            "有改动等待审核时可以通知企业微信群，由管理员在「审核」页的「企业微信通知」里设置。"
+        ]
     },
     {
         id: "undo",
@@ -101,7 +104,10 @@ const zh: Chapter[] = [
             "常见问题的回答写成完整的句子，单独引用时也能看懂。",
             "「访问统计」可以看到访客从哪些搜索引擎、AI 应用和网站过来，以及哪些 AI 读过网站。"
         ],
-        notes: ["是否被搜索引擎或 AI 收录、引用，由对方决定。这里能做的是让内容容易被找到和读懂。"]
+        notes: [
+            "内容发布或下线后，网站会自动告诉必应和百度，结果在「搜索与 AI」的「推送给搜索引擎」里。百度需要管理员先设置一次。",
+            "是否被搜索引擎或 AI 收录、引用，由对方决定。这里能做的是让内容容易被找到和读懂。"
+        ]
     },
     {
         id: "agents",
@@ -187,7 +193,10 @@ const en: Chapter[] = [
             "The reviewer compares each change before and after on the Review page, drops what is not needed, then approves, schedules or returns it.",
             "Give a reason when returning a submission. The author sees it on the dashboard and can submit again."
         ],
-        notes: ["Administrators choose whose changes need review on the Review page."]
+        notes: [
+            "Administrators choose whose changes need review on the Review page.",
+            "A WeCom group can be notified when changes are waiting for review. An administrator sets this up under “WeCom notifications” on the Review page."
+        ]
     },
     {
         id: "undo",
@@ -224,6 +233,7 @@ const en: Chapter[] = [
             "Traffic shows which search engines, AI apps and websites people come from, and which AI crawlers have read the website."
         ],
         notes: [
+            "After content is published or taken down, the website tells Bing and Baidu. See the result under “Submit to search engines” on the Search and AI page. Baidu needs to be set up once by an administrator.",
             "Search engines and AI decide what they index and quote. What you can do here is make the content easy to find and understand."
         ]
     },

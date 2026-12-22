@@ -5,6 +5,7 @@ import type { Issue } from "../../discover/checks";
 import { crawlers, uses, type Agent } from "../../discover/crawlers";
 import { messageOf, review, useLoad } from "./api";
 import css from "./admin.module.css";
+import Push from "./Push";
 import { t } from "./strings";
 import { Dialog, Failed, Loading, PageHeader } from "./ui";
 
@@ -173,6 +174,7 @@ export default function Search() {
                         <Crawlers data={data} />
                     </>
                 )}
+                <Push />
                 <section className={css.panel}>
                     <h2>{t.files}</h2>
                     <p className={css.meta}>{t.filesHint}</p>

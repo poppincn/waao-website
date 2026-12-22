@@ -1,5 +1,6 @@
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { useCallback, useEffect, useState } from "react";
+import type { Reason } from "../../outbound/refusal";
 import type { StoredSubmission } from "../submissions";
 import { t } from "./strings";
 
@@ -18,8 +19,9 @@ export async function call<T>(
         const body = (await response
             .clone()
             .json()
-            .catch(() => null)) as { error?: { code?: string } } | null;
-        const known = errors[body?.error?.code ?? ""];
+            .catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+        const { code = "", message = "" } = body?.error ?? {};
+        const known = errors[code] ?? t.reasons[code as Reason]?.(message);
         if (known) throw new Error(known);
     }
     return parseApiResponse<T>(response, t.failed);

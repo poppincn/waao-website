@@ -35,6 +35,7 @@ type Kind = keyof typeof kinds;
 function detailOf({ action, detail }: Entry): string {
     if (action === "crawlers") return t.blockedNow(detail);
     if (action === "member-review") return detail === "on" ? t.reviewOn : t.reviewOff;
+    if (action === "settings") return t.settingsChanged[detail] ?? detail;
     if (action === "agent-level") return t.levels[detail as Level]?.[0] ?? detail;
     return detail;
 }
