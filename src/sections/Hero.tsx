@@ -112,39 +112,21 @@ function HeroReel() {
                     ))}
                 </div>
                 <motion.div className={styles.copy} style={{ opacity: copyOpacity, scale: copyScale, y: copyY }}>
-                    <motion.p
-                        className={styles.kicker}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2, duration: 0.8 }}
-                    >
-                        {block.kicker}
-                    </motion.p>
+                    <p className={`rise ${styles.kicker}`}>{block.kicker}</p>
                     <h1 id={titleId} className={styles.title}>
                         <Wordmark title={`${brandName} WAAO`} animate />
                     </h1>
-                    <motion.p
-                        className={styles.name}
-                        lang="zh-CN"
-                        initial={{ opacity: 0, letterSpacing: "1.4em" }}
-                        animate={{ opacity: 1, letterSpacing: "0.62em" }}
-                        transition={{ delay: 0.85, duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
-                    >
+                    <p className={styles.name} lang="zh-CN">
                         {brandName}
-                    </motion.p>
-                    <motion.p
-                        className={styles.pillars}
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 1.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                    >
+                    </p>
+                    <p className={`rise ${styles.pillars}`}>
                         {block.pillars.map((pillar, index) => (
                             <span key={index}>
                                 {index > 0 && <i aria-hidden="true">·</i>}
                                 {pillar}
                             </span>
                         ))}
-                    </motion.p>
+                    </p>
                 </motion.div>
                 <motion.div className={styles.intro} style={{ opacity: introOpacity, y: introY }}>
                     <p className="kicker">

@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef, type ElementType } from "react";
+import { useRef, type CSSProperties, type ElementType } from "react";
 import { tokenize } from "../lib/tokenize";
 
 interface RevealTextProps {
@@ -11,9 +11,25 @@ interface RevealTextProps {
     stagger?: number;
 }
 
-// 标题入场：每个字（词）从下方遮罩里升起。系统开启「减少动态效果」时由 MotionConfig 直接跳到终态
+// 标题入场：每个字（词）从下方遮罩里升起。系统开启「减少动态效果」时由 MotionConfig 直接跳到终态。
+// 页面的大标题一打开就在眼前，用样式表里的动画（global.css 的 .reveal-opening），不等脚本下载完才看得到
 export function RevealText({ text, as: Tag = "h2", className, id, delay = 0, stagger = 0.03 }: RevealTextProps) {
     const tokens = tokenize(text);
+    if (Tag === "h1")
+        return (
+            <Tag className={className} id={id}>
+                <span className="sr-only sr-line">{text}</span>
+                <span className="reveal-opening" aria-hidden="true">
+                    {tokens.map((token, index) => (
+                        <span key={index} className="reveal-mask">
+                            <span className="reveal-piece" style={{ "--order": index } as CSSProperties}>
+                                {token}
+                            </span>
+                        </span>
+                    ))}
+                </span>
+            </Tag>
+        );
     return (
         <Tag className={className} id={id}>
             <span className="sr-only sr-line">{text}</span>
