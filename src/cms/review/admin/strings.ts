@@ -438,7 +438,7 @@ const steps = [
 
 export const formatTime = (value: string) => dateTime.format(new Date(value));
 
-const time = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
+const time = new Intl.DateTimeFormat(locale, { timeStyle: "short", hourCycle: "h23" });
 const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
 export const timeOf = (value: string) => time.format(new Date(value));
 
