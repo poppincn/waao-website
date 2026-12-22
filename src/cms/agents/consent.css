@@ -1,0 +1,162 @@
+:root {
+    color-scheme: light dark;
+    --bg: light-dark(#f2eee8, #0d0b10);
+    --card: light-dark(#fff, #18151d);
+    --fg: light-dark(#0d0b10, #f2eee8);
+    --muted: light-dark(#5e5866, #9a95a3);
+    --line: light-dark(#0d0b101a, #f2eee81a);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.card {
+    width: min(440px, 100%);
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--card);
+}
+
+h1 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+h2 {
+    margin-top: 24px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.client-id,
+.user {
+    margin-top: 6px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.client-id strong,
+.user strong {
+    color: var(--fg);
+    font-weight: 600;
+}
+
+ul {
+    margin-top: 4px;
+    list-style: none;
+}
+
+li + li {
+    border-top: 1px solid var(--line);
+}
+
+label {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    cursor: pointer;
+}
+
+input[type="checkbox"] {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    accent-color: #cc4422;
+}
+
+small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+button {
+    position: relative;
+    overflow: hidden;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--line);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.approve {
+    background: #cc4422;
+    color: #0d0b10;
+}
+
+/* EmDash 的脚本会让「允许」晚一点才能点，防止页面刚弹出来就误点；盖一层表示还没好 */
+.approve::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 0;
+    background: light-dark(#ffffff80, #18151d80);
+}
+
+.approve[aria-disabled="true"] {
+    cursor: default;
+}
+
+.approve[aria-disabled="true"]::after {
+    inline-size: 100%;
+}
+
+.approve[data-filling]::after {
+    inline-size: 0;
+    transition: inline-size 1s linear;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.help {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .approve[data-filling]::after {
+        inline-size: 100%;
+        transition: none;
+    }
+}

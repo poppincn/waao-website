@@ -1,5 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
 import { poppinConfig } from "./auth/poppin";
+import { consent, consentPath } from "./cms/agents/consent";
 import { agentGate } from "./cms/agents/gate";
 
 // 后台只有出圈账号这一种登录方式，唯一的例外是没配出圈账号的本地开发。
@@ -17,5 +18,6 @@ export const onRequest = defineMiddleware((context, next) => {
         }
         if (url.pathname.startsWith("/_emdash/api/setup")) return new Response(null, { status: 404 });
     }
+    if (url.pathname === consentPath) return consent(context, next);
     return url.pathname.startsWith("/_emdash/") ? agentGate(context, next) : next();
 });
