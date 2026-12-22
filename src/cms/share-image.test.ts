@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { siteUrl } from "../lib/site-env";
 import { picturesIn, shareImage } from "./share-image";
 
 vi.mock("emdash/runtime", () => ({}));
@@ -20,7 +21,7 @@ describe("分享图", () => {
 
     it("跳过竖版海报，用第一张横图，保留替换过几次的标记", () => {
         expect(shareImage([poster, still], { card: () => true })).toEqual({
-            src: "/file/still.jpg.w1200x630.jpg?v=2",
+            src: `${siteUrl}/_emdash/api/media/file/still.jpg.w1200x630.jpg?v=2`,
             width: 1200,
             height: 630,
             alt: ""

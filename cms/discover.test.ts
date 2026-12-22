@@ -44,9 +44,9 @@ function graphOf(path: string): Node[] {
 const nodeOf = (path: string, type: string) => graphOf(path).find(node => node["@type"] === type);
 
 describe("robots.txt", () => {
-    it("默认谁都不拦，后台始终不让抓", () => {
+    it("默认谁都不拦，后台不让抓，后台里的图片除外", () => {
         expect(robotsTxt([], "https://example.com")).toBe(
-            "User-agent: *\nAllow: /\nDisallow: /_emdash/\n\nSitemap: https://example.com/sitemap.xml\n"
+            "User-agent: *\nAllow: /\nDisallow: /_emdash/\nAllow: /_emdash/api/media/file/\n\nSitemap: https://example.com/sitemap.xml\n"
         );
     });
 
