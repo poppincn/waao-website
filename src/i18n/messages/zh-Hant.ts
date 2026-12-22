@@ -7,6 +7,7 @@ const zhHant: Messages = {
     a11y: {
         skip: "跳到主要內容",
         home: "哇奥文化首頁",
+        nav: "主導覽",
         menu: "開啟選單",
         closeMenu: "關閉選單",
         close: "關閉",

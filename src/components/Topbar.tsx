@@ -1,5 +1,6 @@
+import { useLenis } from "lenis/react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { localeInfo, localePath, locales } from "../i18n/locales";
 import { useSite } from "../lib/site-context";
@@ -44,12 +45,35 @@ export default function Topbar({ tone }: { tone: Tone }) {
         setHidden(current > previous && current > 240);
     });
 
+    // 菜单盖满整屏：打开时背后的页面不能滚动，键盘和读屏也到不了；按 Esc 关掉后，焦点回到菜单按钮
+    const button = useRef<HTMLButtonElement>(null);
+    const lenis = useLenis();
     useEffect(() => {
         if (!menu) return;
-        const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenu(false);
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            setMenu(false);
+            button.current?.focus();
+        };
+        const behind = document.querySelectorAll<HTMLElement>("#main, .site > footer");
+        const lock = (locked: boolean) => {
+            for (const element of behind) element.inert = locked;
+            document.documentElement.style.overflow = locked ? "hidden" : "";
+            if (locked) lenis?.stop();
+            else lenis?.start();
+        };
+        lock(true);
         window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [menu]);
+        // 平板转成横屏后顶栏里就是导航，菜单按钮不见了，菜单也收起来
+        const wide = matchMedia("(width >= 960px)");
+        const onWide = () => setMenu(false);
+        wide.addEventListener("change", onWide);
+        return () => {
+            lock(false);
+            window.removeEventListener("keydown", onKey);
+            wide.removeEventListener("change", onWide);
+        };
+    }, [menu, lenis]);
 
     return (
         <>
@@ -63,7 +87,7 @@ export default function Topbar({ tone }: { tone: Tone }) {
                 <a href={localePath(locale)} className={styles.brand} aria-label={t.a11y.home}>
                     <Wordmark title={t.meta.siteName} />
                 </a>
-                <nav className={styles.nav} aria-label={t.meta.siteName}>
+                <nav className={styles.nav} aria-label={t.a11y.nav}>
                     {nav.map(({ label, href }, index) => (
                         <a key={index} href={href}>
                             {label}
@@ -85,6 +109,7 @@ export default function Topbar({ tone }: { tone: Tone }) {
                         {t.mobile.consult}
                     </a>
                     <button
+                        ref={button}
                         type="button"
                         className={styles.menuButton}
                         aria-expanded={menu}
@@ -109,7 +134,7 @@ export default function Topbar({ tone }: { tone: Tone }) {
                         exit={{ clipPath: "inset(0 0 100% 0)" }}
                         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     >
-                        <nav aria-label={t.meta.siteName}>
+                        <nav aria-label={t.a11y.nav}>
                             {[...nav, { label: t.nav.contact, href: contact }].map(({ label, href }, index) => (
                                 <motion.a
                                     key={index}
