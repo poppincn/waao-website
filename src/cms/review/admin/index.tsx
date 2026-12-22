@@ -4,6 +4,7 @@ import Editor from "./edit/Editor";
 import OpenOnPage, { OnPageLink } from "./edit/OpenOnPage";
 import EditorPanel from "./EditorPanel";
 import EntryActivity from "./EntryActivity";
+import Guide from "./Guide";
 import Review from "./Review";
 import Search from "./Search";
 import { t } from "./strings";
@@ -16,6 +17,7 @@ export const pages = {
     "/agents": Agents,
     "/search": Search,
     "/visits": Visits,
+    "/guide": Guide,
     // 不在菜单里：从页面列表、编辑器右侧或网页上的「编辑此页」进来
     "/edit": Editor
 };
