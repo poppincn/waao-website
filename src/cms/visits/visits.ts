@@ -3,7 +3,7 @@
 import { getDb } from "emdash/runtime";
 import { sql, type Kysely } from "kysely";
 import { defaultLocale, locales, type Locale } from "../../i18n/locales";
-import { articlePath, articlesPath, pagePath } from "../content";
+import { articlePath, articlesPath, pagePath } from "../paths";
 import { own } from "../tables";
 import { aiSources, robotOf, sourceOf, type Arrival } from "./sources";
 

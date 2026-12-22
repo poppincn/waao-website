@@ -2,7 +2,8 @@
 // 文章列表：/articles 是全部，/articles/category/news 只看一个分类，第二页起带 ?page=2
 import Base from "../../../layouts/Base.astro";
 import ArticleList from "../../../articles/ArticleList";
-import { articlesPath, loadArticles, loadSite, mergeHints, splitPath } from "../../../cms/content";
+import { loadArticles, loadSite, mergeHints } from "../../../cms/content";
+import { articlesPath, splitPath } from "../../../cms/paths";
 import { messages } from "../../../i18n";
 import { localePath, locales } from "../../../i18n/locales";
 import { cacheRule } from "../../../lib/cache";

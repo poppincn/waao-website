@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type PageBlock } from "../src/cms/blocks.ts";
-import { groupTranslations, inheritContact, pagePath, toPageBlocks, type Listed } from "../src/cms/content.ts";
+import { groupTranslations, type Listed } from "../src/cms/content.ts";
+import { inheritContact, toPageBlocks } from "../src/cms/page-blocks.ts";
+import { pagePath } from "../src/cms/paths.ts";
 import { check, missingLocales, width } from "../src/cms/discover/checks.ts";
 import { agents, robotsTxt } from "../src/cms/discover/crawlers.ts";
 import { llmsTxt } from "../src/cms/discover/llms.ts";

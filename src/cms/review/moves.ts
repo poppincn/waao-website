@@ -3,7 +3,7 @@
 import { getDb } from "emdash/runtime";
 import type { Kysely } from "kysely";
 import { defaultLocale, type Locale } from "../../i18n/locales";
-import { articlePath, homeSlug, pagePath } from "../content";
+import { articlePath, homeSlug, pagePath } from "../paths";
 
 const pathOf = { pages: pagePath, posts: articlePath };
 
