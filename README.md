@@ -129,6 +129,8 @@ deploy/          线上的编排与 Caddy 配置
 
 发布时访客不会断线，前提是部署命令分两步：先 `up -d --wait app`，再 `up -d --wait` 其余。第一步换 `web-standby` 与 `app`，`app` 停的几秒由旧的 `web` 等着；第二步换 `web`，请求走 `web-standby`。新旧版本的脚本、样式都留在 `assets` 卷里，每次发布由一次性的 `assets` 容器放进去。
 
+要退回升级 EmDash 之前的版本，先从 `_emdash_migrations` 表里删掉新版多出来的几行，再换回旧镜像：旧版不认识这些记录，启动时会报 `Cannot apply migrations with unknown applied migrations` 并停下。从 1.8.0 退到 1.7.1 时是 `101_verify_setup_owner_email` 与 `102_comments_content_order_index`，前一条只处理用通行密钥注册的管理员，官网没有这样的账号，后一条加了一个索引，都不用撤销，以后再升级也能重新执行；退回后每个人要重新登录一次。别的版本先看清那几步改了什么。
+
 两个环境共用同一份编排，差异在 Dokploy 写入的 `deploy/.env`：
 
 | 变量          | 正式环境                      | 开发环境                       |

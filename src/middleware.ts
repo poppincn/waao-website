@@ -3,6 +3,7 @@ import { poppinConfig } from "./auth/poppin";
 import { endedElsewhere } from "./auth/sessions";
 import { consent, consentPath, metadata } from "./cms/agents/consent";
 import { agentGate } from "./cms/agents/gate";
+import { canvasPath } from "./cms/edit/protocol";
 
 // 后台只有出圈账号这一种登录方式，唯一的例外是没配出圈账号的本地开发。
 // EmDash 自带的安装向导会把第一个打开它的人设成管理员。这里关掉它：
@@ -19,7 +20,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         }
         if (url.pathname.startsWith("/_emdash/api/setup")) return new Response(null, { status: 404 });
     }
-    if (url.pathname.startsWith("/_emdash/")) {
+    if (url.pathname.startsWith("/_emdash/") || url.pathname === canvasPath) {
         const ended = await endedElsewhere(context);
         if (ended) return ended;
     }

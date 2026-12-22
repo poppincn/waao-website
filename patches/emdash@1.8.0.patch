@@ -1,7 +1,7 @@
-diff --git a/dist/resolve-BRQ31Cud.mjs b/dist/resolve-BRQ31Cud.mjs
-index ebfbe07746c9142c9deedca6872978bf357793ca..389b65c21458d14907af789521f088452b4c4c60 100644
---- a/dist/resolve-BRQ31Cud.mjs
-+++ b/dist/resolve-BRQ31Cud.mjs
+diff --git a/dist/i18n/resolve.mjs b/dist/i18n/resolve.mjs
+index 36cd4cab278de6aca76587743bc6fcf6ffc0b4b3..f3f56e9c17f869fb06d7cecd84003d24e5402506 100644
+--- a/dist/i18n/resolve.mjs
++++ b/dist/i18n/resolve.mjs
 @@ -77,7 +77,7 @@ function applyDateTokens(path, date) {
  */
  function interpolateUrlPattern(options) {
