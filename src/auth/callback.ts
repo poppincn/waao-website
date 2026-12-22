@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ url, cookies, locals, session, redirect })
         // 换一个会话号，登录前就拿到会话号的人不能跟着进来
         await session.regenerate();
         session.set("user", { id: user.id });
-        return redirect("/_emdash/admin");
+        return redirect(pending.back ?? "/_emdash/admin");
     } catch (error) {
         if (error instanceof NotAllowed) return loginFailed(db, error.message);
         console.error("[出圈账号] 登录失败", error);

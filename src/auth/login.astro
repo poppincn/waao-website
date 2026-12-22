@@ -7,9 +7,14 @@ export const prerender = false;
 
 const message = Astro.url.searchParams.get("message");
 const local = import.meta.env.DEV && !poppinConfig();
+const params = new URLSearchParams();
+for (const name of ["invite", "redirect"]) {
+    const value = Astro.url.searchParams.get(name);
+    if (value) params.set(name, value);
+}
 const href = local
-    ? "/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin"
-    : `/_emdash/api/auth/poppin/login${Astro.url.searchParams.has("invite") ? `?invite=${encodeURIComponent(Astro.url.searchParams.get("invite")!)}` : ""}`;
+    ? `/_emdash/api/setup/dev-bypass?redirect=${encodeURIComponent(params.get("redirect") ?? "/_emdash/admin")}`
+    : `/_emdash/api/auth/poppin/login?${params}`;
 ---
 
 <!doctype html>

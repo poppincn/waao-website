@@ -4,6 +4,15 @@ import type { PendingLogin } from "./poppin";
 
 export interface Pending extends PendingLogin {
     invite?: string;
+    // 登录后回到后台的哪一页，例如给代理授权的那一页
+    back?: string;
+}
+
+/** 只回本站后台的地址。太长的不留：暂存在 Cookie 里，浏览器一个 Cookie 最多 4 KB */
+export function backTo(value: string | null): string | undefined {
+    if (!value || value.length > 2000 || !URL.canParse(value, "https://site.invalid")) return;
+    const { origin, pathname, search } = new URL(value, "https://site.invalid");
+    if (origin === "https://site.invalid" && /^\/_emdash\/(admin|oauth)(\/|$)/.test(pathname)) return pathname + search;
 }
 
 // 跳去登录到回来，留十分钟。暂存的东西只放在这个浏览器的 HttpOnly Cookie 里：别的浏览器拿到回调地址也登录不进来
