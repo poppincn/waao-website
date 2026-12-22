@@ -75,6 +75,11 @@ function FeatureItem({ feature }: { feature: Feature }) {
 
 // 海报比例不一，按比例分配同一行的宽度，行高自然对齐，也不裁切
 const ratio = ({ width, height }: Picture) => ({ "--ratio": width / height }) as CSSProperties;
+// 行高见 Works.module.css 的 --row
+const posterSizes = ({ width, height }: Picture) => {
+    const across = (row: number) => `${((row * width) / height).toFixed(1)}vw`;
+    return `(width < 820px) ${across(65)}, ${across(34)}`;
+};
 
 export default function Works() {
     const { t } = useI18n();
@@ -111,7 +116,7 @@ export default function Works() {
                         {block.posters.map(({ title, image, href }, index) => {
                             const picture = (
                                 <img
-                                    {...photo(image, "(width < 820px) 64vw, 33vw")}
+                                    {...photo(image, posterSizes(image))}
                                     alt={format(t.global.poster, { title })}
                                     loading="lazy"
                                     decoding="async"

@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import type { Picture } from "../cms/fields";
 import { format, useI18n } from "../i18n";
-import { photo } from "../lib/picture";
+import { covering, photo } from "../lib/picture";
 import styles from "./PhotoCards.module.css";
 import { useViewer } from "./viewer-context";
 
@@ -19,6 +19,8 @@ export interface PhotoCard {
 export default function PhotoCards({ cards }: { cards: PhotoCard[] }) {
     const { t } = useI18n();
     const open = useViewer();
+    // 一张卡片有多宽，高是宽的四分之三
+    const width = cards.length === 3 ? 30 : 45;
 
     return (
         <>
@@ -49,7 +51,10 @@ export default function PhotoCards({ cards }: { cards: PhotoCard[] }) {
                                 {pictures.slice(0, 2).map((picture, pictureIndex) => (
                                     <img
                                         key={pictureIndex}
-                                        {...photo(picture, "(width < 820px) 110vw, 45vw")}
+                                        {...photo(
+                                            picture,
+                                            `(width < 820px) 110vw, ${covering(picture, `${width}vw`, `${width * 0.75}vw`)}`
+                                        )}
                                         alt=""
                                         loading="lazy"
                                         decoding="async"
