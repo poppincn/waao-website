@@ -13,6 +13,7 @@ interface Data {
     indexable: boolean;
     blocked: Agent[];
     groups: CheckedEntry[][];
+    clean: number;
 }
 
 const nameOf = (locale: string) => localeInfo[locale as Locale].name;
@@ -69,21 +70,19 @@ function Group({ entries }: { entries: CheckedEntry[] }) {
     );
 }
 
-function Checks({ groups }: { groups: CheckedEntry[][] }) {
-    const open = groups.filter(entries => entries.some(({ issues }) => issues.length));
-    const rest = groups.length - open.length;
+function Checks({ groups, clean }: Pick<Data, "groups" | "clean">) {
     return (
         <section className={css.panel}>
             <h2>{t.checks}</h2>
             <p className={css.meta}>{t.checksHint}</p>
-            {open.length > 0 && (
+            {groups.length > 0 && (
                 <ul className={css.checks}>
-                    {open.map(entries => (
+                    {groups.map(entries => (
                         <Group key={entries[0].id} entries={entries} />
                     ))}
                 </ul>
             )}
-            {rest > 0 && <p className={css.meta}>{open.length ? t.checksRest(rest) : t.checksDone(rest)}</p>}
+            {clean > 0 && <p className={css.meta}>{groups.length ? t.checksRest(clean) : t.checksDone(clean)}</p>}
         </section>
     );
 }
@@ -163,7 +162,7 @@ export default function Search() {
                     <Loading />
                 ) : (
                     <>
-                        <Checks groups={data.groups} />
+                        <Checks groups={data.groups} clean={data.clean} />
                         <Crawlers data={data} />
                     </>
                 )}

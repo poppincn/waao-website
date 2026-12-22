@@ -25,6 +25,7 @@ describe("代理的级别", () => {
 
     it("只读的代理不能改", () => {
         expect(refusal("read", "content_get", {})).toBeNull();
+        expect(refusal("read", "review__search_checks", {})).toBeNull();
         expect(refusal("read", "content_create", {})).toContain("只能读取");
         expect(refusal("read", "review__submit", {})).toContain("只能读取");
     });
@@ -53,7 +54,13 @@ describe("只能起草的代理", () => {
     });
 
     it("不能改没有草稿、保存就上线的东西", () => {
-        for (const tool of ["menu_set_items", "settings_update", "content_unpublish", "taxonomy_update_term"])
+        for (const tool of [
+            "menu_set_items",
+            "settings_update",
+            "review__set_crawlers",
+            "content_unpublish",
+            "taxonomy_update_term"
+        ])
             expect(check(tool)).toContain("只能起草");
         for (const key of ["taxonomies", "seo", "bylines", "publishedAt"])
             expect(check("content_update", { data: {}, [key]: {} }, live)).toContain(key);
