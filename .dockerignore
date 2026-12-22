@@ -3,6 +3,8 @@ node_modules
 dist
 media
 .cache
+.astro
+.data
 coverage
 playwright-report
 test-results

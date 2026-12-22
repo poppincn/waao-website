@@ -1,5 +1,6 @@
 # 哇奥文化官网在 poppin-volcengine-gz-app-1 上的运行栈，由 Dokploy 从 GitHub 构建并发布：develop → 开发环境（dev.waao.com.cn），
-# main → 正式环境（www.waao.com.cn）。两个环境共用这一份，差异全在 Dokploy 写的 deploy/.env 里；站点没有机密。
+# main → 正式环境（www.waao.com.cn）。两个环境共用这一份，差异在 Dokploy 写的 deploy/.env 里；机密在主机的
+# /etc/poppin/env/<环境名>.env，不进 Dokploy（清单见 README「部署」）。
 # 公网入口是 poppin-infra 的共享 Caddy：web 加入本环境的入口网络，用「环境名-web」别名暴露。
 name: ${APP_NAME:?}
 
@@ -9,15 +10,15 @@ services:
         build:
             context: ..
             dockerfile: Dockerfile
-            args:
-                VITE_MEDIA_BASE: ${VITE_MEDIA_BASE:?}
-                VITE_SITE_URL: ${VITE_SITE_URL:?}
-                VITE_SITE_ENV: ${VITE_SITE_ENV:?}
+            target: web
         restart: unless-stopped
-        mem_limit: 256m
+        depends_on:
+            app:
+                condition: service_healthy
+        mem_limit: 128m
         cpus: 0.5
         healthcheck:
-            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/favicon.svg"]
             interval: 10s
             timeout: 5s
             retries: 6
@@ -26,6 +27,35 @@ services:
             default: {}
             edge:
                 aliases: ["${WEBSITE_ENV:?}-web"]
+
+    app:
+        image: ${APP_IMAGE:?}
+        build:
+            context: ..
+            dockerfile: Dockerfile
+            target: app
+        restart: unless-stopped
+        env_file: /etc/poppin/env/${WEBSITE_ENV:?}.env
+        environment:
+            SITE_URL: ${SITE_URL:?}
+            SITE_ENV: ${SITE_ENV:?}
+            EMDASH_TRUSTED_PROXY_HEADERS: x-real-ip
+        volumes:
+            # 登录会话：重新发布后同事不用再登录一次
+            - data:/app/.data
+        mem_limit: 768m
+        cpus: 1
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4321/robots.txt"]
+            interval: 5s
+            timeout: 5s
+            retries: 12
+            # 新数据库第一次启动要先把图片与视频传进后台
+            start_period: 300s
+            start_interval: 2s
+
+volumes:
+    data:
 
 networks:
     # 由 poppin-infra 的 edge/networks.sh 创建；本栈 down 时不会连带删掉入口网络。
