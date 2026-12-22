@@ -19,11 +19,12 @@ export interface OwnTables {
     // 出圈账号那边退出或停用了的登录。key 是 sid:会话号 或 sub:账号号
     waao_signed_out: { key: string; at: Date };
     // 每张图缩好了哪几种宽度，widths 为空还没处理过。文件被替换一次 version 加一，写在地址后面让浏览器重新下载
-    // card 是有没有裁好分享用的那一张
+    // steps 是按哪一版档位缩的（image-widths.ts），card 是有没有裁好分享用的那一张
     waao_image_sizes: {
         storage_key: string;
         widths: number[] | null;
         version: Generated<number>;
+        steps: Generated<number>;
         card: Generated<boolean>;
     };
     // 每天每一页的次数，见 visits/visits.ts
@@ -58,6 +59,7 @@ export async function createOwnTables(shared: unknown) {
         )
     `.execute(db);
     await sql`alter table waao_image_sizes add column if not exists card boolean not null default false`.execute(db);
+    await sql`alter table waao_image_sizes add column if not exists steps integer not null default 1`.execute(db);
     await sql`
         create table if not exists waao_visits (
             day date not null,
