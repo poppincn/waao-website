@@ -1,4 +1,7 @@
-const steps = [480, 800, 1200, 1600, 2400];
+const steps = [160, 320, 480, 800, 1200, 1600, 2400];
+/** 档位改了就加一，已经缩过的图会按新的档位补上 */
+export const stepsVersion = 2;
+
 const largest = steps.at(-1)!;
 const resizable = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 

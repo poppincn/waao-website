@@ -2,7 +2,7 @@
 // 原图可能是几千像素宽的照片，手机上只显示几百像素。
 import { getDb } from "emdash/runtime";
 import { sql, type Kysely } from "kysely";
-import { widthsFor } from "./image-widths";
+import { stepsVersion, widthsFor } from "./image-widths";
 import { createStorage } from "./storage";
 import { own } from "./tables";
 
@@ -33,9 +33,9 @@ export async function loadSizes(): Promise<Sizes> {
     const cards = new Set<string>();
     return {
         widths: key => {
-            const widths = known.get(key)?.widths;
-            if (!widths) missing.add(key);
-            return widths ?? [];
+            const row = known.get(key);
+            if (!row?.widths || row.steps < stepsVersion) missing.add(key);
+            return row?.widths ?? [];
         },
         version: key => known.get(key)?.version ?? 0,
         card: key => {
@@ -87,21 +87,27 @@ async function prepare(key: string) {
         .select(["mime_type", "width"])
         .where("storage_key", "=", key)
         .executeTakeFirst();
+    const before = await own(shared)
+        .selectFrom("waao_image_sizes")
+        .select("widths")
+        .where("storage_key", "=", key)
+        .executeTakeFirst();
     const widths = widthsFor(media?.width ?? 0, media?.mime_type ?? "");
-    const done = widths.length ? await resize(key, widths) : [];
+    const missing = widths.filter(width => !before?.widths?.includes(width));
+    // 认不出的文件照样记下来，不然每次渲染都会再试
+    const done = !missing.length || (await resize(key, missing)) ? widths : [];
     await own(shared)
         .insertInto("waao_image_sizes")
-        .values({ storage_key: key, widths: done })
-        .onConflict(conflict => conflict.column("storage_key").doUpdateSet({ widths: done }))
+        .values({ storage_key: key, widths: done, steps: stepsVersion })
+        .onConflict(conflict => conflict.column("storage_key").doUpdateSet({ widths: done, steps: stepsVersion }))
         .execute();
 }
 
-async function resize(key: string, widths: number[]): Promise<number[]> {
+async function resize(key: string, widths: number[]): Promise<boolean> {
     const convert = await open(key);
     for (const width of widths)
-        // 认不出的文件照样记下来，不然每次渲染都会再试
-        if (!(await convert({ width, format: "webp", quality: 82 }, `${key}.w${width}.webp`))) return [];
-    return widths;
+        if (!(await convert({ width, format: "webp", quality: 82 }, `${key}.w${width}.webp`))) return false;
+    return true;
 }
 
 // 分享到微信、领英等处显示的图。名字也以 .w 开头，删原图时一起删；用 JPEG，有的应用不认 WebP
