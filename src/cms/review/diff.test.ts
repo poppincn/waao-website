@@ -24,10 +24,10 @@ const undoAll = (live: Row, draft: Row) => {
 };
 
 describe("比较草稿与线上版", () => {
-    it("没填、空文字和 null 不算改动，媒体只看文件与替代文字", () => {
+    it("没填、空文字和 null 不算改动，媒体只看文件与替代文本", () => {
         expect(ids(page(platform()), { ...page(platform()), description: "" })).toEqual([]);
         expect(same(image("a"), { ...image("a"), width: 100 })).toBe(true);
-        expect(same(image("a"), image("a", "新的替代文字"))).toBe(false);
+        expect(same(image("a"), image("a", "新的替代文本"))).toBe(false);
     });
 
     it("细到区块里每一条的每一栏", () => {

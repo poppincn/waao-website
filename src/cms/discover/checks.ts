@@ -8,7 +8,7 @@ export type Issue =
     // 没有描述，搜索结果里显示什么由搜索引擎自己挑
     | { kind: "description-missing" }
     | { kind: "title-long" | "description-long"; width: number; limit: number }
-    // 图片没有替代文字
+    // 图片没有替代文本
     | { kind: "alt"; count: number }
     // 名称写好了、内容还空着的项目，网站上不显示
     | { kind: "unfilled"; items: string[] }
@@ -34,7 +34,7 @@ const limits = { title: 60, description: 160 };
 const isPair = (value: object): value is Pair =>
     "label" in value && "value" in value && Object.keys(value).length === 2;
 
-// 列表里的一项写了名称、标题或图注时，图片旁边就有这段文字，替代文字可以不写
+// 列表里的一项写了名称、标题或图注时，图片旁边就有这段文字，替代文本可以不写
 const isNamed = (value: object) =>
     (["title", "name", "caption"] as const).some(key => (value as Record<string, unknown>)[key]);
 
