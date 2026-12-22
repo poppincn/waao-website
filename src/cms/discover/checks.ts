@@ -1,8 +1,8 @@
-// 逐页检查搜索引擎和 AI 会用到的内容。只报确实要处理的事，不打分
+// 检查一页里搜索引擎和 AI 会用到的内容。只报确实要处理的事，不打分。几页之间的比较在 audit.ts
 import type { PortableTextBlock } from "emdash";
 import { locales, type Locale } from "../../i18n/locales";
 import type { PageBlock } from "../blocks";
-import { blank, type Pair, type Picture } from "../fields";
+import { blank, isPicture, type Pair } from "../fields";
 
 export type Issue =
     // 没有描述，搜索结果里显示什么由搜索引擎自己挑
@@ -14,6 +14,14 @@ export type Issue =
     | { kind: "unfilled"; items: string[] }
     // 还没有这些语言的版本
     | { kind: "untranslated"; locales: Locale[] }
+    // 简体中文后来改过文字，这种语言还没跟上
+    | { kind: "outdated" }
+    // 指向本站、但打不开的链接
+    | { kind: "links-broken"; links: string[] }
+    // 指向旧地址的链接，还能打开，但要多跳一次
+    | { kind: "links-moved"; links: { from: string; to: string }[] }
+    // 和别的页面一字不差，搜索引擎分不出该显示哪一页
+    | { kind: "title-duplicate" | "description-duplicate"; titles: string[] }
     | { kind: "noindex" };
 
 /** 按显示宽度算，汉字和假名算两个西文字符 */
@@ -23,7 +31,6 @@ export const width = (text: string) =>
 // 搜索结果的大致显示宽度；超出不影响收录，只是后面的看不到
 const limits = { title: 60, description: 160 };
 
-const isPicture = (value: object): value is Picture => "src" in value && "alt" in value;
 const isPair = (value: object): value is Pair =>
     "label" in value && "value" in value && Object.keys(value).length === 2;
 

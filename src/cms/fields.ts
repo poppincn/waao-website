@@ -59,6 +59,8 @@ export const blank: Picture = {
     alt: ""
 };
 
+export const isPicture = (value: object): value is Picture => "src" in value && "alt" in value;
+
 const snake = (key: string) => key.replace(/[A-Z]/g, char => `_${char.toLowerCase()}`);
 const asText = (value: unknown) => (typeof value === "string" ? value : "");
 const splitLines = (value: unknown) =>

@@ -186,7 +186,13 @@ const zh = {
             `描述偏长，搜索结果里可能显示不全。建议不超过 ${limit / 2} 个汉字或 ${limit} 个字母`,
         alt: (count: number) => `${count} 张图片没有替代文字`,
         unfilled: (items: string[]) => `还没填，网站上不显示：${items.join("、")}`,
-        untranslated: (languages: string[]) => `还没有这些语言：${languages.join("、")}`
+        untranslated: (languages: string[]) => `还没有这些语言：${languages.join("、")}`,
+        outdated: () => "简体中文后来改过文字，译文还没跟着改",
+        "links-broken": (links: string[]) => `链接打不开：${links.join("、")}`,
+        "links-moved": (links: { from: string; to: string }[]) =>
+            `链接还是旧地址，建议直接换成新的：${links.map(({ from, to }) => `${from} 换成 ${to}`).join("、")}`,
+        "title-duplicate": (titles: string[]) => `标题和别的页面一样，搜索引擎分不清：${titles.join("、")}`,
+        "description-duplicate": (titles: string[]) => `描述和别的页面一样，建议各写各的：${titles.join("、")}`
     },
     crawlers: "AI 爬虫",
     crawlersHint: "关掉后，网站会在 robots.txt 里要求它不要访问。改动马上写进网站，对方一般要过一天左右才照做。",
@@ -206,7 +212,8 @@ const zh = {
     fileList: {
         "sitemap.xml": "站点地图，列出全部页面和各语言版本",
         "robots.txt": "爬虫规则，由上面的开关生成",
-        "llms.txt": "给 AI 的网站目录。Google 说明它的 AI 搜索不看这个文件，留给会读它的工具"
+        "llms.txt": "给 AI 的网站目录。Google 说明它的 AI 搜索不看这个文件，留给会读它的工具",
+        "rss.xml": "文章订阅，发布新文章后订阅的人和聚合网站能收到"
     }
 };
 
@@ -395,7 +402,13 @@ const en: typeof zh = {
         "description-long": limit => `Long description. Results may cut it off after about ${limit} characters`,
         alt: count => `${count} image${count > 1 ? "s" : ""} without alternative text`,
         unfilled: items => `Not filled in, so not shown on the site: ${items.join(", ")}`,
-        untranslated: languages => `Not available in ${languages.join(", ")}`
+        untranslated: languages => `Not available in ${languages.join(", ")}`,
+        outdated: () => "The Simplified Chinese text has changed since this translation",
+        "links-broken": links => `Broken links: ${links.join(", ")}`,
+        "links-moved": links =>
+            `Links to old addresses: ${links.map(({ from, to }) => `${from} is now ${to}`).join(", ")}`,
+        "title-duplicate": titles => `Same title as another page: ${titles.join(", ")}`,
+        "description-duplicate": titles => `Same description as another page: ${titles.join(", ")}`
     },
     crawlers: "AI crawlers",
     crawlersHint:
@@ -420,7 +433,8 @@ const en: typeof zh = {
         "sitemap.xml": "Every page and its language versions",
         "robots.txt": "Crawler rules, generated from the switches above",
         "llms.txt":
-            "A site guide for AI. Google says its AI search does not use this file. It is here for tools that do"
+            "A site guide for AI. Google says its AI search does not use this file. It is here for tools that do",
+        "rss.xml": "The article feed. Subscribers and aggregators pick up new articles from it"
     }
 };
 

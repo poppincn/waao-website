@@ -36,9 +36,9 @@ The official website of WAAO (Guangzhou Waao Culture Co., Ltd.), built with Astr
 
 ### 搜索引擎与 AI
 
-后台「搜索与 AI」页逐页检查已上线的内容（缺描述、标题过长、图片缺替代文字、还没填的项目、缺少的语言），并决定哪些 AI 爬虫可以访问网站。默认全部允许；爬虫名单与依据在 `src/cms/discover/crawlers.ts`。
+后台「搜索与 AI」页逐页检查已上线的内容（缺描述、标题过长、图片缺替代文字、还没填的项目、打不开的站内链接、重复的标题、简体中文改过之后没跟上的译文、缺少的语言），并决定哪些 AI 爬虫可以访问网站。默认全部允许；爬虫名单与依据在 `src/cms/discover/crawlers.ts`。
 
-以下都从页面内容生成，不用另外维护：结构化数据（公司、作品、常见问题、文章、面包屑，`src/cms/structured.ts`）、`/sitemap.xml`、`/robots.txt`、`/llms.txt`。
+以下都从页面内容生成，不用另外维护：结构化数据（公司、作品、常见问题、文章、面包屑，`src/cms/structured.ts`）、`/sitemap.xml`、`/robots.txt`、`/llms.txt`、文章订阅（`/rss.xml`，其余语言在 `/en/rss.xml` 等）。分享到微信、领英等处的图，没有在后台单独选的话，用这一页第一张横图裁成 1200×630（`src/cms/share-image.ts`）。
 
 ### 让 AI 代理来改
 
