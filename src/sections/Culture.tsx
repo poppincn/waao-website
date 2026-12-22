@@ -64,7 +64,7 @@ export default function Culture() {
                 </div>
             </div>
 
-            <Values />
+            {block.values.length > 0 && <Values />}
 
             <PhotoCards cards={block.moments} />
         </Section>

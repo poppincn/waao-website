@@ -41,31 +41,35 @@ export default function Profile() {
             <ScrubText as="p" className={styles.statement} text={block.statement} />
             <Photo />
             <div className={styles.grid}>
-                <div className={styles.column}>
-                    <h2>{block.factsTitle}</h2>
-                    <Facts facts={block.facts} rows />
-                </div>
-                <div className={styles.column}>
-                    <h2>{block.honoursTitle}</h2>
-                    <ol className={styles.honours}>
-                        {block.honours.map((honour, index) => (
-                            <motion.li
-                                key={index}
-                                data-reveal
-                                initial={{ opacity: 0, y: 24 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: "-8% 0px" }}
-                                transition={{ delay: index * 0.08, duration: 0.9, ease }}
-                            >
-                                <time>{honour.year}</time>
-                                <div>
-                                    <h3>{honour.title}</h3>
-                                    {honour.note && <p>{honour.note}</p>}
-                                </div>
-                            </motion.li>
-                        ))}
-                    </ol>
-                </div>
+                {block.facts.some(({ value }) => value) && (
+                    <div className={styles.column}>
+                        <h2>{block.factsTitle}</h2>
+                        <Facts facts={block.facts} rows />
+                    </div>
+                )}
+                {block.honours.length > 0 && (
+                    <div className={styles.column}>
+                        <h2>{block.honoursTitle}</h2>
+                        <ol className={styles.honours}>
+                            {block.honours.map((honour, index) => (
+                                <motion.li
+                                    key={index}
+                                    data-reveal
+                                    initial={{ opacity: 0, y: 24 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, margin: "-8% 0px" }}
+                                    transition={{ delay: index * 0.08, duration: 0.9, ease }}
+                                >
+                                    <time>{honour.year}</time>
+                                    <div>
+                                        <h3>{honour.title}</h3>
+                                        {honour.note && <p>{honour.note}</p>}
+                                    </div>
+                                </motion.li>
+                            ))}
+                        </ol>
+                    </div>
+                )}
             </div>
         </Section>
     );

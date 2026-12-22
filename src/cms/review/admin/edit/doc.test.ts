@@ -37,6 +37,16 @@ describe("编辑一页", () => {
         expect(block?.type).toBe(type);
     });
 
+    it("没有合作伙伴时，后面的区块不跳号", () => {
+        const education = newBlock("education");
+        const numbers = (partners: unknown[]) =>
+            toPageBlocks([{ ...education, partners }, newBlock("culture")], { mediaUrl: key => key }).map(
+                ({ number }) => number
+            );
+        expect(numbers([{ _key: "p", name: "大学" }])).toEqual([1, 3]);
+        expect(numbers([])).toEqual([1, 2]);
+    });
+
     it("列表里用标题认出是哪一项", () => {
         expect(summaryOf({ _key: "x", code: "A", title: "标题\n第二行" })).toBe("标题 第二行");
         expect(summaryOf({ code: "A" })).toBe("A");

@@ -1,5 +1,5 @@
 // 后台存的区块换成页面组件要的数据。服务器渲染页面、浏览器里编辑页面都用它
-import { blocks as blockTypes, type BlockName, type PageBlock } from "./blocks";
+import { blocks as blockTypes, type BlockData, type BlockName, type PageBlock } from "./blocks";
 import { decode, type Context } from "./fields";
 
 export type BlockRow = Record<string, unknown> & { _type: string; _key: string };
@@ -12,9 +12,11 @@ export function toPageBlocks(value: unknown, context: Context, decoded?: WeakMap
         const definition = blockTypes[type];
         if (!definition) return [];
         const number = next;
-        next += definition.numbers;
         const data = decoded?.get(row) ?? decode(definition.shape, row, context);
         decoded?.set(row, data);
+        next += definition.numbers;
+        // 没有合作伙伴时那一栏不显示，也不占编号
+        if (type === "education" && !(data as BlockData<"education">).partners.length) next--;
         return [{ key: String(row._key), type, number, data } as PageBlock];
     });
 }

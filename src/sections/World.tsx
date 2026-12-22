@@ -180,18 +180,20 @@ export default function World() {
                 <p className={styles.buildBody}>{block.buildBody}</p>
             </div>
 
-            <div className={styles.cast}>
-                <p className="kicker">
-                    <b>{String(number).padStart(2, "0")}.1</b>
-                    {block.charactersCode}
-                    <span>/ {block.charactersLabel}</span>
-                </p>
-                <div className={styles.characters}>
-                    {block.characters.map((_, index) => (
-                        <Character key={index} index={index} />
-                    ))}
+            {block.characters.length > 0 && (
+                <div className={styles.cast}>
+                    <p className="kicker">
+                        <b>{String(number).padStart(2, "0")}.1</b>
+                        {block.charactersCode}
+                        <span>/ {block.charactersLabel}</span>
+                    </p>
+                    <div className={styles.characters}>
+                        {block.characters.map((_, index) => (
+                            <Character key={index} index={index} />
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
         </Section>
     );
 }
