@@ -15,7 +15,7 @@ import { useBlock } from "../cms/block-context";
 import Wordmark from "../components/Wordmark";
 import { useViewer } from "../components/viewer-context";
 import { brandName } from "../content/brand";
-import { format, useI18n } from "../i18n";
+import { useI18n } from "../i18n";
 import { atWidth } from "../lib/picture";
 import { videoGuard } from "../lib/protect";
 import { ToneContext } from "../lib/tone-context";
@@ -107,10 +107,10 @@ export default function HeroClips() {
     const play = useCallback(() => {
         videos.current.forEach((video, current) => {
             if (!video) return;
-            if (current === index && visible) void video.play().catch(() => {});
+            if (current === index && visible && !reduce) void video.play().catch(() => {});
             else video.pause();
         });
-    }, [index, visible]);
+    }, [index, visible, reduce]);
 
     useEffect(() => {
         const video = videos.current[index];
@@ -249,7 +249,7 @@ export default function HeroClips() {
                         </p>
                         <p className={styles.pillars}>
                             {block.pillars.map((pillar, current) => (
-                                <span key={index}>
+                                <span key={current}>
                                     {current > 0 && <i aria-hidden="true">·</i>}
                                     {pillar}
                                 </span>
@@ -262,7 +262,6 @@ export default function HeroClips() {
                             key={index}
                             type="button"
                             className={styles.clip}
-                            aria-label={format(t.a11y.playFilm, { title: film.title })}
                             onClick={playFull}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}

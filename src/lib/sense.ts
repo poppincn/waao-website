@@ -47,6 +47,8 @@ function onPointer(event: PointerEvent) {
 
 function start() {
     if (state !== "idle" || typeof window === "undefined") return;
+    // 系统开启「减少动态效果」时画面不跟着手机倾斜，也不显示「开启体感」
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setState("unsupported");
     window.addEventListener("pointermove", onPointer, { passive: true });
     const orientation = window.DeviceOrientationEvent as OrientationWithPermission | undefined;
     if (!orientation) return setState("unsupported");
@@ -84,9 +86,9 @@ export function useTiltState(): State {
     );
 }
 
-/** 轻震一下：只有安卓支持，iOS 上静默无效 */
+/** 轻震一下：只有安卓支持，iOS 上静默无效。浏览器要求先点过页面，没点过就震会报错 */
 export function buzz(pattern: number | number[] = 8) {
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(pattern);
+    if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern);
 }
 
 /**

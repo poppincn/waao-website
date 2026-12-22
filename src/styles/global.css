@@ -94,7 +94,7 @@
     --paper: #f2eee8;
     --paper-sunk: #e7e1d8;
     --accent: #cc4422;
-    /* 强调色用作小字时，深底、浅底各微调一点，对比度都过 4.5:1（#cc4422 本身约 4.1:1，大字与色块直接用它） */
+    /* 强调色用作小字、或者上面压着小字时，深色字底、浅色字底各微调一点，对比度都过 4.5:1（#cc4422 本身约 4.1:1，大字与图形直接用它） */
     --accent-on-ink: #d64b27;
     --accent-on-paper: #bd3e1f;
 
@@ -439,7 +439,15 @@ html[data-custom-cursor] dialog {
     clip-path: none !important;
 }
 
+.no-js .scrub span {
+    opacity: 1 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .scrub span {
+        opacity: 1 !important;
+    }
+
     .site {
         --tone-speed: 0s;
     }

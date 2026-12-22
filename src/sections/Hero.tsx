@@ -79,6 +79,7 @@ function HeroReel() {
     const ref = useRef<HTMLDivElement>(null);
     const titleId = useVariantId("hero-title");
     const narrow = useNarrow();
+    const reduce = useReducedMotion();
     const setTone = useContext(ToneContext);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
     const copyOpacity = useTransform(scrollYProgress, [0, 0.28], [1, 0]);
@@ -94,14 +95,14 @@ function HeroReel() {
         if (active) setTone("dark");
     }, [active, setTone]);
 
-    // 首屏离开视口后暂停短片，省电省流量
+    // 首屏离开视口后暂停短片，省电省流量；系统开启「减少动态效果」时停在封面
     useEffect(() => {
         const videos = ref.current?.querySelectorAll("video") ?? [];
         for (const video of videos) {
-            if (visible && video.autoplay) void video.play().catch(() => {});
+            if (visible && !reduce) void video.play().catch(() => {});
             else video.pause();
         }
-    }, [visible]);
+    }, [visible, reduce]);
 
     return (
         <div ref={ref} className={styles.hero}>

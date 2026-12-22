@@ -83,7 +83,7 @@ function ScrubPiece({
     return <motion.span style={{ opacity }}>{token}</motion.span>;
 }
 
-// 长句随滚动逐字点亮
+// 长句随滚动逐字点亮。没有脚本、或系统开启「减少动态效果」时直接全亮（global.css 的 .scrub）
 export function ScrubText({ text, as: Tag = "h2", className, id }: ScrubTextProps) {
     const ref = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
@@ -91,7 +91,7 @@ export function ScrubText({ text, as: Tag = "h2", className, id }: ScrubTextProp
     return (
         <Tag ref={ref} className={className} id={id}>
             <span className="sr-only sr-line">{text}</span>
-            <span aria-hidden="true">
+            <span className="scrub" aria-hidden="true">
                 {tokens.map((token, index) => (
                     <ScrubPiece
                         key={index}
