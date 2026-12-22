@@ -1,0 +1,80 @@
+---
+// 一篇文章：/articles/地址、/en/articles/地址
+import Base from "../../../layouts/Base.astro";
+import { PortableText } from "emdash/ui";
+import Article from "../../../articles/Article";
+import {
+    articlePath,
+    articlesPath,
+    loadArticle,
+    loadArticles,
+    loadSite,
+    mergeHints,
+    splitPath
+} from "../../../cms/content";
+import { messages } from "../../../i18n";
+import { localeInfo, localePath } from "../../../i18n/locales";
+import { cacheRule } from "../../../lib/cache";
+import { siteUrl } from "../../../lib/site-env";
+
+const { emdash } = Astro.locals;
+const { locale, slug: extra } = splitPath(Astro.params.locale);
+const slug = Astro.params.slug!;
+const found = extra ? null : await loadArticle(locale, slug, emdash);
+if (!found) return Astro.rewrite(`${localePath(locale)}404`);
+
+const path = articlePath(locale, slug);
+if (Astro.url.pathname !== path) return Astro.redirect(path, 301);
+
+const { head, article, tags, content, updatedAt, paths } = found;
+const [{ site, cacheHint }, list] = await Promise.all([
+    loadSite(locale, emdash, { path, paths }),
+    // 多取一篇，去掉正在看的这篇后还有三篇
+    loadArticles(locale, emdash, { limit: 4 })
+]);
+const latest = (list?.articles ?? []).filter(item => item.href !== path).slice(0, 3);
+Astro.cache.set({ ...cacheRule, ...mergeHints(found.cacheHint, cacheHint, list?.cacheHint) });
+
+const organization = { "@type": "Organization", name: messages[locale].meta.siteName, url: siteUrl };
+const structured = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: head.description,
+    inLanguage: localeInfo[locale].htmlLang,
+    mainEntityOfPage: `${siteUrl}${path}`,
+    datePublished: article.date?.iso,
+    dateModified: updatedAt?.toISOString(),
+    image: article.cover ? new URL(article.cover.src, siteUrl).href : undefined,
+    articleSection: article.category?.label,
+    keywords: tags.length ? tags : undefined,
+    author: organization,
+    publisher: organization
+};
+---
+
+<Base
+    locale={locale}
+    head={{ ...head, image: head.image ?? article.cover?.src ?? null }}
+    path={path}
+    paths={paths}
+    type="article"
+>
+    <script
+        slot="head"
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(structured).replace(/</g, "\\u003c")}
+    />
+    <Article
+        client:load
+        locale={locale}
+        site={site}
+        path={articlesPath(locale)}
+        article={article}
+        tags={tags}
+        latest={latest}
+    >
+        <PortableText value={content} />
+    </Article>
+</Base>

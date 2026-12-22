@@ -1,0 +1,386 @@
+.list,
+.article,
+.latest {
+    padding-inline: var(--gutter);
+}
+
+/* 顶栏固定在最上面，首屏要让开它 */
+.list,
+.article {
+    padding-top: clamp(128px, 20vh, 220px);
+}
+
+.list {
+    display: grid;
+    align-content: start;
+    gap: clamp(40px, 7vh, 72px);
+    min-height: 80vh;
+    padding-bottom: clamp(96px, 16vh, 180px);
+}
+
+.head {
+    display: grid;
+    gap: 24px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: clamp(8px, 2vh, 24px);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+}
+
+.filters a {
+    position: relative;
+    color: var(--muted);
+    transition: color 0.25s;
+}
+
+.filters a:hover,
+.filters a[aria-current] {
+    color: var(--fg);
+}
+
+/* 选中的分类压在分隔线上的一段强调色 */
+.filters a[aria-current] {
+    font-weight: 600;
+}
+
+.filters a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -17px;
+    height: 2px;
+    background: var(--accent);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(40px, 7vh, 72px) clamp(16px, 2vw, 32px);
+}
+
+.card {
+    display: grid;
+    gap: 20px;
+}
+
+.featured {
+    grid-column: 1 / -1;
+}
+
+.cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    background: var(--paper-sunk);
+    overflow: hidden;
+}
+
+.cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1.2s var(--ease-out);
+}
+
+.cover span {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 7vw, 120px);
+    line-height: 1;
+    color: var(--accent);
+    transition: scale 1.2s var(--ease-out);
+}
+
+.card:hover .cover > * {
+    scale: 1.04;
+}
+
+.text {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.meta b,
+.meta a {
+    font-weight: 600;
+    color: var(--accent-text);
+}
+
+.meta a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(20px, 1.6vw, 26px);
+    line-height: 1.4;
+    text-wrap: pretty;
+    transition: color 0.25s;
+}
+
+.card:hover .title {
+    color: var(--accent-text);
+}
+
+.excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--muted);
+}
+
+@media (width >= 820px) {
+    .featured .card {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: clamp(32px, 5vw, 88px);
+        align-items: center;
+    }
+
+    .featured .text {
+        gap: 18px;
+    }
+
+    .featured .title {
+        font-size: clamp(28px, 3vw, 52px);
+        line-height: 1.25;
+    }
+
+    .featured .excerpt {
+        -webkit-line-clamp: 4;
+        font-size: clamp(16px, 1.2vw, 18px);
+    }
+}
+
+.empty {
+    color: var(--muted);
+}
+
+.pages {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+}
+
+.pages a[rel="next"] {
+    margin-left: auto;
+}
+
+.pages a:hover,
+.latestHead a:hover {
+    color: var(--accent-text);
+}
+
+/* 正文页 */
+.article {
+    display: grid;
+    gap: clamp(40px, 7vh, 72px);
+    padding-bottom: clamp(72px, 12vh, 140px);
+}
+
+.articleHead {
+    display: grid;
+    gap: 24px;
+}
+
+.articleHead .meta {
+    font-size: 14px;
+}
+
+.articleTitle {
+    max-width: 18em;
+    font-size: clamp(32px, 4.4vw, 76px);
+    line-height: 1.18;
+}
+
+.lead {
+    max-width: 44em;
+}
+
+.articleCover {
+    width: 100%;
+    max-height: 80vh;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+/* 正文一行约 40 个汉字，读长文时眼睛好找下一行 */
+.body {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    font-size: 17px;
+    line-height: 1.95;
+}
+
+.body :global(:is(p, ul, ol, blockquote, figure, pre, table, iframe, video)) {
+    margin-block: 0 1.4em;
+}
+
+.body :global(:is(h1, h2, h3, h4, h5, h6)) {
+    margin-block: 2em 0.7em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+}
+
+.body :global(:is(h1, h2)) {
+    font-size: 28px;
+}
+
+.body :global(h3) {
+    font-size: 22px;
+}
+
+.body :global(:is(h4, h5, h6)) {
+    font-size: 18px;
+}
+
+.body :global(:is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure)):first-child {
+    margin-top: 0;
+}
+
+.body :global(a) {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.body :global(ul) {
+    padding-left: 1.4em;
+    list-style: disc;
+}
+
+.body :global(ol) {
+    padding-left: 1.4em;
+    list-style: decimal;
+}
+
+.body :global(li)::marker {
+    color: var(--accent-text);
+}
+
+.body :global(blockquote) {
+    margin-inline: 0;
+    padding-left: 1.4em;
+    border-left: 2px solid var(--accent);
+    font-size: 19px;
+}
+
+.body :global(:is(figure, p) img) {
+    width: 100%;
+    border-radius: 18px;
+}
+
+.body :global(figcaption) {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+.body :global(hr) {
+    margin-block: 3em;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+.body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.body :global(:is(th, td)) {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+}
+
+.tags li {
+    padding: 4px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.latest {
+    display: grid;
+    gap: clamp(32px, 5vh, 56px);
+    padding-block: clamp(48px, 8vh, 88px) clamp(96px, 16vh, 180px);
+}
+
+.latestHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.latestHead h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(24px, 2.4vw, 40px);
+    line-height: 1.3;
+}
+
+.latestHead a {
+    flex: none;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+@media (width < 820px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .body {
+        font-size: 16px;
+    }
+
+    .cover {
+        border-radius: 14px;
+    }
+
+    .articleCover,
+    .body :global(:is(figure, p) img) {
+        border-radius: 14px;
+    }
+}
