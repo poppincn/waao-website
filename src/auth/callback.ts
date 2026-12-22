@@ -30,6 +30,7 @@ export const GET: APIRoute = async ({ url, cookies, locals, session, redirect })
         // 换一个会话号，登录前就拿到会话号的人不能跟着进来
         await session.regenerate();
         session.set("user", { id: user.id });
+        session.set("poppin", { accountId: identity.accountId, sessionId: identity.sessionId, at: Date.now() });
         return redirect(pending.back ?? "/_emdash/admin");
     } catch (error) {
         if (error instanceof NotAllowed) return loginFailed(db, error.message);

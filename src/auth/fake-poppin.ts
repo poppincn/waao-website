@@ -10,6 +10,7 @@ export async function fakePoppin(port = 0) {
     const clientSecret = "test secret:+/=&";
     const { publicKey, privateKey } = await generateKeyPair("RS256", { extractable: true });
     const jwk = { ...(await exportJWK(publicKey)), kid: "test", use: "sig", alg: "RS256" };
+    const disabled = new Set<string>();
     const grants = new Map<string, { query: URLSearchParams; claims: JWTPayload }>();
 
     const sign = (claims: JWTPayload, header: Record<string, string> = {}) =>
@@ -30,6 +31,9 @@ export async function fakePoppin(port = 0) {
                 jwks_uri: `${issuer}/jwks`
             });
         if (url.pathname === "/jwks") return reply(200, { keys: [jwk] });
+        const account = /^\/api\/product\/accounts\/(.+)$/.exec(url.pathname)?.[1];
+        if (account === "missing") return reply(404, { code: "account_not_found" });
+        if (account) return reply(200, { id: account, disabled: disabled.has(account) });
         if (url.pathname !== "/oauth/token") return reply(404, {});
 
         let raw = "";
@@ -72,6 +76,10 @@ export async function fakePoppin(port = 0) {
             callback.searchParams.set("state", query.get("state")!);
             return callback;
         },
+        /** 出圈账号推来的登出与账号通知 */
+        push: (typ: string, event: string, claims: JWTPayload) =>
+            sign({ iss: issuer, aud: clientId, jti: randomUUID(), events: { [event]: {} }, ...claims }, { typ }),
+        disabled,
         close: () => new Promise(resolve => server.close(resolve))
     };
 }

@@ -1,4 +1,4 @@
-// 官网自己加的表。EmDash 的插件存储一条一个 JSON，不能按时间翻页，也不能原子累加，所以操作记录另建一张。
+// 官网自己加的表。EmDash 的插件存储一条一个 JSON，不能按时间翻页，也不能原子累加，所以另建。
 // 由 scripts/cms.ts 在启动网站之前建好；只加表、加列，上一版网站也能接着跑
 import { sql, type Generated, type Kysely } from "kysely";
 
@@ -16,6 +16,8 @@ export interface OwnTables {
         title: string;
         detail: string;
     };
+    // 出圈账号那边退出或停用了的登录。key 是 sid:会话号 或 sub:账号号
+    waao_signed_out: { key: string; at: Date };
 }
 
 /** 和 EmDash 共用一个连接池，只是换成这几张表的类型 */
@@ -38,6 +40,7 @@ export async function createOwnTables(shared: unknown) {
             detail text not null default ''
         )
     `.execute(db);
+    await sql`create table if not exists waao_signed_out (key text primary key, at timestamptz not null)`.execute(db);
     await sql`create index if not exists waao_activity_entry on waao_activity (entry_id, id)`.execute(db);
     await sql`create index if not exists waao_activity_user on waao_activity (user_id, id)`.execute(db);
 }
