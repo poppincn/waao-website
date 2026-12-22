@@ -1,0 +1,49 @@
+---
+// 文章列表：/articles 是全部，/articles/category/news 只看一个分类，第二页起带 ?page=2
+import Base from "../../../layouts/Base.astro";
+import ArticleList from "../../../articles/ArticleList";
+import { articlesPath, loadArticles, loadSite, mergeHints, splitPath } from "../../../cms/content";
+import { messages } from "../../../i18n";
+import { localePath, locales } from "../../../i18n/locales";
+import { cacheRule } from "../../../lib/cache";
+
+const { emdash } = Astro.locals;
+const { locale, slug } = splitPath(Astro.params.locale);
+const [folder, category, ...rest] = (Astro.params.category ?? "").split("/").filter(Boolean);
+const page = Number(Astro.url.searchParams.get("page") ?? 1);
+const valid = !slug && !rest.length && (!folder || (folder === "category" && category)) && page >= 1 && page % 1 === 0;
+const list = valid ? await loadArticles(locale, emdash, { page, category }) : null;
+if (!list) return Astro.rewrite(`${localePath(locale)}404`);
+
+const suffix = category ? `/category/${category}` : "";
+const path = `${articlesPath(locale)}${suffix}`;
+if (Astro.url.pathname !== path) return Astro.redirect(`${path}${Astro.url.search}`, 301);
+
+const paths = Object.fromEntries(locales.map(item => [item, `${articlesPath(item)}${suffix}`]));
+const { site, cacheHint } = await loadSite(locale, emdash, { path, paths });
+Astro.cache.set({ ...cacheRule, ...mergeHints(list.cacheHint, cacheHint) });
+
+const { articles: t, meta } = messages[locale];
+const { articles, categories, current, hasMore } = list;
+const head = {
+    title: `${current?.label ?? t.title} - ${meta.siteName}`,
+    description: t.description,
+    image: null,
+    // 翻到后面的列表页没有单独收录的价值，文章本身从站点地图进
+    noindex: page > 1
+};
+---
+
+<Base locale={locale} head={head} path={path} paths={paths}>
+    <ArticleList
+        client:load
+        locale={locale}
+        site={site}
+        path={articlesPath(locale)}
+        articles={articles}
+        categories={categories}
+        current={current}
+        page={page}
+        hasMore={hasMore}
+    />
+</Base>
