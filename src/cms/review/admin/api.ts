@@ -3,18 +3,23 @@ import { useCallback, useEffect, useState } from "react";
 import type { StoredSubmission } from "../submissions";
 import { t } from "./strings";
 
-export async function call<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<T> {
+export async function call<T>(
+    method: "GET" | "POST" | "PUT",
+    path: string,
+    body?: unknown,
+    // 常碰到的几种情况换成看得懂的话，其余照后台给的说
+    errors: Record<string, string> = t.errors
+): Promise<T> {
     const response = await apiFetch(`/_emdash/api/${path}`, {
         method,
         ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     });
     if (!response.ok) {
-        // 审核时常碰到的几种情况换成看得懂的话，其余照后台给的说
         const body = (await response
             .clone()
             .json()
             .catch(() => null)) as { error?: { code?: string } } | null;
-        const known = t.errors[body?.error?.code as keyof typeof t.errors];
+        const known = errors[body?.error?.code ?? ""];
         if (known) throw new Error(known);
     }
     return parseApiResponse<T>(response, t.failed);
@@ -28,6 +33,8 @@ export const loadSubmissions = () =>
 
 export const submissionPage = (batch: string) => `/_emdash/admin/plugins/review/submissions?batch=${batch}`;
 export const editorPage = (collection: string, id: string) => `/_emdash/admin/content/${collection}/${id}`;
+
+export const onPageEditor = (id: string) => `/_emdash/admin/plugins/review/edit?id=${id}`;
 
 export interface Loaded<T> {
     data: T | null;

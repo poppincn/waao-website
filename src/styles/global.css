@@ -410,3 +410,22 @@ html[data-custom-cursor] dialog {
         --tone-speed: 0s;
     }
 }
+
+/* 「编辑此页」，只有登录过后台的浏览器里有，见 Base.astro */
+.edit-page {
+    position: fixed;
+    z-index: 70;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 16px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #0a66ff;
+    color: #fff;
+    font:
+        500 14px/20px system-ui,
+        sans-serif;
+}
+
+.edit-page:hover {
+    background: #0a52cc;
+}

@@ -33,11 +33,13 @@ export interface ShellProps {
     site: Site;
     // 打开时的明暗基调；页面里的区块滚到中间时会再改
     tone?: Tone;
+    // 在后台里编辑页面：用系统自己的光标，点哪里才看得清
+    editing?: boolean;
     children?: ReactNode;
 }
 
 /** 整站外壳：顶栏、页脚、平滑滚动、光标与看图。页面和文章都放在它里面 */
-export default function Shell({ locale, site, tone: initialTone = "dark", children }: ShellProps) {
+export default function Shell({ locale, site, tone: initialTone = "dark", editing = false, children }: ShellProps) {
     const [tone, setTone] = useState<Tone>(initialTone);
     const i18n = useMemo(() => ({ locale, t: messages[locale] }), [locale]);
     useMediaGuard();
@@ -56,9 +58,9 @@ export default function Shell({ locale, site, tone: initialTone = "dark", childr
                                 <Topbar tone={tone} />
                                 <main id="main">{children}</main>
                                 <Footer />
-                                <Touch />
+                                {!editing && <Touch />}
                             </div>
-                            <Cursor />
+                            {!editing && <Cursor />}
                         </ViewerProvider>
                     </ToneContext.Provider>
                 </MotionConfig>

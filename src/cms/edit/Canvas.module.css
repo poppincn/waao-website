@@ -1,0 +1,36 @@
+/* 框的颜色是后台的主色，和网站自己的颜色区分开 */
+.outline {
+    position: fixed;
+    z-index: 2147483000;
+    top: 0;
+    left: 0;
+    border-radius: 6px;
+    box-shadow:
+        0 0 0 1px #0a66ff,
+        0 0 0 2px #ffffff80;
+    pointer-events: none;
+}
+
+.outline[data-whole] {
+    border-radius: 0;
+}
+
+.outline[data-strong] {
+    box-shadow:
+        0 0 0 2px #0a66ff,
+        0 0 0 3px #ffffff80;
+}
+
+.outline span {
+    position: sticky;
+    top: 8px;
+    display: inline-block;
+    margin: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #0a66ff;
+    color: #fff;
+    font:
+        500 12px/20px system-ui,
+        sans-serif;
+}

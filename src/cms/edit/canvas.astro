@@ -1,0 +1,36 @@
+---
+// 编辑页面时嵌在后台里的那一页。只带网站本身的信息；草稿由外面的后台页面发进来，这里不读
+import Base from "../../layouts/Base.astro";
+import { defaultLocale, locales, type Locale } from "../../i18n/locales";
+import { loadPage, loadSite } from "../content";
+import { homeSlug, pagePath } from "../paths";
+import { listSizes } from "../images";
+import Canvas from "./Canvas";
+
+const { emdash, user } = Astro.locals;
+if (!user) return new Response(null, { status: 401 });
+
+const { searchParams } = Astro.url;
+const locale: Locale = locales.find(item => item === searchParams.get("locale")) ?? defaultLocale;
+const slug = searchParams.get("slug") || homeSlug;
+const path = pagePath(locale, slug);
+const [{ site }, front, sizes] = await Promise.all([
+    loadSite(locale, emdash, { path, paths: {} }),
+    slug === homeSlug ? null : loadPage(locale, homeSlug, emdash),
+    listSizes()
+]);
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<Base locale={locale} head={{ title: "", description: "", image: null, noindex: true }} path={path} paths={{}}>
+    <Canvas
+        client:only="react"
+        locale={locale}
+        site={site}
+        front={front?.blocks.filter(({ type }) => type === "contact") ?? []}
+        mediaUrl={emdash?.getPublicMediaUrl?.("__key__") ?? "/_emdash/api/media/file/__key__"}
+        sizes={Object.fromEntries(
+            sizes.map(({ storage_key, widths, version }) => [storage_key, { widths: widths ?? [], version }])
+        )}
+    />
+</Base>

@@ -1,5 +1,5 @@
 // 两个页面共用的小组件。颜色取后台自己的变量，明暗跟着后台走
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { messageOf } from "./api";
 import css from "./admin.module.css";
 import { t } from "./strings";
@@ -87,6 +87,40 @@ export function Dialog({ title, hint, confirm, ready = true, onConfirm, onClose,
                     )}
                 </div>
             </form>
+        </dialog>
+    );
+}
+
+/** 放内容的弹窗，没有要确认的 */
+export function Modal({
+    title,
+    wide,
+    onClose,
+    children
+}: {
+    title: string;
+    wide?: boolean;
+    onClose: () => void;
+    children: ReactNode;
+}) {
+    const ref = useRef<HTMLDialogElement>(null);
+    const name = useId();
+    useEffect(() => ref.current?.showModal(), []);
+    return (
+        <dialog
+            ref={ref}
+            className={`${css.dialog} ${css.modal}`}
+            data-wide={wide || undefined}
+            aria-labelledby={name}
+            onClose={onClose}
+        >
+            <header>
+                <h2 id={name}>{title}</h2>
+                <Button variant="ghost" onClick={() => ref.current?.close()}>
+                    {t.close}
+                </Button>
+            </header>
+            {children}
         </dialog>
     );
 }

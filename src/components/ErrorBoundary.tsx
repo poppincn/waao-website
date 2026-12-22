@@ -3,6 +3,8 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 interface Props {
     fallback: ReactNode | ((error: Error) => ReactNode);
     onError?: (error: Error) => void;
+    // 这个值变了就再试一次。编辑页面时，内容改好后要能重新显示出来
+    retryOn?: unknown;
     children: ReactNode;
 }
 
@@ -12,6 +14,10 @@ export default class ErrorBoundary extends Component<Props, { error: Error | nul
 
     static getDerivedStateFromError(error: Error) {
         return { error };
+    }
+
+    componentDidUpdate(previous: Props) {
+        if (this.state.error && previous.retryOn !== this.props.retryOn) this.setState({ error: null });
     }
 
     componentDidCatch(error: Error, info: ErrorInfo) {

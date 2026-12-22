@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import emdash from "emdash/astro";
 import { postgres } from "emdash/db";
 import { poppinAccount } from "./src/auth/provider.ts";
+import { canvasPath } from "./src/cms/edit/protocol.ts";
 import { defaultLocale, locales } from "./src/i18n/locales.ts";
 
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
     // 只认网站用到的参数：在地址后面随便加参数，不会每种都渲染、都存一份（一份二百多 KB）
     cache: {
         provider: {
-            ...memoryCache({ max: 200, query: { include: ["page", "_preview", "_edit"] } }),
+            ...memoryCache({ max: 200, query: { include: ["page", "_preview"] } }),
             // 在它外面数爬虫，见文件里的说明
             entrypoint: new URL("./src/cms/visits/page-cache.ts", import.meta.url)
         }
@@ -34,6 +35,8 @@ export default defineConfig({
             maxUploadSize: 300 * 1024 * 1024,
             // 外部代理的接口。代理能做什么由 src/cms/agents 把关：默认只能起草，由人审核后上线
             mcp: true,
+            // 它自带的「编辑模式」对不上我们的页面，用自己的「编辑此页」，见 src/layouts/Base.astro
+            toolbar: false,
             plugins: [
                 {
                     id: "review",
@@ -66,7 +69,18 @@ export default defineConfig({
             },
             // 后台用系统字体：默认会在构建时去 Google 下载字体，国内服务器连不上
             fonts: false
-        })
+        }),
+        {
+            // 编辑页面时嵌在后台里的那一页。地址要在 /_emdash 下面：登录和角色由那里统一把关
+            name: "canvas",
+            hooks: {
+                "astro:config:setup": ({ injectRoute }) =>
+                    injectRoute({
+                        pattern: canvasPath,
+                        entrypoint: new URL("./src/cms/edit/canvas.astro", import.meta.url)
+                    })
+            }
+        }
     ],
     vite: {
         // 主包是 react-dom + motion；3D 海报环（three.js，约 920 KB）按需加载，不在首屏

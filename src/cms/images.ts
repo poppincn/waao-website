@@ -20,11 +20,14 @@ export interface Sizes {
     make: () => boolean;
 }
 
-export async function loadSizes(): Promise<Sizes> {
-    const rows = await own(await getDb())
+export const listSizes = async () =>
+    own(await getDb())
         .selectFrom("waao_image_sizes")
         .selectAll()
         .execute();
+
+export async function loadSizes(): Promise<Sizes> {
+    const rows = await listSizes();
     const known = new Map(rows.map(row => [row.storage_key, row]));
     const missing = new Set<string>();
     const cards = new Set<string>();
